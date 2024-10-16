@@ -1,1 +1,1768 @@
-Welcome to the go-class-model wiki!
+<img src="https://craterdog.com/images/CraterDog.png" width="50%">
+
+## TL;DR
+ * Suggests [coding conventions](#words-to-live-by) for secure, consistent,
+   maintainable Go code.
+ * Defines a [class-based model](#a-class-based-approach) residing on top of the
+   Go programming language.
+ * Provides [code templates and code examples](#code-templates-and-examples)
+   supporting this design model.
+ * Supplies a [code generator](#code-generation) to generate concrete class
+   files based on an abstract `Package.go` file.
+
+![Go Module](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/GoModule.jpg)
+
+## Overview
+This document defines the coding conventions and idioms used in all _Crater Dog
+Technologies™_ (aka "craterdog") Go modules.  It also describes how to use an
+associated code generator to generate the concrete class implementations for
+each abstract class defined in a `Package.go` file.
+
+⚠️  This alert symbol is used throughout the document to highlight novel concepts
+and to point out places where our coding conventions differ from the conventions
+recommended by the Go development team.  A reader who is very familiar with the
+Go language may want to just skim the parts of the document that are **not**
+highlighted in this manner.
+
+The Go programming language is fairly simple and runs efficiently on most
+platforms. But it is a low-level language like C—so we define an additional,
+higher-level, class-based model on top of the basic Go _type_, _interface_,
+_method_ and _function_ language constructs to make it easier to write and
+maintain good Go code:
+ * A _class interface_ defines the set of methods that allow access to all
+   class-level constructors, constants and functions so that there wont be any
+   name collisions between classes defined within the same package.
+ * An _instance interface_ defines the set of methods that allow each instance
+   of a class to be accessed and managed separately.
+ * An _aspect interface_ defines a _cohesive_ subset of the methods associated
+   with a single aspect of one or more classes.
+ * A _concrete class_ provides an implementation of each method defined in its
+   associated class interface and instance interface—which may in turn utilize
+   multiple aspect interfaces.
+
+⚠️  Usually, an interface describes one or more aspects of an abstract type.
+Therefore, we use an _adjective_ phrase to name each interface defined using
+our class-based model.  This is different from the approach often used within
+the Go standard library which just adds "er" to the end of a method name within
+an interface. In general—though not always—an interface with a single method
+does not make much sense.
+
+Some of the Go language packages contain interfaces that are named using _noun_
+phrases. But since an interface generally describes only one aspect of a class,
+an _adjective_ phrase seems more appropriate.  These are departures from the
+recommended Go
+[interface naming conventions](https://go.dev/doc/effective_go#interfaces).
+
+A "fun fact" about the Go language is that, in spite of the fact that Go has
+the concept of an `interface`, under–the–covers Go really deals with formal—as
+in mathematical—sets of method signatures. If two Go interfaces define the same
+set of method signatures they are interpreted as the same interface—even if the
+_semantics_ behind each interface are completely different. It's true! Check
+it out in the Go playground [here](https://go.dev/play/p/269g98nY2pW).
+
+This is why Go does not provide an _explicit_ way to tell the compiler that a
+concrete class implements a specific Go interfaces. The compiler won't tell us
+if we have forgotten to implement—in a concrete class—one of the Go interfaces.
+The compiler won't notice when a new method signature has been added to an
+existing Go interface either.
+
+Fortunately, there is a nice way to structure our package interfaces such that
+the compiler _will_ notice when a method is missing from a concrete class.  Each
+class constructor method for a concrete class should return an _interface_
+rather than a reference to the concrete class structure.  The interface—which
+contains _all_ the required methods—is then used to call methods on a specific
+instances of the concrete class.  Class constructors are defined in the class
+interface for a class.
+
+The class-based model is used extensively throughout each section of this
+coding conventions document:
+ * [Modules](#modules)
+   * [Module Names](#module-names)
+   * [Version Numbers](#version-numbers)
+   * [Module API](#module-api)
+   * [Package Promotions](#package-promotions)
+ * [Packages](#packages)
+   * [Package Names](#package-names)
+   * [Package API](#package-api)
+   * [Basic Types](#basic-types)
+   * [Interface Types](#interface-types)
+ * [Classes](#classes)
+   * [Class API](#class-api)
+   * [Class Interface](#class-interface)
+   * [Instance Interface](#instance-interface)
+   * [Private Interface](#private-interface)
+
+### Words to Live By
+To set the stage, we share some maxims that we think are valuable when it comes
+to writing good, secure, maintainable code.
+
+> "Say what you mean, and mean what you say."
+
+Since code clarity is important—we name each major Go concept consistently using
+a different part of speech:
+ * Type and constant names are always _noun_ phrases that identify something.
+ * Interface names are always _adjective_ phrases that describe something.
+ * Method and function names are (_almost_)<sup>*</sup> always _verb_ phrases
+   that do something.
+
+The [Go naming guidelines](https://go.dev/doc/effective_go#names) are less
+strict than this but the added clarity of our naming conventions makes it worth
+the effort.
+
+> "Avoid global variables—anyone can mess with them at any time."
+
+This one seems obvious—just use global constants instead, right?  After all,
+global constants are generally safe, both from a security perspective and from
+a threading perspective.  Unfortunately, the Go language only allows primitive
+Go data types (e.g. `int`, `float64`, `string`, etc.) to be marked as constant.
+We need to be able to make a reference to _any_ type of value immutable.
+
+⚠️  Fortunately, there is a proven work-around for this problem.  We can do the
+following:
+ 1. Define a private class variable that holds the desired constant value.
+ 1. Define a public class method that returns a reference to the value via a
+    read-only abstract interface.
+
+Calling a method to retrieve a constant is therefore safe and secure—but still
+very efficient—since the compiler should optimize the code by directly
+returning a reference to the private variable hidden behind the read-only
+interface.
+
+<sup>*</sup> _Note that a method that returns the value of a constant is given
+the name of the constant—which is a noun phrase rather than a verb phrase.
+Also, some functions like `Average`, `Xor`, etc., that return the result of a
+calculation are given the name of the calculation—which is also a noun phrase._
+
+When designing your code:
+
+> "Aim for a _Goldie Locks_ level of abstraction."
+
+At the beginning of a coding project we often bounce around between really
+low-level abstractions and really high-level ones.  Over time we settle on
+something in between.  Finding that middle ground takes practice—and even
+then—we must still look at all of our abstractions to make sure they are all
+at about the same level.
+
+A good example of mismatched levels of abstraction is using a `string` to
+represent the mailing address as part of a customer class.  All mailing addresses
+are strings but not all strings are mailing addresses.
+
+Another famous example comes from the collection classes defined in the original
+version of the Java programming language.  They claimed that a _stack_ was a
+_vector_ even though the two concepts have completely different interfaces and
+are really two different levels of abstraction.
+
+A _list_ and a _stack_ would both be at about the same level of abstraction, but
+again a list is not a stack and a stack is not a list.  They are two separate
+collection abstractions.  The confusion between interface inheritance and
+implementation inheritance is likely the
+[main reason](https://en.wikipedia.org/wiki/Composition_over_inheritance) that
+object-oriented programming has fallen out of favor.
+
+And probably the most important maxim around writing good code is the following:
+
+> "Concrete classes should only depend on abstract definitions, not the other way around."
+
+⚠️  This cannot be overstated.  When nothing depends on a concrete class we are
+free to change its implementation without affecting any other code.  As long as
+the new implementation still provides the semantics defined by its abstract
+interfaces, none of the other code modules that use the concrete class should
+break.
+
+Obviously, at some point things need to depend on primitive Go data types.  But
+these do qualify as abstract definitions since the Go language specification
+nails down their exact semantics and is—generally—not allowed to change those
+semantics.
+
+To some extent, the Go language also helps enforce this maxim by not allowing
+_circular_ dependencies between packages and interfaces.  It is still all too
+easy to define an abstraction that depends on a concrete class, though.  So we
+must be diligent in carefully checking our package abstractions for any
+dependencies on concrete classes.
+
+Finally:
+
+> "Don't spend time writing code that can be automatically generated."
+
+An awful lot of code is really boilerplate code that we spend time copying from
+somewhere and pasting into our own code.  Many copy-paste errors occur during
+this process.  It is better to generate as much code as possible based on an
+abstract description of the classes we need in our package—combined with code
+templates that meet our coding standards.
+
+### A Class-Based Approach
+These maxims—along with years of experience—have led us to define higher-level
+concepts that follow a more traditional, non-object-oriented, class-based
+approach to Go code development.
+
+⚠️  The higher-level concepts are organized within a Go module as follows:
+ * `/Module.go` - This file exports a consolidated list of the commonly used
+   definitions from all of the packages contained in the module:
+   * Type **aliases** for commonly used types and constants from the packages
+     contained in the module.  _Note that Go type aliases don't work correctly
+	 for generic types so they should not be aliased in the `Module.go` file._
+   * Universal **constructor** functions for the most commonly used classes
+     defined in each package contained in the module.
+   * The consolidated exports defined in this file should make it easier for
+     a Go application that depends on this module to access the functionality
+	 defined in the packages contained in the module.
+ * `/<package>/Package.go` - This file defines and exports—for each package in
+   a module—the following abstractions for use by other Go code modules:
+   * Simple Go `type` and `const` definitions that require no additional
+     implementation details.
+   * Go `interface` definitions for the class methods, instance methods and
+     aspect methods—that may use the above simple type definitions—and are
+     implemented by the concrete classes provided by the implemented package.
+   * Each definition in this file should be accompanied by a `go doc` style
+     comment describing the defined concept from the client's perspective.
+ * `/<package>/<class>.go` - Each class file provides implementations for the
+   following—which support a subset of the interfaces exported by the abstract
+   class model defined in the `Package.go` file:
+   * A class function that returns a reference to the class which can be used
+     to access class-level constants, methods and function defined in the class
+     interface.
+   * A set of class-level methods that implement the class interface defined in
+     the `Package.go` file for the class.
+   * A set of instance-level methods that implement the instance interface
+     defined in the `Package.go` file and control access to the private
+     attributes maintained by each instance of the class.
+   * Class implementation files should be self-documenting and never contain
+     `go doc` style comments.  Internal (`// ` style) comments should be limited
+     to places where something important must be conveyed to the developer.
+     Comments highlighting steps within a method should be replaced by private
+     method calls to methods that implement each step.
+
+Here is what the directory structure might look like for a Go module using this
+approach:
+```
+├── Module.go
+├── Module_test.go
+├── agent
+│   ├── Package.go
+│   ├── Package_test.go
+│   ├── collator.go
+│   ├── inspector.go
+│   ├── iterator.go
+│   └── sorter.go
+├── collection
+│   ├── Package.go
+│   ├── Package_test.go
+│   ├── array.go
+│   ├── association.go
+│   ├── catalog.go
+│   ├── list.go
+│   ├── map.go
+│   ├── queue.go
+│   ├── set.go
+│   └── stack.go
+├── go.mod
+└── go.sum
+```
+There is a `Module.go` file—and its associated unit test file—at the root of
+the Go module directory structure, followed by a separate subdirectory for each
+package contained in the module.
+
+Within each package directory there is a `Package.go` class model file—and its
+associated unit test file—followed by a `<class>.go` file for each concrete
+class defined in the package.
+
+The names of the model and package files—and associated unit test files—are
+capitalized so that they appear first in a directory listings.
+
+⚠️  The Go language supports only very weak inheritance and polymorphism, and
+since—as mentioned above—many developers abuse object-oriented programming by
+using implementation inheritance, we opted not to include inheritance—of any
+kind—in our class-based model.  Instead, we rely on _delegation_ through
+_interfaces_ to handle the cases where a developer might be tempted to use
+inheritance.  Some people refer to this model as an "object-based model" but
+since our model is centered around the concept of classes we prefer to still
+call it a "class-based model".
+
+### Code Templates and Examples
+Much of this document describes how to implement these higher-level concepts by
+providing examples of each concept along with links to code templates that make
+it easy to insert them into our code modules.  We will repeatedly use three
+example classes of increasing complexity to demonstrate each concept:
+ * [Angle](https://go.dev/play/p/OboU04t5tdg) - A concrete class that extends
+   the primitive `float64` Go data type.
+ * [Association](https://go.dev/play/p/WfYXTnMwOFt) - A generic concrete class
+   that encapsulates a key-value pair of attributes.
+ * [Catalog](https://go.dev/play/p/QkbpLU0PIwO) - A generic concrete class that
+   encapsulates an _ordered_ Go `map`-like catalog of key-value pairs.
+
+Each of the above class names is a link to the _Go playground_ code implementing
+the example class to be viewed and run.
+
+We now take a look—in much more detail—at each concept that makes up our
+class-based programming model—starting with the Go modules themselves.
+
+## Modules
+A module is the most coarse grained entity in Go. It is maintained as a unit
+in a source code repository like
+[https://github.com](https://github.com).
+
+### Module Names
+The module name will be the same as the name of the project in the source code
+repository.  We prefix each module name with the programming language used in
+the project, for example: `go-collection-framework`.  There is no real benefit
+to using terse module names so make sure the name is informative.
+
+When importing a package from a module we include a three character alias for
+that package to make it easier to reference in the code:
+```go
+import (
+	gra "github.com/craterdog/go-collection-framework/v4/grammar"
+)
+```
+
+### Version Numbers
+Each module may consist of multiple versions (i.e. "v2.0.0", "v2.3.1", "v3.1.0"
+etc.) of the packages it contains.
+
+⚠️  The [versioning of modules](https://go.dev/ref/mod#major-version-suffixes)
+written for the Go language is—more than a little—confusing. The files for
+the "first" version of a module must be in the module's root directory. Those
+files will either be considered version "v1" or "v0" depending on whether or not
+the release is stable.
+
+For versions of modules "v2.0.0" and greater, a separate subdirectory for each
+major version (e.g. `v2/`) is required under the module's root directory.  The
+result is that we end up with obsolete files in the root directory, with the
+latest versions in their own subdirectories.  Someone looking at the project for
+the first time will see the obsolete files first—which make no sense at all. 
+
+This amount of clutter in the project root directory is not acceptable. The
+folks at Google™ must—at this point—be rather 😔 with themselves by this design.
+It would have made some sense if "v1" could have its own subdirectory and the
+"v0" files removed after "v1" was released but alas...
+
+Nevertheless, we must work around this problem.  We have chosen to consider the
+first version (v1)—residing in the root directory of a module—experimental and
+never release it.  Then—once the module is deemed ready for release—the code is
+moved into a new `v2/` directory and the module is released as version "v2.0.0".
+This provides a consistent directory structure across all versions and—at the
+same time—eliminates the clutter in the root directory.  So a typical project
+directory structure might look like this:
+```
+go-example-module/
+	LICENSE
+	README.md
+	v2/
+	v3/
+	v4/
+```
+Nice and clean!
+
+Note, to be pragmatic, it really only makes sense to maintain two major versions
+of a module at any given time: the latest—which is being actively worked on—
+and the previous version, which is in "bug fix only" mode.
+
+### Module API
+As stated above, we capture the _application programming interface_ (API) for a 
+module in the `Module.go` file residing at the top level of a version directory
+within the Go module structure.  Extending our example project structure above:
+```
+go-example-module/
+	LICENSE
+	README.md
+	v3/
+		Module.go
+		Module_test.go
+		...
+	v4/
+		Module.go
+		Module_test.go
+		...
+```
+
+The `Module.go` file contains only consolidated type and constant definitions
+from the contained packages and universal constructor functions for the classes
+defined in those packages.  Here is a simple example of a `Module.go` file:
+```go
+/*
+................................................................................
+.    Copyright (c) 2009-2024 Crater Dog Technologies.  All Rights Reserved.    .
+................................................................................
+.  DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.               .
+.                                                                              .
+.  This code is free software; you can redistribute it and/or modify it under  .
+.  the terms of The MIT License (MIT), as published by the Open Source         .
+.  Initiative. (See https://opensource.org/license/MIT)                        .
+................................................................................
+*/
+
+/*
+Package "module" defines type aliases for the commonly used types defined in the
+packages contained in this module.  It also provides a universal constructor for
+the commonly used classes that are exported by this module.  Each constructor
+delegates the actual construction process to its corresponding concrete class
+defined in a package contained within this module.
+
+For detailed documentation on this entire module refer to the wiki:
+  - https://github.com/<module>/wiki
+*/
+package module
+
+// TYPE ALIASES
+...
+
+// UNIVERSAL CONSTRUCTORS
+...
+```
+Notice that the `Module.go` file actually creates a top-level package called
+`module` that contains module-level definitions.
+
+### Package Promotions
+Importing multiple packages from the same module into a Go file requires
+multiple import statements—each with the same module path but with a different
+package name:
+```go
+import (
+	age "github.com/craterdog/go-collection-framework/v4/agent"
+	cdc "github.com/craterdog/go-collection-framework/v4/cdcn"
+	col "github.com/craterdog/go-collection-framework/v4/collection"
+)
+```
+We can simplify this by "promoting" the commonly used type definitions and class
+constructors to the module level.  Then a single import of the module path will
+suffice:
+```go
+import (
+	col "github.com/craterdog/go-collection-framework/v4"
+)
+```
+The next two sections describe how package promotion works.
+
+#### Type Aliases
+Any (non-generic) type definition from one of the packages contained in a module
+may be aliased in the `Module.go` file to make it exported at the module level.
+Here are a couple quick examples:
+```go
+// TYPE ALIASES
+
+// Classes
+
+type (
+	FormatterLike = gra.FormatterLike
+	ParserLike    = gra.ParserLike
+	ValidatorLike = gra.ValidatorLike
+	VisitorLike   = gra.VisitorLike
+)
+
+// Aspects
+
+type (
+	Methodical = gra.Methodical
+)
+
+```
+These aliases reference their corresponding types in the `grammar` package for
+the module.
+
+⚠️  Note that type aliasing is only recommended by the Go development team when
+migrating code in a graceful manner and not as a general practice.  However, in
+our case defining type aliases in our `Module.go` file provides a clean way to
+export package-level types as module-level types.  In other words, we "promote"
+the exported types from the packages in our module to module level-types.
+
+#### Universal Constructors
+The actual contructors for a concrete class defined in module package are
+methods which operate on a concrete class object.  A single class may have
+multiple constructor methods—each of which takes a different list of arguments.
+
+We can make the concrete classes easier to instantiate by defining a single,
+universal contructor function—for each concrete class—in the `Module.go` file.
+This universal constructor validates the arguments passed in before delegating
+the construction process to the actual concrete class defined in a package.
+
+Here is a simple example using the type aliases defined above:
+```go
+// UNIVERSAL CONSTRUCTORS
+
+// Agents
+
+func Visitor(args ...any) VisitorLike {
+	// Initialize the possible arguments.
+	var processor Methodical
+
+	// Process the actual arguments.
+	for _, arg := range args {
+		switch actual := arg.(type) {
+		case Methodical:
+			processor = actual
+		default:
+			if col.IsDefined(arg) {
+				var message = fmt.Sprintf(
+					"An unknown argument type was passed into the \"visitor\" constructor: %T\n",
+					actual,
+				)
+				panic(message)
+			}
+		}
+	}
+
+	// Call the constructor.
+	var visitor = gra.Visitor().Make(
+		processor,
+	)
+	return visitor
+}
+```
+This universal constructor pattern can handle any number of arguments passed in
+and is a function rather than a method which makes calling it simpler:
+```go
+import (
+	mod "<module>"
+)
+
+	var processor mod.Methodical
+	...
+	var visitor = mod.Visitor(processor)
+```
+In this example the `processor` might be used by the `visitor` as part of the
+[GoF Visitor Pattern](https://en.wikipedia.org/wiki/Visitor_pattern) to process
+each node in some tree structure.
+
+## Packages
+A Go module contains one or more packages with each package residing in its
+own directory.  Dependencies on other packages within the same Go module are
+done directly by appending the package name to the module path in the `import`
+statement:
+```go
+import (
+	age "github.com/craterdog/go-collection-framework/v4/agent"
+)
+```
+In this example, the module name is
+"github.com/craterdog/go-collection-framework/v4" and the package name is
+"agent".  The short-hand notation for referencing this package in the code
+is "age" for example:
+```go
+	var sorter = age.Sorter[string]().MakeWithRanker(ranker)
+```
+In this example, we use the shorthand "age." prefix to reference the class
+access function for a string sorter and then call the constructor method with a
+custom ranker function.
+
+### Package Names
+The [Go best practices](https://go.dev/doc/effective_go#package-names)
+suggest that we keep package names short so that they are easy to reference in
+our code.  The problem is that the resulting import section can be rather
+cryptic:
+```go
+import (
+	"bufio"
+	"comp"
+	"expvar"
+	"fmt"
+	"os"
+	"strconv"
+```
+
+⚠️  Instead, we recommend longer, descriptive package names and assign to each a
+short _three_ character variable name—usually the first three letters of the
+package name excluding any version suffix.  This makes package references in the
+code terse—but still recognizable—while making the import section informative.
+Here is an example:
+```go
+import (
+	fmt "fmt"
+	col "github.com/craterdog/go-collection-framework/v4/collection"
+	gra "github.com/craterdog/go-class-model/v5/grammar"
+	osx "os"
+	str "strings"
+)
+```
+Notice that for consistency, we even use this convention for package names that
+are only three characters long (or less) like "fmt" and "os".  This import
+naming convention allows the actual package that is imported to be changed—as
+when new versions of the package are are released over time—without having to
+update each place in the code that references it.
+
+### Package API
+The code within a Go module depends on other Go packages. Anything named with
+an uppercase identifier is _automatically_ exported from a package. This means
+that it is very important to know what our package is exporting and make sure
+that no variables or functions are accidentally exported—since this can cause
+security and threading issues.
+
+⚠️  To make the exports easier to track, we recommend that each package directory
+within a module contain a file named `Package.go` that documents the purpose of
+the package and defines its application programming interface (API).  For
+example:
+```go
+/*
+................................................................................
+.    Copyright (c) 2009-2024 Crater Dog Technologies.  All Rights Reserved.    .
+................................................................................
+.  DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.               .
+.                                                                              .
+.  This code is free software; you can redistribute it and/or modify it under  .
+.  the terms of The MIT License (MIT), as published by the Open Source         .
+.  Initiative. (See https://opensource.org/license/MIT)                        .
+................................................................................
+*/
+
+/*
+Package <name> provides...
+
+This package follows the Crater Dog Technologies™ Go Coding Conventions located
+here:
+  - https://github.com/craterdog/go-class-model/wiki
+
+Additional concrete implementations of the classes defined by this package can
+be developed and used seamlessly since the interface definitions only depend on
+other interfaces and primitive types—and the class implementations only depend
+on interfaces, not on each other.
+*/
+package <name>
+
+// Type Definitions
+...
+
+// Functional Definitions
+...
+
+// Class Definitions
+...
+
+// Instance Definitions
+...
+
+// Aspect Definitions
+...
+```
+Within each minor section (...) of the `Package.go` file the type and interface
+definitions should be alphabetized to make them easier to find.  We will cover
+each of these sections—in great detail—in subsequent sections of this document.
+
+Since the `Package.go` file defines the API to the package, when something
+changes in the `Package.go` file for one or more of the packages in a module—the
+version number of the module should be updated as follows:
+ * **Major Version** - When any of the existing exported definitions change or
+   are removed, the major version should be incremented
+   (e.g. `v2.3.4` -> `v3.0.0`) since it is no longer backward compatible with
+   previous versions.
+ * **Minor Version** - When any new definitions are added to a package, the
+   minor version should be incremented (e.g. `v2.3.4` -> `v2.4.0`) to show that
+   there is new functionality in the module.
+ * **Micro Version** - When no changes were made to the `Package.go` file—only
+   to the class implementations to fix bugs or make them more efficient—the
+   micro version should be incremented (e.g. `v2.3.4` -> `v2.3.5`).
+
+To view or download a code template for a `Package.go` file, click
+[here](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/packages/Package.go)
+
+### Basic Types
+The Go language allows us to extend basic types to make them more specific to an
+application need.  This is true of the intrinsic Go data types as function
+signatures.  Often both are needed when defining abstract interfaces.
+
+#### Type Definitions
+An intrinsic Go data type (`int`, `[]byte`, `string`, etc.) may be constrained
+for use in the method signatures defined subsequently in the package interfaces.
+Here are a couple quick examples:
+```go
+// Type Definitions
+
+/*
+Identifier is a constrained type representing a generic identifier that can be
+used to label things.  An Identifier cannot contain any whitespace.
+*/
+type Identifier string
+
+/*
+Ordinal is a constrained type representing an ordinal number in the range [1..∞).
+The value `0` is used to represent infinity.
+*/
+type Ordinal uint64
+```
+The constrained types are still primitive Go data types and can be used anywhere
+the base data type can be used in Go code.  For example:
+```go
+	var identifier Identifier = "Gopher"
+	var language = identifier[0:2]
+	var ordinal Ordinal = 5
+	var six = ordinal + 1
+```
+A constrained type may also be used as an enumerated type.  The constrained type
+specifies the type of each value in the enumerated type.  Our `Angle` class
+example demonstrates this approach:
+```go
+// Type Definitions
+
+/*
+Units is a constrained type representing the possible units for an angle.
+*/
+type Units uint8
+
+const (
+	Degrees Units = iota
+	Radians
+	Gradians
+)
+```
+Using the `iota` keyword with a constrained numeric data type allows the values
+to be automatically initialized starting with `0`.
+
+A second example of a constrained enumerated type is used as the return type for
+our ranking functions:
+```go
+// Type Definitions
+
+/*
+Rank is a constrained type representing the possible relative ranking of two
+values:
+*/
+type Rank uint8
+
+const (
+	LesserRank Rank = iota
+	EqualRank
+	GreaterRank
+)
+```
+⚠️  Note that since these constrained types are still primitive Go data types—we
+cannot define a constructor for them that constrains the possible values for
+these types.  To do this we need to define a class that extends one of the
+primitive Go data types.
+
+#### Functional Definitions
+The signature of a function may also be used as a type in a package definition.
+This makes it easy to pass different implementations of a function as an
+argument to another function.  And just like all Go types are named using a
+_noun_ phrase, functional type definition names end with the word "Function" to
+turn them into a noun phrase.  Here is an example of a functional type
+definition from our `Catalog[K, V]` class:
+
+```go
+// Functional Definitions
+
+/*
+RankingFunction[V any] is a functional type that defines the signature for any
+function that can determine the relative ranking of two values.
+*/
+type RankingFunction[V any] func(
+	first V,
+	second V,
+) Rank
+```
+This example shows how generics can be integrated into a type definition.  Note
+that each time we use this type in another type definition we must bind an
+actual type to the generic type `V`.
+
+This functional signature type returns a result with the enumerated type `Rank`
+defined above.
+
+In addition to the abstracted simple types defined in the `Package.go` file, we
+can abstract out a package's class-based design into a set of class, instance
+and aspect interface definitions.  We are then free to the develop _concrete_
+classes that implement these interfaces.
+
+### Interface Types
+The Go language allows us to declare a new `interface` type that defines a
+cohesive set of method signatures that must be implemented by the class methods
+or instance methods of each concrete type that supports that interface.  Since
+each interface describes only one aspect of a class each interface is named
+using an _adjective_ phrase.
+
+#### Class Definitions
+The Go language does not provide a scoping mechanism at the type (or file)
+level.  We fill this gap by creating an abstract class interface for each class
+that defines the _constructors_, _constants_ and _functions_ that must be
+supported by each concrete class that implements the class interface.  Here is
+what the class interface for our `Angle` class looks like:
+```go
+// Class Definitions
+
+/*
+AngleClassLike is a class interface that defines the set of class constants,
+constructors and functions that must be supported by each angle-like concrete
+class.
+*/
+type AngleClassLike interface {
+	// Constructor Definitions
+	MakeFromValue(
+		value float64,
+	) AngleLike
+	MakeFromString(
+		value string,
+	) AngleLike
+
+	// Constant Definitions
+	Pi() AngleLike
+	Tau() AngleLike
+
+	// Function Definitions
+	Sine(
+		angle AngleLike,
+	) float64
+	Cosine(
+		angle AngleLike,
+	) float64
+	Tangent(
+		angle AngleLike,
+	) float64
+}
+```
+⚠️  Note that a class interface name ends in "ClassLike" to turn the name into an
+adjective phrase.  This convention makes it easy to identify as a class
+interface rather than a concrete class type.
+
+Also note that all three method types (i.e. constructors, constants, and
+functions) are defined as methods on the class itself—not on instances of the
+class.  Class methods are similar to the concept of _static_ methods in other,
+object-oriented, languages.
+
+As mentioned earlier, since constants are "things", they are named using _noun_
+phrases.  Each constructor name begins with the word "Make" to make it a _verb_
+phrase, and each function may be either a noun phrase or a verb phrase depending
+on what it does and what it returns.  In this example each function name is a
+noun since each defines a mathematical concept.
+
+Notice that the methods in the `AngleClassLike` interface all refer to the
+abstract `AngleLike` interface rather than on a concrete `Angle` class
+implementation.  This keeps the interface abstract as required by our maxims.
+
+The following code demonstrates the use of the `Angle` concrete class which
+implements the `AngleClassLike` class interface:
+```go
+	// Retrieve the angle class.
+	var Angle = Angle()
+
+	// Retrieve a class constant.
+	var pi = Angle.Pi()
+
+	// Call a class constructor.
+	var angle = Angle.MakeFromValue(-1.23)
+
+	// Call some class functions.
+	var sineOfAngle = Angle.Sine(angle)
+	var cosineOfPi = Angle.Cosine(pi)
+
+	// Call some instance methods.
+	var normalized = angle.AsNormalized()
+	var degrees = angle.InUnits(Degrees)
+	var radians = angle.InUnits(Radians)
+```
+This example takes advantage of the `Units` enumerated type defined in the
+[types](#type-definitions) section of this document.  The example also shows
+instance methods being called.  For the `Angle` class these methods are
+specified in the `Angular` aspect interface defined later in this document.
+
+#### Instance Definitions
+An instance interface defines the **complete** set of methods that may be called
+on an instance of a concrete class.  This may include the methods defined in one
+or more aspect interfaces.  For example, our concrete `Angle` class must support
+the `Angular` aspect interface as specified in the `AngleLike` instance
+interface:
+```go
+// Instance Definitions
+
+/*
+AngleLike is an instance interface that defines the complete set of attributes,
+abstractions and methods that must be supported by each instance of a concrete
+angle-like class.
+*/
+type AngleLike interface {
+	// Public Methods
+	GetClass() AngleClassLike
+	AsFloat() float64
+	IsZero() bool
+
+	// Aspect Methods
+	Angular
+}
+```
+⚠️  Note that—unlike a class interface—an instance interface name ends in just
+"Like" to turn the name into an adjective phrase.  Again this makes it easy to
+distinguish a class interface from an instance interface.
+
+This example shows the declaration of the standard `GetClass()` method that
+is required by every class implementing our class-based model.  It returns an
+abstract reference to the class from which this instance was created.  This
+allows a program that is passed an instance of a class to access the instance's
+abstract class methods—including the constructors, constants and functions for
+the class.
+
+An instance interface for a purely structural class primarily contains attribute
+access methods.  Here is an example showing the instance interface defined for
+our example `Association[K, V]` class:
+```go
+// Instance Definitions
+
+/*
+AssociationLike[K comparable, V any] is an instance interface that defines
+the complete set of instance methods that must be supported by each instance of
+a concrete association-like class.
+
+This type is parameterized as follows:
+  - K is a primitive type of key.
+  - V is any type of value.
+
+This type is used by catalog-like instances to maintain their associations.
+*/
+type AssociationLike[K comparable, V any] interface {
+	// Public Methods
+	GetClass() AssociationClassLike[K, V]
+
+	// Attribute Methods
+	GetKey() K
+	GetValue() V
+	SetValue(
+		value V,
+	)
+}
+```
+In addition to the required `GetClass` public method this instance interface
+defines the method signatures for all attribute methods that must be implemented
+by each `AssociationLike[K, V]` concrete class.  Notice that the `key` attribute
+is read-only but the `value` attribute is writeable.
+
+This is another example of how generics can be integrated into a type definition
+—this time an interface type.  Again, each time we use this instance interface
+we must bind actual types to the generic types `K` and `V`.
+
+And finally, an instance interface may be made up of multiple abstract
+interfaces and also include additional methods that define its public interface,
+for example:
+```go
+// Instance Definitions
+
+/*
+CatalogLike[K comparable, V any] is an instance interface that defines the
+complete set of instance attributes, abstractions and methods that must be
+supported by each instance of a concrete catalog-like class.
+*/
+type CatalogLike[K comparable, V any] interface {
+	// Public
+	GetClass() CatalogClassLike[K, V]
+	SortValues(
+		ranker RankingFunction[AssociationLike[K, V]],
+	)
+
+	// Aspect Methods
+	Associative[K, V]
+	Sequential[AssociationLike[K, V]]
+}
+```
+In this example the `Sequential[V]` aspect interface is bound to the
+`AssociationLike[K, V]` instance interface as its value for type `V`.  This
+means that this instance interface works for any sequence of association-like
+values.
+
+The `SortValues` method signature depends on the `RankingFunction` functional
+type defined earlier in the
+[functional definitions](#functional-definitions) section of this document.
+
+⚠️  Observe that if a new method is added to the `CatalogLike[K, V]` instance
+interface, or any of its aspect interfaces, the compiler will generate an error
+when compiling any `CatalogLike[K, V]` concrete class that fails to implement
+the new method.  This is a pretty useful technique!
+
+#### Aspect Definitions
+We use the concept of an aspect interface to group together a set of cohesive
+instance methods that highlight a single aspect of a class.  A well designed
+aspect interface conveys this cohesiveness quickly and concisely.  Again, aspect
+interfaces are named using an adjective phrase—but without any suffix.
+
+The aspect interface for our `Angle` class that was demonstrated above is as
+follows:
+```go
+// Aspect Definitions
+
+/*
+Angular is an aspect interface that defines a set of method signatures that
+must be supported by each instance of an angular concrete class.
+*/
+type Angular interface {
+	AsNormalized() AngleLike
+	InUnits(units Units) float64
+}
+```
+The interface defines only a subset of the instance methods required by the
+class's full instance interface.  And, as required, this aspect interface
+depends exclusively upon abstract and primitive Go data types.
+
+Here is another example showing a slightly more complex aspect interface from
+our `Catalog[K, V]` example:
+```go
+// Aspect Definitions
+
+/*
+Sequential[V any] is an aspect interface that defines a set of method signatures
+that must be supported by each instance of a sequential concrete class.
+*/
+type Sequential[V any] interface {
+	IsEmpty() bool
+	GetSize() int
+	AsArray() []V
+}
+```
+This example shows how generics can be integrated into an interface definition.
+As with all generic types, each time we use this aspect interface we must bind
+an actual type to the generic type `V`.
+
+And one more example of a generic aspect interface from our `Catalog[K, V]`
+example:
+```go
+// Aspect Definitions
+
+/*
+Associative[K comparable, V any] defines the set of method signatures that
+must be supported by all sequences of key-value associations.
+*/
+type Associative[K comparable, V any] interface {
+	GetValue(key K) V
+	SetValue(
+		key K,
+		value V,
+	)
+	AddAssociation(association AssociationLike[K, V])
+}
+```
+Notice that the `Associative[K, V]` aspect interface depends on the generic
+`Sequential[V]` interface where the comparable `K` is bound to the parameter
+`V`.  Again, each interface only depends on other abstract types.
+
+This completes our discussion of the three kinds of the abstract interfaces:
+ * [class](#class-interfaces)
+ * [instance](#instance-interfaces)
+ * [aspect](#aspect-interfaces)
+
+Thus far, we have only discussed the package abstractions—what classes looks
+like from the outside.  Now it is time to look at implementing these classes.
+
+## Classes
+The class model defined by the package interfaces are implemented by _concrete_
+classes.  Since each class represents a well defined "thing", classes are named
+using _noun_ phrases.  Each concrete class implementation should be in its own
+file with the same name, but starting with a lowercase letter.
+
+### Class API
+Each concrete class file implements all the methods found it the class and
+instance interfaces associated with the concrete class in the `Package.go` file.
+The following shows the format for a typical concrete class file:
+```go
+/*
+................................................................................
+.    Copyright (c) 2009-2024 Crater Dog Technologies.  All Rights Reserved.    .
+................................................................................
+.  DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.               .
+.                                                                              .
+.  This code is free software; you can redistribute it and/or modify it under  .
+.  the terms of The MIT License (MIT), as published by the Open Source         .
+.  Initiative. (See https://opensource.org/license/MIT)                        .
+................................................................................
+*/
+
+package <name>
+
+import (
+	fmt "fmt"
+	...
+)
+
+// CLASS INTERFACE
+
+// Access Function
+...
+
+// Constructor Methods
+...
+
+// Constant Methods
+...
+
+// Function Methods
+...
+
+// INSTANCE INTERFACE
+
+// Attribute Methods
+...
+
+// <AnAspect> Methods
+...
+
+// <AnotherAspect> Methods
+...
+
+// Public Methods
+...
+
+// Private Methods
+...
+
+// PRIVATE INTERFACE
+
+// Instance Structure
+...
+
+// Class Structure
+...
+
+// Class Reference
+...
+
+```
+To view or download a code template for a class file, click
+[here](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/classes/class.go)
+
+### Class Interface
+The methods defined in a class interface are implemented as class methods by a
+concrete class.  As such, they operate on the class rather than instances of the
+class.
+
+#### Access Function
+A public access function is used by other Go modules that depend on a class to
+gain access to the class.  The class itself is defined using a **private**
+structure containing any class constants and associated with each class method.
+A reference to the structure is returned by the access function—as a class
+interface.
+
+Here is an example of the access function for our example `Angle` class:
+```go
+// CLASS INTERFACE
+
+// Access Function
+
+func Angle() AngleClassLike {
+	return angleReference()
+}
+```
+⚠️  In this example `angleReference()` returns a reference of type `*angleClass_`
+to the private class structure.  But since the access function returns it as an
+`AngleClassLike` class interface, the private structure—which implements the
+class interface—is protected while allowing access to the public constructors,
+constants and functions for the class.  And, since the interface to the private
+structure is read-only, there are no issues with multi-threaded applications.
+
+The reason for using a private `angleReference()` function is that the
+implementations for generic and non-generic classes differ significantly as we
+will see [later](#private-interface) in this document.
+
+Even though the underlying implementations are different, the access function
+for a generics based class like our `Association[K, V]` class looks similar:
+```go
+// CLASS INTERFACE
+
+// Access Function
+
+func Catalog[K comparable, V any]() CatalogClassLike[K, V] {
+	return catalogReference[K, V]()
+}
+```
+In this case the type of the returned reference is `*catalogClass_[K, V]`.
+Notice that the generic arguments are passed on to the private function call.
+
+Every method requires a _target_ on which to operate.  The target for a class
+method is the **class itself** rather than specific instances of a class as with
+instance methods.  Each class method declaration for a concrete class will have
+the same form:
+```go
+func (c *<classname>Class_) <MethodName>(<parameters>) <AbstractType> {
+	...
+}
+```
+⚠️  To make it easy to spot the class target in each class method implementation
+we use the single character variable "c" (for "class") for the name of the class
+target.  Also, since the class target is a Go structure it is passed by
+reference into each class method.
+
+We will now look at each of the different kinds of class methods that operate on
+the class target.
+
+#### Constructor Methods
+A class method is used to define one or more constructors for creating new
+instances of the class.  This is analogous to the constructors in most
+object-oriented languages.  In the `Angle` class we define the following
+constructor methods:
+```go
+// Constructors
+
+func (c *angleClass_) MakeFromValue(
+	value float64,
+) AngleLike {
+	var instance = angle_(value)
+	return instance
+}
+
+func (c *angleClass_) MakeFromString(
+	string_ string,
+) AngleLike {
+	var angle AngleLike
+	switch string_ {
+	case "pi", "π":
+		angle = c.pi_
+	case "tau", "τ":
+		angle = c.tau_
+	default:
+		var message = fmt.Sprintf(
+			"Attempted to construct an angle from an invalid string: %v",
+			string_,
+		)
+		panic(message)
+	}
+	return angle
+}
+```
+The first constructor casts the `value` argument to the private `angle_` class
+type which extends the Go `float64` primitive data type.  We will go into more
+detail on this kind of class later in the document.
+
+The second constructor simply returns the class constant associated with its
+corresponding `string` value.
+
+⚠️  Notice that since `string` is a Go keyword, we append an underscore to the
+parameter name.  We use this approach consistently for any identifiers that
+conflict with Go keywords.
+
+A code module that depends on the `Angle` class can construct new instances as
+follows:
+```go
+	// Retrieve the angle class reference.
+	var Angle = Angle()
+
+	// Construct new instances of angles.
+	var angle = Angle.MakeFromValue(5.12)
+	var delta = Angle.MakeFromString("π")
+```
+
+Since our example `Association[K, V]` class is based on a Go structure instead
+of a primitive Go data type, the constructor method is a little more complex:
+```go
+// Constructor Methods
+
+func (c *associationClass_[K, V]) Make(
+	key K,
+	value V,
+) AssociationLike[K, V] {
+	if uti.IsUndefined(key) {
+		panic("The \"key\" attribute is required by this class.")
+	}
+	if uti.IsUndefined(value) {
+		panic("The \"value\" attribute is required by this class.")
+	}
+	var instance = &association_[K, V]{
+		// Initialize the instance attributes.
+		class_: c,
+		key_:   key,
+		value_: value,
+	}
+	return instance
+}
+```
+⚠️  An instance of a structure is created and its attributes are initialized
+using the class target `c` and the two arguments passed into the constructor
+method.  Again, the private attribute values are initialized using named
+arguments so that the order does not matter and any attributes that should
+default to their "zero" values can be skipped.
+
+#### Constant Methods
+Since the class constants defined in the class structure are private, we need a
+way for dependent code modules to access these constant values without being
+able to modify them.  We define a public class method on the private class
+structure for each class constant.  The `Angle` class defines two of these as
+follows:
+```go
+// Constant Methods
+
+func (c *angleClass_) Pi() AngleLike {
+	return c.pi_
+}
+
+func (c *angleClass_) Tau() AngleLike {
+	return c.tau_
+}
+```
+If you are curious about the `Tau` constant, click
+[here](https://tauday.com/tau-manifesto).
+
+Any Go code module that is dependent upon the `Angle` class will access its
+constants like this:
+```go
+	// Retrieve the angle class reference.
+	var Angle = Angle()
+
+	// Access its constant values.
+	var pi  = Angle.Pi()
+	var tau = Angle.Tau()
+```
+
+#### Function Methods
+Often we need a library of functions that operate on one or more instances of
+a class.  These functions should, therefore, be scoped to the class rather than
+to the package.  To achieve this, these class functions are implemented as
+methods on the class.  Here is an example of the class functions for our example
+`Angle` class:
+```go
+// Function Methods
+
+func (c *angleClass_) Sine(
+	angle AngleLike,
+) float64 {
+	return mat.Sin(angle.AsFloat())
+}
+
+func (c *angleClass_) Cosine(
+	angle AngleLike,
+) float64 {
+	return mat.Cos(angle.AsFloat())
+}
+
+func (c *angleClass_) Tangent(
+	angle AngleLike,
+) float64 {
+	return mat.Tan(angle.AsFloat())
+}
+```
+As before, any code module that is dependent upon the `Angle` class will call
+these class functions like this:
+```go
+	// Retrieve the angle class reference.
+	var Angle = Angle()
+
+	// Retrieve the angle constant pi.
+	var angle = Angle.Pi()
+
+	// Call the class functions using the angle.
+	var sine = Angle.Sine(angle)
+	var cosine = Angle.Cosine(angle)
+	var tangent = Angle.Tangent(angle)
+```
+⚠️  It is important to remember that—even though **instances** of the concrete
+class are passed as arguments to the function methods—the function methods
+themselves target the private **class** structure rather than the specific
+instances of the class.  In general, a function method should not modify the
+instance arguments it is passed and should instead return something new based on
+the state of those arguments.
+
+### Instance Interface
+Now it is time to look at the instances of a concrete class—as opposed to the
+concrete class itself.  At run-time many instances of a concrete class may be
+created and used.  Each instance maintains its own private set of attribute
+values—but all instances share the same set of instance method implementations
+corresponding to the methods defined in the instance interface for the concrete
+class.
+
+A concrete class encapsulates one or more private attributes in a way that
+protects the access to the attributes according to the constraints put on the
+concrete class by the instance interface that it implements.  The instance
+methods implemented by the concrete class should enforce these constraints.
+
+Since instance methods act on instances of concrete classes they are named using
+_verb_ phrases.  This naming convention differs slightly from the Go recommended
+[conventions](https://go.dev/doc/effective_go#Getters) but—as mentioned before—
+we think that clarity and consistency are more important than brevity.
+
+#### Attribute Methods
+Methods are used to protect the private attributes defined by a concrete class.
+They are grouped together in their own section in the concrete definition.  The
+following example shows the attribute method implementations for the
+`Association[K, V]` class:
+```go
+// Attribute Methods
+
+func (v *association_[K, V]) GetClass() AssociationClassLike[K, V] {
+	return v.class_
+}
+
+func (v *association_[K, V]) GetKey() K {
+	return v.key_
+}
+
+func (v *association_[K, V]) GetValue() V {
+	return v.value_
+}
+
+func (v *association_[K, V]) SetValue(
+	value V,
+) {
+	if uti.IsUndefined(value) {
+		panic("The \"value\" attribute is required by this class.")
+	}
+	v.value_ = value
+}
+```
+This example also demonstrates two _getter_ methods and one _setter_ method.
+Getter and setter methods allow a code module that uses a concrete class to
+retrieve and set (respectively) the attributes on an instance value.
+The name of a getter instance method always begins with either a to-be verb like
+"Is" (for boolean attributes) or the word "Get" followed by the attribute name.
+The name of a setter instance method always begins with the word "Set" followed
+by the attribute name.
+
+⚠️  Note that just because a concrete class has a getter method for an attribute
+doesn't mean that it should also have a setter method for the same attribute.
+Some attributes are designed to be _read–only_. A much less common scenario is
+for an attribute—like a passphrase—to be _update–only_. In this rare case, there
+is only a setter method and no getter method for the attribute.
+
+#### Aspect Methods
+A concrete class that implements a specific aspect interface must provide an
+implementation for each instance method defined in that aspect interface.  We
+group these aspect method implementations together with a separate section for
+each aspect.  The section name for each aspect is the aspect name and the aspect
+sections may be alphabetized to make it easier to find a specific section.
+
+The following example is of an aspect method implementation from the
+`Catalog[K, V]` concrete class:
+```go
+// Associative Methods
+
+func (v *catalog_[K, V]) AddAssociation(
+	association AssociationLike[K, V],
+) {
+	var key = association.GetKey()
+	var value = association.GetValue()
+	v.SetValue(key, value)
+}
+```
+This is an example of an _action_ method.  Action methods perform some action on
+the target instance value.  All action methods should be named with a _verb_
+phrase denoting the action being performed.  Here are some other examples of
+action methods:
+ * `list.ShuffleValues()`
+ * `stack.RemoveTop() V`
+ * `scanner.EmitToken(tokenType TokenType)`
+
+⚠️  If the action that is performed involves more than one instance of the
+concrete class, it should be implemented as a class function rather than an
+instance method.
+
+#### Public Methods
+Any public instance method implemented in a concrete class that doesn't manage
+the access to instance attributes, or belong to an aspect interface is called a
+public method.  The public methods are grouped together in their own section.
+
+The following example shows the public method implementations for the `Angle`
+class:
+```go
+// Public Methods
+
+func (v angle_) GetClass() AngleClassLike {
+	return v.getClass()
+}
+
+func (v angle_) AsFloat() float64 {
+	return float64(v)
+}
+
+func (v angle_) IsZero() bool {
+	return v == 0
+}
+```
+The first public instance method is an example of a _transformer_ method.  A
+transformer method transforms the state of an instance value into a different
+type of value.  The name of a transformer method always begins with "As"
+followed by the desired type name.
+
+The second public instance method is an example of a _question_ method.  A
+question method determines whether or not something is true about the state of
+the instance value.  Question methods generally—though not always—begin with a
+"to-be" verb (i.e.  "Is", "Am", "Are", "Was", "Were", "Been", "Being") followed
+by the condition that is being checked.  Here are some other examples of
+question methods:
+
+ * `IsEmpty() bool`
+ * `AreReady() bool`
+ * `WasCancelled() bool`
+ * `BeingProcessed() bool`
+ * `HasFailed() bool`
+ * `MatchesText(text string) bool`
+
+#### Private Methods
+The final kind of instance method to be discussed are the private instance
+methods.  Private instance methods are only called by other instance methods
+and focus on specific tasks.  Each private method name must begin with a
+lowercase letter so that it is not exported by the package.  Other than its
+case, a private method follows the same method naming conventions mentioned
+earlier in this document.
+
+Our last code example shows a private instance method from example `Angle`
+concrete class that captures the algorithm for normalizing the value of an
+angle.
+```go
+// Private Methods
+
+func (v angle_) normalize(angle float64) float64 {
+	var tau = 2.0 * mat.Pi
+	if angle <= -tau || angle >= tau {
+		// Normalize the angle to the range (-τ..τ).
+		angle = mat.Remainder(angle, tau)
+	}
+	if angle == -0 {
+		// This is annoying so fix it.
+		angle = 0
+	}
+	if angle < 0.0 {
+		// Normalize the angle to the range [0..τ).
+		angle = angle + tau
+	}
+	return angle
+}
+```
+This private instance method is used—among other places—in the implementation of
+the `Angle` concrete class's `angle.AsNormalized()` aspect instance method.
+
+### Private Interface
+
+⚠️  Notice that this code is considerably more complex than the `Angle` example.
+The creation and initialization of the reference to the private structure must
+happen in the public class function rather than in the reference declaration.
+This is due to the fact that the parameter types for `K` and `V` are not known
+until the class function is called.
+
+A private Go `map` variable is used to map the specific bound class names
+to the single references for each bound class.  Since this `map` is a global
+variable that gets updated with new mappings over time, it must be protected by
+a _mutex_ to avoid multi-threading issues.  If not, the following error will
+occur periodically:
+```
+fatal error: concurrent map read and map write
+```
+The class function completely hides this complexity from any module that is
+using it.  For example, to use the `Association[K, V]` class function to return
+a reference to a specific type of association class—say for `string` keys and
+`int` values—and use it to create and modify an association, we do the
+following:
+```go
+	// Retrieve a specific association class.
+	var Association = Association[string, int]()
+
+	// Create a new association.
+	var key string = "answer"
+	var value int = 42
+	var association = Association.MakeWithAttributes(key, value)
+
+	// Change the value of the association.
+	association.SetValue(25)
+```
+To view or download a code template for a _generics-based_ class file, click
+[here](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/generics/class.go)
+
+#### Instance Structure
+
+#### Class Structure
+
+#### Class Reference
+Unlike a class target, the target for an instance method is a specific instance
+value of a concrete class.
+
+There are two possible kinds of instance value targets:
+ 1. A private variable that is a primitive Go data type (`int`, `string`,
+    `[]byte`, etc.).
+ 1. A reference to a private Go `struct` containing the private attributes for
+    an instance value.
+
+Here is an example of the first kind of instance value target.  It is a private
+primitive type definition that is used for each instance of our `Angle` concrete
+class:
+```go
+// INSTANCE METHODS
+
+// Target
+
+type angle_ float64
+```
+This type acts like a single instance attribute that can be extended into a
+concrete class by adding instance methods that implement an instance interface
+while preserving its primitive Go data type compatibility with the built-in
+operations for the Go language.
+
+Each instance method implementation for a primitive instance value target will
+have the form:
+```go
+func (v <classname>_) <MethodName>(<parameters>) <AbstractType> {
+	...
+}
+```
+⚠️  To make it easy to spot the instance value target in each instance method
+implementation we use the single character variable "v" (for "value") for the
+name of the instance value target.
+
+Since—in this case—the instance value target is a primitive Go data type it is
+passed by value (no "*") into an instance method.
+
+Now an example of the second kind of instance target.  A private Go `struct`
+type definition is used to create each instance of our `Association[K, V]`
+concrete class:
+```go
+// INSTANCE METHODS
+
+// Target
+
+type association_[
+	K comparable,
+	V any,
+] struct {
+	class_ AssociationClassLike[K, V]
+	key_   K
+	value_ V
+}
+```
+This kind of instance target value may encapsulate multiple private attributes.
+The first attribute in this example is the class reference attribute returned by
+The `GetClass()` method.  Each private attribute is of an abstract type, or—as
+in this example—a generic type.
+
+⚠️  For encapsulated structures the target instance value is a _reference_ to the
+structure.  Therefore, the instance method declaration for this kind of instance
+value target _will_ include the "*":
+```go
+func (v *<classname>_) <MethodName>(<parameters>) <AbstractType> {
+	...
+}
+```
+Again, the target value in an instance method for this encapsulated structure is
+named "v".
+
+We will now look at the different kinds of instance methods that operate on
+instance target values.
+
+## Code Generation
+⚠️  We could, of course, implement each concrete class manually using the class
+templates provided
+[here](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/classes/class.go).
+But since our class-based model, and our coding conventions, were designed to be
+simple—it wasn't too hard to take the next step and create a code generator that
+enforces the coding conventions while generating each concrete class associated
+with its abstract interfaces defined in the `Package.go` file.  The process is
+very straight forward.
+
+### Installing the Code Generator
+The code generator is one of several tools that can be run as stand-alone
+programs by installing the
+[go-model-tools](https://github.com/craterdog/go-model-tools/wiki)
+module as follows:
+```
+$ git clone git@github.com:craterdog/go-model-tools.git
+Cloning into 'go-model-tools'...
+...
+Resolving deltas: 100% (56/56), done.
+
+$ tools=`pwd`/go-model-tools/
+
+$ cd ${tools}
+
+$ go etc/build.sh
+
+$ cd
+```
+
+### Creating a New Class Model
+A new `Package.go` file can be created that contains an example of each type of
+aspect, class and instance interface definition.  To create one do the
+following:
+```
+$ mkdir example
+
+$ ${tools}/bin/initialize
+Usage: initialize (class | generic) (type | structure) <directory> <name> <copyright>
+
+$ ${tools}/bin/initialize generic structure example/ example ""
+
+$ cat example/Package.go
+```
+The resulting `Package.go` file can also be seen
+[here](https://github.com/craterdog/go-model-tools/wiki/Example-Catalog-Package).
+
+This new `Package.go` file can be modified to include the actual aspect, class
+and instance interface definitions required by the package.
+
+### Validating a Class Model
+A class model definition may be syntactically correct but violate some semantic
+requirements of our class-based model.  Our updated `Package.go` file can be
+validated as follows:
+```
+$ ${tools}/bin/validate
+Usage: validate <model-file>
+
+$ ${tools}/bin/validate example/Package.go
+```
+If any definition is not valid it will be flagged.
+
+### Reformatting a Class Model
+There is a canonical format for our class-based model.  Our updated `Package.go`
+file can be reformatted using that canonical format by doing the following:
+```
+$ ${tools}/bin/format
+Usage: format <model-file>
+
+$ ${tools}/bin/format example/Package.go
+```
+
+### Generating Concrete Classes
+Concrete Go classes can be automatically generated from the `Package.go` file
+for the package as follows:
+```
+$ ${tools}/bin/generate
+Usage: generate <directory>
+
+$ ${tools}/bin/generate example/
+
+$ tree example/
+example/
+├── Package.go
+├── association.go
+└── catalog.go
+```
+The generated concrete classes contain skeletons for all the public methods
+required of the class.  The implementation of most of these methods must be
+added along with any private methods that are required.
+
+## Summary
+We have reached the end of our Go class-based coding journey.  To the simple
+and efficient lower-level Go language concepts we have added our own
+higher-level, class-based model with specific idioms and naming conventions.
+To make things easier still—we added code generation to jump-start our Go
+projects.
+
+The resulting concepts from the class-based model are neatly grouped into three
+exported namespaces:
+ * [Modules](#modules)
+   * [Type Aliases](#type-aliases)
+   * [Universal Constructors](#universal-constructors)
+ * [Packages](#packages)
+   * [Type Definitions](#type-definitions)
+   * [Functional Definitions](#functional-definitions)
+   * [Class Definitions](#class-definitions)
+   * [Instance Definitions](#instance-definitions)
+   * [Aspect Definitions](#aspect-definitions)
+ * [Classes](#classes)
+   * [Access Function](#access-function)
+   * [Constructor Methods](#constructor-methods)
+   * [Constant Methods](#constant-methods)
+   * [Function Methods](#function-methods)
+   * [Attribute Methods](#attribute-methods)
+   * [Aspect Methods](#aspect-methods)
+   * [Public Methods](#public-methods)
+
+We demonstrated each of these concepts using three simplified class examples
+that can be viewed and experimented with in the Go playground:
+ * [Angle](https://go.dev/play/p/OboU04t5tdg)
+ * [Association](https://go.dev/play/p/WfYXTnMwOFt)
+ * [Catalog](https://go.dev/play/p/QkbpLU0PIwO)
+
+Following this class-base model and our coding conventions makes writing—and
+generating—good Go code modules easier to do, understand and maintain.  To
+access the code templates for any of these class-based components, click on
+the links listed in the side bar in the upper right corner [↗️](Home) of this
+page.
+
+We end the way we began—with our five maxims:
+
+> "Say what you mean, and mean what you say."
+>
+> "Avoid global variables—anyone can mess with them at any time."
+>
+> "Aim for a _Goldie Locks_ level of abstraction."
+>
+> "Concrete classes should only depend on abstract definitions, not the other way around."
+>
+> "Don't spend time writing code that can be automatically generated."
+
+Now, _Go_ forth and write (or better yet, generate) beautiful code...
+
+Please direct any questions or comments to [craterdog@gmail.com](mailto:craterdog@gmail.com?subject=Craterdog-Go%20Coding%20Conventions)
