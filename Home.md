@@ -189,21 +189,21 @@ a typical Go module as follows:
  * `/Module.go` - This file exports consolidated declarations of commonly used
    types and functions found in the entire set of packages contained in the
    module:
-   * Type Aliases
-   * Universal Constructors
-   * Global Functions
+   * _type aliases_
+   * _universal constructors_
+   * _global functions_
  * `/<package>/Package.go` - Each package has a file that declares the simple
    types and abstract interfaces needed by each class:
-   * Type Declarations
-   * Class Declarations
-   * Instance Declarations
-   * Aspect Declarations
+   * _type declarations_
+   * _class declarations_
+   * _instance declarations_
+   * _aspect declarations_
  * `/<package>/<class>.go` - Each concrete class within a package is defined in
    a separate file each providing implementations for the various interfaces it
    supports:
-   * Class Interface
-   * Instance Interface
-   * Protected Interface
+   * _class interface_
+   * _instance interface_
+   * _protected interface_
 
 Here is what the directory structure might look like for a Go module using this
 approach:
