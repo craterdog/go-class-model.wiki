@@ -5,18 +5,19 @@
    maintainable Go code.
  * Defines a [class-based model](#a-class-based-approach) residing on top of the
    Go programming language.
- * Provides [code templates and code examples](#code-templates-and-examples)
-   supporting this design model.
- * Supplies a [code generator](#code-generation) to generate concrete class
-   files based on an abstract `Package.go` file.
+ * Provides [example code](#code-examples) that demonstrates the
+   class-based model.
+ * Supplies a [code generator](#code-generation) that can generate the concrete
+   class files for a package based on an abstract `Package.go` file.
 
 ![Go Module](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/GoModule.jpg)
 
 ## Overview
-This document defines the coding conventions and idioms used in all _Crater Dog
-Technologies™_ (aka "craterdog") Go modules.  It also describes how to use an
-associated code generator to generate the concrete class implementations for
-each abstract class defined in a `Package.go` file.
+This document defines the coding conventions and idioms that are used in all
+_Crater Dog Technologies™_ (aka "craterdog") Go modules.  It also describes how
+to use a code generation tool to generate the concrete class implementations for
+each abstract class defined in the `Package.go` file for the Go package
+providing the classes.
 
 ⚠️  This alert symbol is used throughout the document to highlight novel concepts
 and to point out places where our coding conventions differ from the conventions
@@ -29,23 +30,23 @@ platforms. But it is a low-level language like C—so we define an additional,
 higher-level, class-based model on top of the basic Go _type_, _interface_,
 _method_ and _function_ language constructs to make it easier to write and
 maintain good Go code:
- * A _class interface_ defines the set of methods that allow access to all
+ * A _class declaration_ defines the set of methods that allow access to all
    class-level constructors, constants and functions so that there wont be any
    name collisions between classes defined within the same package.
- * An _instance interface_ defines the set of methods that allow each instance
+ * An _instance declaration_ defines the set of methods that allow each instance
    of a class to be accessed and managed separately.
- * An _aspect interface_ defines a _cohesive_ subset of the methods associated
-   with a single aspect of one or more classes.
- * A _concrete class_ provides an implementation of each method defined in its
-   associated class interface and instance interface—which may in turn utilize
-   multiple aspect interfaces.
+ * An _aspect declaration_ defines a _cohesive_ subset of the instance methods
+   associated with a single aspect of one or more classes.
+ * Each _concrete class_ file provides an implementation of every method defined
+   in that class's associated class declaration and instance declaration—which
+   may include the methods declared in multiple aspect declarations.
 
-⚠️  Usually, an interface describes one or more aspects of an abstract type.
-Therefore, we use an _adjective_ phrase to name each interface defined using
-our class-based model.  This is different from the approach often used within
-the Go standard library which just adds "er" to the end of a method name within
-an interface. In general—though not always—an interface with a single method
-does not make much sense.
+⚠️  Usually, a declaration describes one or more aspects of an abstract type.
+Therefore, we use an _adjective_ phrase to name each (interface) declaration
+occuring in our class-based model.  This is different from the approach often
+used within the Go standard library which just adds "er" to the end of a method
+name within the interface. In general—though not always—an interface containing
+a single method does not make much sense.
 
 Some of the Go language packages contain interfaces that are named using _noun_
 phrases. But since an interface generally describes only one aspect of a class,
@@ -53,44 +54,31 @@ an _adjective_ phrase seems more appropriate.  These are departures from the
 recommended Go
 [interface naming conventions](https://go.dev/doc/effective_go#interfaces).
 
-A "fun fact" about the Go language is that, in spite of the fact that Go has
-the concept of an `interface`, under–the–covers Go really deals with formal—as
-in mathematical—sets of method signatures. If two Go interfaces define the same
-set of method signatures they are interpreted as the same interface—even if the
-_semantics_ behind each interface are completely different. It's true! Check
-it out in the Go playground [here](https://go.dev/play/p/269g98nY2pW).
+A related "fun fact" about the Go language is that, in spite of the fact that Go
+has the concept of an `interface`, under–the–covers Go really deals only with
+formal—as in mathematical—sets of method signatures. If two Go interfaces define
+the same set of method signatures, they are interpreted as the same
+interface—even if the _semantics_ behind each interface are completely different.
+_It's true!_ Check it out in the Go playground
+[here](https://go.dev/play/p/269g98nY2pW).
 
-This is why Go does not provide an _explicit_ way to tell the compiler that a
+This is why Go does not provide an **explicit** way to tell the compiler that a
 concrete class implements a specific Go interfaces. The compiler won't tell us
 if we have forgotten to implement—in a concrete class—one of the Go interfaces.
 The compiler won't notice when a new method signature has been added to an
 existing Go interface either.
 
-Fortunately, there is a nice way to structure our package interfaces such that
-the compiler _will_ notice when a method is missing from a concrete class.  Each
-class constructor method for a concrete class should return an _interface_
-rather than a reference to the concrete class structure.  The interface—which
-contains _all_ the required methods—is then used to call methods on a specific
-instances of the concrete class.  Class constructors are defined in the class
-interface for a class.
+⚠️  Fortunately, there is a nice way to structure our package interfaces such
+that the compiler _will_ notice when a method is missing from a concrete class.
+Each class constructor method for a concrete class should return an
+**interface** rather than a reference to the concrete class structure.  The
+interface—which contains _all_ the required methods—is then used to call methods
+on a specific instances of the concrete class.  Class constructors are defined
+in the class interface for a class.
 
-The class-based model is used extensively throughout each section of this
-coding conventions document:
- * [Modules](#modules)
-   * [Module Names](#module-names)
-   * [Version Numbers](#version-numbers)
-   * [Module API](#module-api)
-   * [Package Promotions](#package-promotions)
- * [Packages](#packages)
-   * [Package Names](#package-names)
-   * [Package API](#package-api)
-   * [Basic Types](#basic-types)
-   * [Interface Types](#interface-types)
- * [Classes](#classes)
-   * [Class API](#class-api)
-   * [Class Interface](#class-interface)
-   * [Instance Interface](#instance-interface)
-   * [Private Interface](#private-interface)
+This class-based model is used extensively throughout each section of this
+coding conventions document.  The "sidebar" in the upper right corner [↗️](Home)
+of your screen gives you access to the major sections of the document.
 
 ### Words to Live By
 To set the stage, we share some maxims that we think are valuable when it comes
