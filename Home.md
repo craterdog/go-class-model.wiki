@@ -261,9 +261,9 @@ example classes of increasing complexity to demonstrate each concept:
    `[]any` data type.
  * [Complex](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/complex.go) - A concrete class that encapsulates the real and imaginary
    parts of a complex number as **attributes**.
- * [Association](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples     /package/association.go) - A **generic** concrete
+ * [Association](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/association.go) - A **generic** concrete
    class that encapsulates a key-value pair as **attributes**.
- * [Catalog](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples     /package/catalog.go) - A **generic** concrete class
+ * [Catalog](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/catalog.go) - A **generic** concrete class
    that encapsulates an _ordered_ Go `map`-like catalog of key-value pairs.
 
 Each of the above class names is a link to the complete code implementing the
