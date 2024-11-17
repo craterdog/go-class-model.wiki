@@ -1,4 +1,4 @@
-### Table of Contents
+### Organization
 
 [Modules](Home#modules)
 * [Type Aliases](Home#type-aliases)
