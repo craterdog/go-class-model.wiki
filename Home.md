@@ -43,7 +43,7 @@ maintain good Go code:
 
 ⚠️  Usually, a declaration describes one or more aspects of an abstract type.
 Therefore, we use an _adjective_ phrase to name each (interface) declaration
-occuring in our class-based model.  This is different from the approach often
+occurring in our class-based model.  This is different from the approach often
 used within the Go standard library which just adds "er" to the end of a method
 name within the interface. In general—though not always—an interface containing
 a single method does not make much sense.
@@ -123,7 +123,7 @@ calculation are given the name of the calculation—which is also a noun phrase.
 
 When designing your code:
 
-> "Aim for a _Goldie Locks_ level of abstraction."
+> "Aim for a _Goldilocks_ level of abstraction."
 
 At the beginning of a coding project we often bounce around between really
 low-level abstractions and really high-level ones.  Over time we settle on
@@ -149,7 +149,7 @@ object-oriented programming has fallen out of favor.
 
 And probably the most important maxim around writing good code is the following:
 
-> "Concrete classes should only depend on abstract definitions, not the other way around."
+> "Concrete classes should only depend on abstract declarations, not the other way around."
 
 ⚠️  This cannot be overstated.  When nothing depends on a concrete class we are
 free to change its implementation without affecting any other code.  As long as
@@ -157,15 +157,15 @@ the new implementation still provides the semantics defined by its abstract
 interfaces, none of the other code modules that use the concrete class should
 break.
 
-Obviously, at some point things need to depend on primitive Go data types.  But
-these do qualify as abstract definitions since the Go language specification
+Obviously, at some point things need to depend on intrinsic Go data types.  But
+these do qualify as abstract declarations since the Go language specification
 nails down their exact semantics and is—generally—not allowed to change those
 semantics.
 
 To some extent, the Go language also helps enforce this maxim by not allowing
-_circular_ dependencies between packages and interfaces.  It is still all too
+**circular** dependencies between packages and interfaces.  It is still all too
 easy to define an abstraction that depends on a concrete class, though.  So we
-must be diligent in carefully checking our package abstractions for any
+must be very diligent in carefully checking our package abstractions for any
 dependencies on concrete classes.
 
 Finally:
@@ -175,50 +175,35 @@ Finally:
 An awful lot of code is really boilerplate code that we spend time copying from
 somewhere and pasting into our own code.  Many copy-paste errors occur during
 this process.  It is better to generate as much code as possible based on an
-abstract description of the classes we need in our package—combined with code
-templates that meet our coding standards.
+abstract description of the desired classes for our package—combined with code
+templates that meet our coding standards.  We provide this type of code
+generation as a companion to these coding guidelines.
 
 ### A Class-Based Approach
 These maxims—along with years of experience—have led us to define higher-level
 concepts that follow a more traditional, non-object-oriented, class-based
 approach to Go code development.
 
-⚠️  The higher-level concepts are organized within a Go module as follows:
- * `/Module.go` - This file exports a consolidated list of the commonly used
-   definitions from all of the packages contained in the module:
-   * Type **aliases** for commonly used types and constants from the packages
-     contained in the module.  _Note that Go type aliases don't work correctly
-	 for generic types so they should not be aliased in the `Module.go` file._
-   * Universal **constructor** functions for the most commonly used classes
-     defined in each package contained in the module.
-   * The consolidated exports defined in this file should make it easier for
-     a Go application that depends on this module to access the functionality
-	 defined in the packages contained in the module.
- * `/<package>/Package.go` - This file defines and exports—for each package in
-   a module—the following abstractions for use by other Go code modules:
-   * Simple Go `type` and `const` definitions that require no additional
-     implementation details.
-   * Go `interface` definitions for the class methods, instance methods and
-     aspect methods—that may use the above simple type definitions—and are
-     implemented by the concrete classes provided by the implemented package.
-   * Each definition in this file should be accompanied by a `go doc` style
-     comment describing the defined concept from the client's perspective.
- * `/<package>/<class>.go` - Each class file provides implementations for the
-   following—which support a subset of the interfaces exported by the abstract
-   class model defined in the `Package.go` file:
-   * A class function that returns a reference to the class which can be used
-     to access class-level constants, methods and function defined in the class
-     interface.
-   * A set of class-level methods that implement the class interface defined in
-     the `Package.go` file for the class.
-   * A set of instance-level methods that implement the instance interface
-     defined in the `Package.go` file and control access to the private
-     attributes maintained by each instance of the class.
-   * Class implementation files should be self-documenting and never contain
-     `go doc` style comments.  Internal (`// ` style) comments should be limited
-     to places where something important must be conveyed to the developer.
-     Comments highlighting steps within a method should be replaced by private
-     method calls to methods that implement each step.
+⚠️  The higher-level concepts for our class-based approach are organized within
+a typical Go module as follows:
+ * `/Module.go` - This file exports consolidated declarations of commonly used
+   types and functions found in the entire set of packages contained in the
+   module:
+   * Type Aliases
+   * Universal Constructors
+   * Global Functions
+ * `/<package>/Package.go` - Each package has a file that declares the simple
+   types and abstract interfaces needed by each class:
+   * Type Declarations
+   * Class Declarations
+   * Instance Declarations
+   * Aspect Declarations
+ * `/<package>/<class>.go` - Each concrete class within a package is defined in
+   a separate file each providing implementations for the various interfaces it
+   supports:
+   * Class Interface
+   * Instance Interface
+   * Protected Interface
 
 Here is what the directory structure might look like for a Go module using this
 approach:
@@ -263,7 +248,7 @@ using implementation inheritance, we opted not to include inheritance—of any
 kind—in our class-based model.  Instead, we rely on _delegation_ through
 _interfaces_ to handle the cases where a developer might be tempted to use
 inheritance.  Some people refer to this model as an "object-based model" but
-since our model is centered around the concept of classes we prefer to still
+since our model is centered around the concept of classes we still prefer to
 call it a "class-based model".
 
 ### Code Templates and Examples
@@ -454,12 +439,12 @@ export package-level types as module-level types.  In other words, we "promote"
 the exported types from the packages in our module to module level-types.
 
 #### Universal Constructors
-The actual contructors for a concrete class defined in module package are
+The actual constructors for a concrete class defined in module package are
 methods which operate on a concrete class object.  A single class may have
 multiple constructor methods—each of which takes a different list of arguments.
 
 We can make the concrete classes easier to instantiate by defining a single,
-universal contructor function—for each concrete class—in the `Module.go` file.
+universal constructor function—for each concrete class—in the `Module.go` file.
 This universal constructor validates the arguments passed in before delegating
 the construction process to the actual concrete class defined in a package.
 
@@ -1745,9 +1730,9 @@ We end the way we began—with our five maxims:
 >
 > "Avoid global variables—anyone can mess with them at any time."
 >
-> "Aim for a _Goldie Locks_ level of abstraction."
+> "Aim for a _Goldilocks_ level of abstraction."
 >
-> "Concrete classes should only depend on abstract definitions, not the other way around."
+> "Concrete classes should only depend on abstract declarations, not the other way around."
 >
 > "Don't spend time writing code that can be automatically generated."
 
