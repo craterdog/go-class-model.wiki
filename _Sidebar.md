@@ -1,18 +1,18 @@
 ### Organization
 
-[Modules](Home#modules)
+[Module](Home#modules)
 * [Type Aliases](Home#type-aliases)
 * [Universal Constructors](Home#universal-constructors)
 * [Global Functions](Home#global-functions)
 
-[Packages](Home#packages)
+[Package](Home#packages)
 * [Type Declarations](Home#type-declarations)
 * [Functional Declarations](Home#functional-declarations)
 * [Class Declarations](Home#class-declarations)
 * [Instance Declarations](Home#instance-declarations)
 * [Aspect Declarations](Home#aspect-declarations)
 
-[Classes](Home#classes)
+[Class](Home#classes)
 * [Class Interface](Home#class-interface)
   * [Access Function](Home#access-function)
   * [Constructor Methods](Home#constructor-methods)
