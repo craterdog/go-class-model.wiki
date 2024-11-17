@@ -18,12 +18,10 @@
  * [Constructor Methods](Home#constructor-methods)
  * [Constant Methods](Home#constant-methods)
  * [Function Methods](Home#function-methods)
-
 * [Instance Interface](Home#instance-interface)
  * [Primary Methods](Home#primary-methods)
  * [Attribute Methods](Home#attribute-methods)
  * [Aspect Methods](Home#aspect-methods)
-
 * [Protected Interface](Home#protected-interface)
  * [Private Methods](Home#private-methods)
  * [Instance Structure](Home#instance-structure)
