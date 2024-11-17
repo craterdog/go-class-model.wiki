@@ -189,21 +189,21 @@ a typical Go module as follows:
  * `/Module.go` - This file exports consolidated declarations of commonly used
    types and functions found in the entire set of packages contained in the
    module:
-   * _type aliases_
-   * _universal constructors_
-   * _global functions_
+   * type aliases
+   * universal constructors
+   * global functions
  * `/<package>/Package.go` - Each package has a file that declares the simple
    types and abstract interfaces needed by each class:
-   * _type declarations_
-   * _class declarations_
-   * _instance declarations_
-   * _aspect declarations_
+   * type declarations
+   * class declarations
+   * instance declarations
+   * aspect declarations
  * `/<package>/<class>.go` - Each concrete class within a package is defined in
    a separate file each providing implementations for the various interfaces it
    supports:
-   * _class interface_
-   * _instance interface_
-   * _protected interface_
+   * class interface
+   * instance interface
+   * protected interface
 
 Here is what the directory structure might look like for a Go module using this
 approach:
@@ -251,20 +251,23 @@ inheritance.  Some people refer to this model as an "object-based model" but
 since our model is centered around the concept of classes we still prefer to
 call it a "class-based model".
 
-### Code Templates and Examples
+### Code Examples
 Much of this document describes how to implement these higher-level concepts by
-providing examples of each concept along with links to code templates that make
-it easy to insert them into our code modules.  We will repeatedly use three
+providing examples of each concept.  We will repeatedly use the following five
 example classes of increasing complexity to demonstrate each concept:
- * [Angle](https://go.dev/play/p/OboU04t5tdg) - A concrete class that extends
-   the primitive `float64` Go data type.
- * [Association](https://go.dev/play/p/WfYXTnMwOFt) - A generic concrete class
-   that encapsulates a key-value pair of attributes.
- * [Catalog](https://go.dev/play/p/QkbpLU0PIwO) - A generic concrete class that
-   encapsulates an _ordered_ Go `map`-like catalog of key-value pairs.
+ * [Angle](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/angle.go) - A concrete class that extends the intrinsic Go `float64`
+   data type.
+ * [Array](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/array.go) - A **generic** concrete class that extends the intrinsic Go
+   `[]any` data type.
+ * [Complex](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/complex.go) - A concrete class that encapsulates the real and imaginary
+   parts of a complex number as **attributes**.
+ * [Association](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples     /package/association.go) - A **generic** concrete
+   class that encapsulates a key-value pair as **attributes**.
+ * [Catalog](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples     /package/catalog.go) - A **generic** concrete class
+   that encapsulates an _ordered_ Go `map`-like catalog of key-value pairs.
 
-Each of the above class names is a link to the _Go playground_ code implementing
-the example class to be viewed and run.
+Each of the above class names is a link to the complete code implementing the
+example class.
 
 We now take a look—in much more detail—at each concept that makes up our
 class-based programming model—starting with the Go modules themselves.
