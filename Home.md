@@ -255,21 +255,21 @@ capitalized so that they appear first in a directory listings.
 ⚠️  As mentioned above, most of these files are automatically generated during the
 development process in compliance with our class-based model coding standards.
 The high-level process is as follows:
- 1. Generate a new empty Go module with initial version `v2` and a specified
+1. Generate a new empty Go module with initial version `v2` and a specified
     list of package names.
- 1. Edit the `Package.go` file in each package directory to add in the
+1. Edit the `Package.go` file in each package directory to add in the
     following:
-   * type declarations
-   * class declarations
-   * instance declarations
-   * aspect declaration
- 1. Generate the `Module.go` file in the `v2/` directory based on the
+  * type declarations
+  * class declarations
+  * instance declarations
+  * aspect declaration
+1. Generate the `Module.go` file in the `v2/` directory based on the
     `Package.go` files in the subdirectories.
- 1. Add any global functions that use the declarations in the packages to the
+1. Add any global functions that use the declarations in the packages to the
     newly generated `Module.go` file.
- 1. Generate the concrete class files within each package directory based on
+1. Generate the concrete class files within each package directory based on
     the corresponding `Package.go` file.
- 1. Add in the private method implementations needed to implement the public
+1. Add in the private method implementations needed to implement the public
     methods exported by each class.
 
 ### Code Examples
