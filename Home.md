@@ -179,16 +179,25 @@ abstract description of the desired classes for our package—combined with code
 templates that meet our coding standards.  We provide this type of code
 generation as a companion to these coding guidelines.
 
-### A Class-Based Approach
+### ⚠️  A Class-Based Approach
 These maxims—along with years of experience—have led us to define higher-level
 concepts that follow a more traditional, non-object-oriented, class-based
 approach to Go code development.
 
-⚠️  The higher-level concepts for our class-based approach are organized within
+The Go language supports only very weak inheritance and polymorphism, and
+since—as mentioned above—many developers abuse object-oriented programming by
+using implementation inheritance, we opted not to include inheritance—of any
+kind—in our class-based model.  Instead, we rely on _delegation_ through
+_interfaces_ to handle the cases where a developer might be tempted to use
+inheritance.  Some people refer to this model as an "object-based model" but
+since our model is centered around the concept of classes we still prefer to
+call it a "class-based model".
+
+The higher-level concepts for our class-based approach are organized within
 a typical Go module as follows:
- * `/Module.go` - This file exports consolidated declarations of commonly used
-   types and functions found in the entire set of packages contained in the
-   module:
+ * `/Module.go` - This **automatically generated** file exports consolidated
+   declarations of commonly used types and functions found in the entire set of
+   packages contained in the module:
    * type aliases
    * universal constructors
    * global functions
@@ -199,8 +208,8 @@ a typical Go module as follows:
    * instance declarations
    * aspect declarations
  * `/<package>/<class>.go` - Each concrete class within a package is defined in
-   a separate file each providing implementations for the various interfaces it
-   supports:
+   a separate **automatically generated** file providing implementations for the
+   various interfaces the concrete class supports:
    * class interface
    * instance interface
    * protected interface
@@ -242,14 +251,26 @@ class defined in the package.
 The names of the model and package files—and associated unit test files—are
 capitalized so that they appear first in a directory listings.
 
-⚠️  The Go language supports only very weak inheritance and polymorphism, and
-since—as mentioned above—many developers abuse object-oriented programming by
-using implementation inheritance, we opted not to include inheritance—of any
-kind—in our class-based model.  Instead, we rely on _delegation_ through
-_interfaces_ to handle the cases where a developer might be tempted to use
-inheritance.  Some people refer to this model as an "object-based model" but
-since our model is centered around the concept of classes we still prefer to
-call it a "class-based model".
+### ⚠️  Development Process
+As mentioned above, most of these files are automatically generated during the
+development process in compliance with our class-based model coding standards.
+The high-level process is as follows:
+ 1. Generate a new empty Go module with initial version `v2` and a specified
+    list of package names.
+ 1. Edit the `Package.go` file in each package directory to add in the
+    following:
+   * type declarations
+   * class declarations
+   * instance declarations
+   * aspect declaration
+ 1. Generate the `Module.go` file in the `v2/` directory based on the
+    `Package.go` files in the subdirectories.
+ 1. Add any global functions that use the declarations in the packages to the
+    newly generated `Module.go` file.
+ 1. Generate the concrete class files within each package directory based on
+    the corresponding `Package.go` file.
+ 1. Add in the private method implementations needed to implement the public
+    methods exported by each class.
 
 ### Code Examples
 Much of this document describes how to implement these higher-level concepts by
@@ -372,6 +393,10 @@ in those packages.  Here is a simple example of a `Module.go` file:
 */
 
 /*
+┌─────────────────────────────────── WARNING ──────────────────────────────────┐
+│              This "Module.go" file was automatically generated.              │
+│  Updates to any section other than the GLOBAL FUNCTIONS may be overwritten.  │
+└──────────────────────────────────────────────────────────────────────────────┘
 Package "module" defines type aliases for the commonly used types defined in the
 packages contained in this module.  It also provides a universal constructor for
 each commonly used class that is exported by the module.  Each constructor
