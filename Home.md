@@ -30,16 +30,16 @@ platforms. But it is a low-level language like C—so we define an additional,
 higher-level, class-based model on top of the basic Go _type_, _interface_,
 _method_ and _function_ language constructs to make it easier to write and
 maintain good Go code:
- * A _class declaration_ defines the set of methods that allow access to all
+ * A _class declaration_ declares the set of methods that allow access to all
    class-level constructors, constants and functions so that there wont be any
-   name collisions between classes defined within the same package.
- * An _instance declaration_ defines the set of methods that allow each instance
-   of a class to be accessed and managed separately.
- * An _aspect declaration_ defines a _cohesive_ subset of the instance methods
+   name collisions between classes declared within the same package.
+ * An _instance declaration_ declares the set of methods that allow each
+   instance of a class to be accessed and managed separately.
+ * An _aspect declaration_ declares a _cohesive_ subset of the instance methods
    associated with a single aspect of one or more classes.
- * Each _concrete class_ file provides an implementation of every method defined
-   in that class's associated class declaration and instance declaration—which
-   may include the methods declared in multiple aspect declarations.
+ * Each _concrete class_ file defines the implementation of every method
+   declared in the class's associated class and instance declarations—which may
+   include the methods declared in multiple aspect declarations.
 
 ⚠️  Usually, a declaration describes one or more aspects of an abstract type.
 Therefore, we use an _adjective_ phrase to name each (interface) declaration
@@ -56,10 +56,10 @@ recommended Go
 
 A related "fun fact" about the Go language is that, in spite of the fact that Go
 has the concept of an `interface`, under–the–covers Go really deals only with
-formal—as in mathematical—sets of method signatures. If two Go interfaces define
-the same set of method signatures, they are interpreted as the same
-interface—even if the _semantics_ behind each interface are completely different.
-_It's true!_ Check it out in the Go playground
+formal—as in mathematical—sets of method signatures. If two Go interfaces
+declare the same set of method signatures, they are interpreted as the same
+interface—even if the _semantics_ behind each interface are completely
+different.  _It's true!_ Check it out in the Go playground
 [here](https://go.dev/play/p/269g98nY2pW).
 
 This is why Go does not provide an **explicit** way to tell the compiler that a
@@ -73,7 +73,7 @@ that the compiler _will_ notice when a method is missing from a concrete class.
 Each class constructor method for a concrete class should return an
 **interface** rather than a reference to the concrete class structure.  The
 interface—which contains _all_ the required methods—is then used to call methods
-on a specific instances of the concrete class.  Class constructors are defined
+on a specific instances of the concrete class.  Class constructors are declared
 in the class interface for a class.
 
 This class-based model is used extensively throughout each section of this
@@ -135,7 +135,7 @@ A good example of mismatched levels of abstraction is using a `string` to
 represent the mailing address as part of a customer class.  All mailing addresses
 are strings but not all strings are mailing addresses.
 
-Another famous example comes from the collection classes defined in the original
+Another famous example comes from the collection classes provided in the original
 version of the Java programming language.  They claimed that a _stack_ was a
 _vector_ even though the two concepts have completely different interfaces and
 are really two different levels of abstraction.
@@ -153,7 +153,7 @@ And probably the most important maxim around writing good code is the following:
 
 ⚠️  This cannot be overstated.  When nothing depends on a concrete class we are
 free to change its implementation without affecting any other code.  As long as
-the new implementation still provides the semantics defined by its abstract
+the new implementation still provides the semantics declared by its abstract
 interfaces, none of the other code modules that use the concrete class should
 break.
 
@@ -164,7 +164,7 @@ semantics.
 
 To some extent, the Go language also helps enforce this maxim by not allowing
 **circular** dependencies between packages and interfaces.  It is still all too
-easy to define an abstraction that depends on a concrete class, though.  So we
+easy to declare an abstraction that depends on a concrete class, though.  So we
 must be very diligent in carefully checking our package abstractions for any
 dependencies on concrete classes.
 
@@ -376,9 +376,10 @@ go-example-module/
 		...
 ```
 
-The `Module.go` file contains only consolidated type declarations from the
-contained packages and universal constructor functions for the classes defined
-in those packages.  Here is a simple example of a `Module.go` file:
+The `Module.go` file contains only the promoted type declarations from the
+contained packages and universal constructor functions for the classes declared
+in those packages.  Here is a simple example of the structure of a `Module.go`
+file:
 ```go
 /*
 ................................................................................
@@ -393,15 +394,15 @@ in those packages.  Here is a simple example of a `Module.go` file:
 */
 
 /*
-┌─────────────────────────────────── WARNING ──────────────────────────────────┐
+┌────────────────────────────────── WARNING ───────────────────────────────────┐
 │              This "Module.go" file was automatically generated.              │
 │  Updates to any section other than the GLOBAL FUNCTIONS may be overwritten.  │
 └──────────────────────────────────────────────────────────────────────────────┘
-Package "module" defines type aliases for the commonly used types defined in the
-packages contained in this module.  It also provides a universal constructor for
-each commonly used class that is exported by the module.  Each constructor
+Package "module" declares type aliases for the commonly used types declared in
+the packages contained in this module.  It also provides a universal constructor
+for each commonly used class that is exported by the module.  Each constructor
 delegates the actual construction process to its corresponding concrete class
-defined in the corresponding package contained within this module.
+declared in the corresponding package contained within this module.
 
 For detailed documentation on this entire module refer to the wiki:
   - github.com/craterdog/<module>/wiki
