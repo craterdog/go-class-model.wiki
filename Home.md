@@ -287,7 +287,7 @@ When importing a package from a module we include a three character alias for
 that package to make it easier to reference in the code:
 ```go
 import (
-	gra "github.com/craterdog/go-collection-framework/v4/grammar"
+	gra "github.com/craterdog/go-class-model/v4/grammar"
 )
 ```
 
@@ -338,8 +338,9 @@ being worked on—and the previous version—which is in "bug fix only" mode.
 
 ### Module API
 As stated above, we capture the _application programming interface_ (API) for a 
-module in the `Module.go` file residing at the top level of a version directory
-within the Go module structure.  Extending our example project structure above:
+Go module in the `Module.go` file residing at the top level of a version
+directory within the Go module structure.  Extending our example project
+structure above:
 ```
 go-example-module/
 	LICENSE
@@ -354,9 +355,9 @@ go-example-module/
 		...
 ```
 
-The `Module.go` file contains only consolidated type and constant definitions
-from the contained packages and universal constructor functions for the classes
-defined in those packages.  Here is a simple example of a `Module.go` file:
+The `Module.go` file contains only consolidated type declarations from the
+contained packages and universal constructor functions for the classes defined
+in those packages.  Here is a simple example of a `Module.go` file:
 ```go
 /*
 ................................................................................
@@ -373,76 +374,102 @@ defined in those packages.  Here is a simple example of a `Module.go` file:
 /*
 Package "module" defines type aliases for the commonly used types defined in the
 packages contained in this module.  It also provides a universal constructor for
-the commonly used classes that are exported by this module.  Each constructor
+each commonly used class that is exported by the module.  Each constructor
 delegates the actual construction process to its corresponding concrete class
-defined in a package contained within this module.
+defined in the corresponding package contained within this module.
 
 For detailed documentation on this entire module refer to the wiki:
-  - https://github.com/<module>/wiki
+  - github.com/craterdog/<module>/wiki
 */
 package module
+
+import (
+	fmt "fmt"
+	...
+)
 
 // TYPE ALIASES
 ...
 
 // UNIVERSAL CONSTRUCTORS
 ...
+
+// GLOBAL FUNCTIONS
+...
 ```
 Notice that the `Module.go` file actually creates a top-level package called
-`module` that contains module-level definitions.
+`module` that contains the exported module-level declarations.
 
 ### Package Promotions
-Importing multiple packages from the same module into a Go file requires
-multiple import statements—each with the same module path but with a different
-package name:
+Importing multiple packages from the same module into a Go file often requires
+multiple import statements—each with the same module path but with different
+package names:
 ```go
 import (
-	age "github.com/craterdog/go-collection-framework/v4/agent"
-	cdc "github.com/craterdog/go-collection-framework/v4/cdcn"
-	col "github.com/craterdog/go-collection-framework/v4/collection"
+	ast "github.com/craterdog/go-class-model/v4/ast"
+	gra "github.com/craterdog/go-class-model/v4/grammar"
 )
 ```
-We can simplify this by "promoting" the commonly used type definitions and class
-constructors to the module level.  Then a single import of the module path will
+We can simplify this by "promoting" the commonly used type declarations and class
+constructors to the module-level.  Then a single import of the module path will
 suffice:
 ```go
 import (
-	col "github.com/craterdog/go-collection-framework/v4"
+	mod "github.com/craterdog/go-class-model/v4"
 )
 ```
-The next two sections describe how package promotion works.
+The next few sections describe how package promotion works.
 
 #### Type Aliases
-Any (non-generic) type definition from one of the packages contained in a module
-may be aliased in the `Module.go` file to make it exported at the module level.
+Any (non-generic) type declaration from one of the packages contained in a module
+may be aliased in the `Module.go` file to make it exported at the module-level.
 Here are a couple quick examples:
 ```go
 // TYPE ALIASES
 
-// Classes
+// Ast
+
+type (
+	AbstractionLike        = ast.AbstractionLike
+	AdditionalArgumentLike = ast.AdditionalArgumentLike
+	...
+)
+
+// Grammar
+
+type (
+	TokenType = gra.TokenType
+)
+
+const (
+	ErrorToken   = gra.ErrorToken
+	CommentToken = gra.CommentToken
+	...
+)
 
 type (
 	FormatterLike = gra.FormatterLike
 	ParserLike    = gra.ParserLike
-	ValidatorLike = gra.ValidatorLike
-	VisitorLike   = gra.VisitorLike
+	...
 )
-
-// Aspects
 
 type (
 	Methodical = gra.Methodical
 )
 
 ```
-These aliases reference their corresponding types in the `grammar` package for
-the module.
+These aliases reference their corresponding types in the `ast` and `grammar`
+packages for the module.
 
-⚠️  Note that type aliasing is only recommended by the Go development team when
-migrating code in a graceful manner and not as a general practice.  However, in
-our case defining type aliases in our `Module.go` file provides a clean way to
-export package-level types as module-level types.  In other words, we "promote"
-the exported types from the packages in our module to module level-types.
+⚠️  Note that Go's type aliasing implementation does not handle generic types
+correctly—as true name aliasing.  The Go development team has stated that they
+do not plan to fix this, so type promotion will not work with generic types and
+classes.  Also, type aliasing is only recommended by the Go development team
+when migrating code in a graceful manner and not as a general practice.  However,
+defining type aliases in our `Module.go` file provides a clean way to export
+package-level types as module-level types.  In other words, we "promote" the
+exported types from the packages in our module to the exported module-level
+types.
 
 #### Universal Constructors
 The actual constructors for a concrete class defined in module package are
@@ -590,39 +617,39 @@ here:
   - https://github.com/craterdog/go-class-model/wiki
 
 Additional concrete implementations of the classes defined by this package can
-be developed and used seamlessly since the interface definitions only depend on
+be developed and used seamlessly since the interface declarations only depend on
 other interfaces and intrinsic data types—and the class implementations only
 depend on interfaces, not on each other.
 */
 package <name>
 
-// Type Definitions
+// Type Declarations
 ...
 
-// Functional Definitions
+// Functional Declarations
 ...
 
-// Class Definitions
+// Class Declarations
 ...
 
-// Instance Definitions
+// Instance Declarations
 ...
 
-// Aspect Definitions
+// Aspect Declarations
 ...
 ```
 Within each minor section (...) of the `Package.go` file the type and interface
-definitions should be alphabetized to make them easier to find.  We will cover
+declarations should be alphabetized to make them easier to find.  We will cover
 each of these sections—in great detail—in subsequent sections of this document.
 
 Since the `Package.go` file defines the API to the package, when something
 changes in the `Package.go` file for one or more of the packages in a module—the
 version number of the module should be updated as follows:
- * **Major Version** - When any of the existing exported definitions change or
+ * **Major Version** - When any of the existing exported declarations change or
    are removed, the major version should be incremented
    (e.g. `v2.3.4` -> `v3.0.0`) since it is no longer backward compatible with
    previous versions.
- * **Minor Version** - When any new definitions are added to a package, the
+ * **Minor Version** - When any new declarations are added to a package, the
    minor version should be incremented (e.g. `v2.3.4` -> `v2.4.0`) to show that
    there is new functionality in the module.
  * **Micro Version** - When no changes were made to the `Package.go` file—only
@@ -637,12 +664,12 @@ The Go language allows us to extend basic types to make them more specific to an
 application need.  This is true of the intrinsic Go data types as function
 signatures.  Often both are needed when defining abstract interfaces.
 
-#### Type Definitions
+#### Type Declarations
 An intrinsic Go data type (`int`, `[]byte`, `string`, etc.) may be constrained
 for use in the method signatures defined subsequently in the package interfaces.
 Here are a couple quick examples:
 ```go
-// Type Definitions
+// Type Declarations
 
 /*
 Identifier is a constrained type representing a generic identifier that can be
@@ -668,7 +695,7 @@ A constrained type may also be used as an enumerated type.  The constrained type
 specifies the type of each value in the enumerated type.  Our `Angle` class
 example demonstrates this approach:
 ```go
-// Type Definitions
+// Type Declarations
 
 /*
 Units is a constrained type representing the possible units for an angle.
@@ -687,7 +714,7 @@ to be automatically initialized starting with `0`.
 A second example of a constrained enumerated type is used as the return type for
 our ranking functions:
 ```go
-// Type Definitions
+// Type Declarations
 
 /*
 Rank is a constrained type representing the possible relative ranking of two
@@ -706,16 +733,16 @@ cannot define a constructor for them that constrains the possible values for
 these types.  To do this we need to define a class that extends one of the
 intrinsic Go data types.
 
-#### Functional Definitions
-The signature of a function may also be used as a type in a package definition.
+#### Functional Declarations
+The signature of a function may also be used as a type in a package declaration.
 This makes it easy to pass different implementations of a function as an
 argument to another function.  And just like all Go types are named using a
-_noun_ phrase, functional type definition names end with the word "Function" to
+_noun_ phrase, functional type declaration names end with the word "Function" to
 turn them into a noun phrase.  Here is an example of a functional type
-definition from our `Catalog[K, V]` class:
+declaration from our `Catalog[K, V]` class:
 
 ```go
-// Functional Definitions
+// Functional Declarations
 
 /*
 RankingFunction[V any] is a functional type that defines the signature for any
@@ -726,8 +753,8 @@ type RankingFunction[V any] func(
 	second V,
 ) Rank
 ```
-This example shows how generics can be integrated into a type definition.  Note
-that each time we use this type in another type definition we must bind an
+This example shows how generics can be integrated into a type declaration.  Note
+that each time we use this type in another type declaration we must bind an
 actual type to the generic type `V`.
 
 This functional signature type returns a result with the enumerated type `Rank`
@@ -735,7 +762,7 @@ defined above.
 
 In addition to the abstracted simple types defined in the `Package.go` file, we
 can abstract out a package's class-based design into a set of class, instance
-and aspect interface definitions.  We are then free to the develop _concrete_
+and aspect interface declarations.  We are then free to the develop _concrete_
 classes that implement these interfaces.
 
 ### Interface Types
@@ -745,14 +772,14 @@ or instance methods of each concrete type that supports that interface.  Since
 each interface describes only one aspect of a class each interface is named
 using an _adjective_ phrase.
 
-#### Class Definitions
+#### Class Declarations
 The Go language does not provide a scoping mechanism at the type (or file)
 level.  We fill this gap by creating an abstract class interface for each class
 that defines the _constructors_, _constants_ and _functions_ that must be
 supported by each concrete class that implements the class interface.  Here is
 what the class interface for our `Angle` class looks like:
 ```go
-// Class Definitions
+// Class Declarations
 
 /*
 AngleClassLike is a class interface that defines the set of class constants,
@@ -760,7 +787,7 @@ constructors and functions that must be supported by each angle-like concrete
 class.
 */
 type AngleClassLike interface {
-	// Constructor Definitions
+	// Constructor Methods
 	MakeFromValue(
 		value float64,
 	) AngleLike
@@ -768,11 +795,11 @@ type AngleClassLike interface {
 		value string,
 	) AngleLike
 
-	// Constant Definitions
+	// Constant Methods
 	Pi() AngleLike
 	Tau() AngleLike
 
-	// Function Definitions
+	// Function Methods
 	Sine(
 		angle AngleLike,
 	) float64
@@ -825,18 +852,18 @@ implements the `AngleClassLike` class interface:
 	var radians = angle.InUnits(Radians)
 ```
 This example takes advantage of the `Units` enumerated type defined in the
-[types](#type-definitions) section of this document.  The example also shows
+[types](#type-declarations) section of this document.  The example also shows
 instance methods being called.  For the `Angle` class these methods are
 specified in the `Angular` aspect interface defined later in this document.
 
-#### Instance Definitions
+#### Instance Declarations
 An instance interface defines the **complete** set of methods that may be called
 on an instance of a concrete class.  This may include the methods defined in one
 or more aspect interfaces.  For example, our concrete `Angle` class must support
 the `Angular` aspect interface as specified in the `AngleLike` instance
 interface:
 ```go
-// Instance Definitions
+// Instance Declarations
 
 /*
 AngleLike is an instance interface that defines the complete set of attributes,
@@ -868,7 +895,7 @@ An instance interface for a purely structural class primarily contains attribute
 access methods.  Here is an example showing the instance interface defined for
 our example `Association[K, V]` class:
 ```go
-// Instance Definitions
+// Instance Declarations
 
 /*
 AssociationLike[K comparable, V any] is an instance interface that defines
@@ -898,7 +925,7 @@ defines the method signatures for all attribute methods that must be implemented
 by each `AssociationLike[K, V]` concrete class.  Notice that the `key` attribute
 is read-only but the `value` attribute is writeable.
 
-This is another example of how generics can be integrated into a type definition
+This is another example of how generics can be integrated into a type declaration
 —this time an interface type.  Again, each time we use this instance interface
 we must bind actual types to the generic types `K` and `V`.
 
@@ -906,7 +933,7 @@ And finally, an instance interface may be made up of multiple abstract
 interfaces and also include additional methods that define its public interface,
 for example:
 ```go
-// Instance Definitions
+// Instance Declarations
 
 /*
 CatalogLike[K comparable, V any] is an instance interface that defines the
@@ -932,14 +959,14 @@ values.
 
 The `SortValues` method signature depends on the `RankingFunction` functional
 type defined earlier in the
-[functional definitions](#functional-definitions) section of this document.
+[functional declarations](#functional-declarations) section of this document.
 
 ⚠️  Observe that if a new method is added to the `CatalogLike[K, V]` instance
 interface, or any of its aspect interfaces, the compiler will generate an error
 when compiling any `CatalogLike[K, V]` concrete class that fails to implement
 the new method.  This is a pretty useful technique!
 
-#### Aspect Definitions
+#### Aspect Declarations
 We use the concept of an aspect interface to group together a set of cohesive
 instance methods that highlight a single aspect of a class.  A well designed
 aspect interface conveys this cohesiveness quickly and concisely.  Again, aspect
@@ -948,7 +975,7 @@ interfaces are named using an adjective phrase—but without any suffix.
 The aspect interface for our `Angle` class that was demonstrated above is as
 follows:
 ```go
-// Aspect Definitions
+// Aspect Declarations
 
 /*
 Angular is an aspect interface that defines a set of method signatures that
@@ -966,7 +993,7 @@ depends exclusively upon abstract and intrinsic Go data types.
 Here is another example showing a slightly more complex aspect interface from
 our `Catalog[K, V]` example:
 ```go
-// Aspect Definitions
+// Aspect Declarations
 
 /*
 Sequential[V any] is an aspect interface that defines a set of method signatures
@@ -978,14 +1005,14 @@ type Sequential[V any] interface {
 	AsArray() []V
 }
 ```
-This example shows how generics can be integrated into an interface definition.
+This example shows how generics can be integrated into an interface declaration.
 As with all generic types, each time we use this aspect interface we must bind
 an actual type to the generic type `V`.
 
 And one more example of a generic aspect interface from our `Catalog[K, V]`
 example:
 ```go
-// Aspect Definitions
+// Aspect Declarations
 
 /*
 Associative[K comparable, V any] defines the set of method signatures that
@@ -1536,7 +1563,7 @@ There are two possible kinds of instance value targets:
     an instance value.
 
 Here is an example of the first kind of instance value target.  It is a private
-intrinsic type definition that is used for each instance of our `Angle` concrete
+intrinsic type declaration that is used for each instance of our `Angle` concrete
 class:
 ```go
 // INSTANCE METHODS
@@ -1565,7 +1592,7 @@ Since—in this case—the instance value target is an intrinsic Go data type it
 passed by value (no "*") into an instance method.
 
 Now an example of the second kind of instance target.  A private Go `struct`
-type definition is used to create each instance of our `Association[K, V]`
+type declaration is used to create each instance of our `Association[K, V]`
 concrete class:
 ```go
 // INSTANCE METHODS
@@ -1632,7 +1659,7 @@ $ cd
 
 ### Creating a New Class Model
 A new `Package.go` file can be created that contains an example of each type of
-aspect, class and instance interface definition.  To create one do the
+aspect, class and instance interface declaration.  To create one do the
 following:
 ```
 $ mkdir example
@@ -1648,10 +1675,10 @@ The resulting `Package.go` file can also be seen
 [here](https://github.com/craterdog/go-model-tools/wiki/Example-Catalog-Package).
 
 This new `Package.go` file can be modified to include the actual aspect, class
-and instance interface definitions required by the package.
+and instance interface declarations required by the package.
 
 ### Validating a Class Model
-A class model definition may be syntactically correct but violate some semantic
+A class model declaration may be syntactically correct but violate some semantic
 requirements of our class-based model.  Our updated `Package.go` file can be
 validated as follows:
 ```
@@ -1660,7 +1687,7 @@ Usage: validate <model-file>
 
 $ ${tools}/bin/validate example/Package.go
 ```
-If any definition is not valid it will be flagged.
+If any declaration is not valid it will be flagged.
 
 ### Reformatting a Class Model
 There is a canonical format for our class-based model.  Our updated `Package.go`
@@ -1704,11 +1731,11 @@ exported namespaces:
    * [Type Aliases](#type-aliases)
    * [Universal Constructors](#universal-constructors)
  * [Packages](#packages)
-   * [Type Definitions](#type-definitions)
-   * [Functional Definitions](#functional-definitions)
-   * [Class Definitions](#class-definitions)
-   * [Instance Definitions](#instance-definitions)
-   * [Aspect Definitions](#aspect-definitions)
+   * [Type Declarations](#type-declarations)
+   * [Functional Declarations](#functional-declarations)
+   * [Class Declarations](#class-declarations)
+   * [Instance Declarations](#instance-declarations)
+   * [Aspect Declarations](#aspect-declarations)
  * [Classes](#classes)
    * [Access Function](#access-function)
    * [Constructor Methods](#constructor-methods)
