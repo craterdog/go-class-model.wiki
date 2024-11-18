@@ -220,7 +220,7 @@ a typical Go module as follows:
    * instance interface
    * protected interface
 
-<sup>*</sup>_A functional is a function signature declared as a type._
+<sup>*</sup>We define a _functional_ as a function signature declared as a type.
 
 Here is what the directory structure might look like for a Go module using this
 approach:
