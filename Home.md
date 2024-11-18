@@ -624,19 +624,19 @@ done directly by appending the package name to the module path in the `import`
 statement:
 ```go
 import (
-	age "github.com/craterdog/go-collection-framework/v4/agent"
+	gra "github.com/craterdog/go-class-model/v5/grammar"
 )
 ```
 In this example, the module name is
-"github.com/craterdog/go-collection-framework/v4" and the package name is
-"agent".  The short-hand notation for referencing this package in the code
-is "age" for example:
+"github.com/craterdog/go-class-model/v5/grammar" and the package name is
+"grammar".  The short-hand notation for referencing this package in the code
+is "gra" for example:
 ```go
-	var sorter = age.Sorter[string]().MakeWithRanker(ranker)
+	var formatter = gra.Formatter().Make()
 ```
-In this example, we use the shorthand "age." prefix to reference the class
-access function for a string sorter and then call the constructor method with a
-custom ranker function.
+In this example, we use the shorthand "gra." prefix to reference the class
+access function for the formatter class and then call the default constructor
+method on the class.
 
 ### Package Names
 The [Go best practices](https://go.dev/doc/effective_go#package-names)
@@ -662,7 +662,7 @@ Here is an example:
 import (
 	fmt "fmt"
 	col "github.com/craterdog/go-collection-framework/v4/collection"
-	gra "github.com/craterdog/go-class-model/v5/grammar"
+	mod "github.com/craterdog/go-class-model/v5"
 	osx "os"
 	str "strings"
 )
@@ -675,19 +675,18 @@ update each place in the code that references it.
 
 ### Package API
 The code within a Go module depends on other Go packages. Anything named with
-an uppercase identifier is _automatically_ exported from a package. This means
+an uppercase identifier is **automatically** exported from a package. This means
 that it is very important to know what our package is exporting and make sure
-that no variables or functions are accidentally exported—since this can cause
-security and threading issues.
+that no private variables or functions are accidentally exported—since this can
+cause possible security and threading issues.
 
-⚠️  To make the exports easier to track, we recommend that each package directory
-within a module contain a file named `Package.go` that documents the purpose of
-the package and defines its application programming interface (API).  For
-example:
+⚠️  To make the exports easier to track, we create within each package directory
+a file named `Package.go` that documents the purpose of the package and defines
+its _application programming interface_ (API).  For example:
 ```go
 /*
 ................................................................................
-.    Copyright (c) 2009-2024 Crater Dog Technologies.  All Rights Reserved.    .
+.                  Copyright (c) 2024.  All Rights Reserved.                   .
 ................................................................................
 .  DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.               .
 .                                                                              .
@@ -698,18 +697,25 @@ example:
 */
 
 /*
-Package <name> provides...
+Package "example" provides...
+
+For detailed documentation on this package refer to the wiki:
+  - <WikiPath>
 
 This package follows the Crater Dog Technologies™ Go Coding Conventions located
 here:
   - https://github.com/craterdog/go-class-model/wiki
 
-Additional concrete implementations of the classes defined by this package can
+Additional concrete implementations of the classes declared by this package can
 be developed and used seamlessly since the interface declarations only depend on
-other interfaces and intrinsic data types—and the class implementations only
-depend on interfaces, not on each other.
+other interfaces and intrinsic types—and the class implementations only depend
+on interfaces, not on each other.
 */
-package <name>
+package <packageName>
+
+import (
+	...
+)
 
 // Type Declarations
 ...
@@ -730,8 +736,8 @@ Within each minor section (...) of the `Package.go` file the type and interface
 declarations should be alphabetized to make them easier to find.  We will cover
 each of these sections—in great detail—in subsequent sections of this document.
 
-Since the `Package.go` file defines the API to the package, when something
-changes in the `Package.go` file for one or more of the packages in a module—the
+Since the `Package.go` file defines the API for the package, when something
+changes in a `Package.go` file for one or more of the packages in a module—the
 version number of the module should be updated as follows:
  * **Major Version** - When any of the existing exported declarations change or
    are removed, the major version should be incremented
@@ -743,9 +749,6 @@ version number of the module should be updated as follows:
  * **Micro Version** - When no changes were made to the `Package.go` file—only
    to the class implementations to fix bugs or make them more efficient—the
    micro version should be incremented (e.g. `v2.3.4` -> `v2.3.5`).
-
-To view or download a code template for a `Package.go` file, click
-[here](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/packages/Package.go)
 
 ### Basic Types
 The Go language allows us to extend basic types to make them more specific to an
@@ -1200,8 +1203,6 @@ import (
 ...
 
 ```
-To view or download a code template for a class file, click
-[here](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/classes/class.go)
 
 ### Class Interface
 The methods defined in a class interface are implemented as class methods by a
@@ -1633,8 +1634,6 @@ following:
 	// Change the value of the association.
 	association.SetValue(25)
 ```
-To view or download a code template for a _generics-based_ class file, click
-[here](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/generics/class.go)
 
 #### Instance Structure
 
@@ -1746,10 +1745,7 @@ that can be viewed and experimented with in the Go playground:
  * [Catalog](https://go.dev/play/p/QkbpLU0PIwO)
 
 Following this class-base model and our coding conventions makes writing—and
-generating—good Go code modules easier to do, understand and maintain.  To
-access the code templates for any of these class-based components, click on
-the links listed in the side bar in the upper right corner [↗️](Home) of this
-page.
+generating—good Go code modules easier to do, understand and maintain.
 
 We end the way we began—with our five maxims:
 
