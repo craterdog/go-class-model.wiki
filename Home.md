@@ -101,7 +101,7 @@ the effort.
 
 This one seems obvious—just use global constants instead, right?  After all,
 global constants are generally safe, both from a security perspective and from
-a threading perspective.  Unfortunately, the Go language only allows primitive
+a threading perspective.  Unfortunately, the Go language only allows intrinsic
 Go data types (e.g. `int`, `float64`, `string`, etc.) to be marked as constant.
 We need to be able to make a reference to _any_ type of value immutable.
 
@@ -273,7 +273,7 @@ We now take a look—in much more detail—at each concept that makes up our
 class-based programming model—starting with the Go modules themselves.
 
 ## Modules
-A module is the most coarse grained entity in Go. It is maintained as a unit
+A module is the most coarse grained concept in Go. It is maintained as a unit
 in a source code repository like
 [https://github.com](https://github.com).
 
@@ -292,20 +292,22 @@ import (
 ```
 
 ### Version Numbers
-Each module may consist of multiple versions (i.e. "v2.0.0", "v2.3.1", "v3.1.0"
-etc.) of the packages it contains.
+Go modules are _released_ for general consumption as a single unit.  Each
+release is assigned a version string when it is released.  At any one time there
+may be multiple versions of a module available for use (i.e. "v2.0.0", "v2.3.1",
+"v3.1.0" etc.).
 
-⚠️  The [versioning of modules](https://go.dev/ref/mod#major-version-suffixes)
-written for the Go language is—more than a little—confusing. The files for
-the "first" version of a module must be in the module's root directory. Those
-files will either be considered version "v1" or "v0" depending on whether or not
-the release is stable.
+⚠️  The rules for the
+[versioning of Go modules](https://go.dev/ref/mod#major-version-suffixes)
+is—more than a little—confusing. The files for the "first" version of a module
+must be in the module's root directory. Those files will either be considered
+version "v1" or "v0" depending on whether or not the release is stable.
 
 For versions of modules "v2.0.0" and greater, a separate subdirectory for each
 major version (e.g. `v2/`) is required under the module's root directory.  The
 result is that we end up with obsolete files in the root directory, with the
 latest versions in their own subdirectories.  Someone looking at the project for
-the first time will see the obsolete files first—which make no sense at all. 
+the first time will see the **obsolete** files first—which make no sense at all. 
 
 This amount of clutter in the project root directory is not acceptable. The
 folks at Google™ must—at this point—be rather 😔 with themselves by this design.
@@ -314,11 +316,11 @@ It would have made some sense if "v1" could have its own subdirectory and the
 
 Nevertheless, we must work around this problem.  We have chosen to consider the
 first version (v1)—residing in the root directory of a module—experimental and
-never release it.  Then—once the module is deemed ready for release—the code is
-moved into a new `v2/` directory and the module is released as version "v2.0.0".
-This provides a consistent directory structure across all versions and—at the
-same time—eliminates the clutter in the root directory.  So a typical project
-directory structure might look like this:
+**never** release it.  Then—once the module is deemed ready for release—the code
+is moved into a new `v2/` directory and the module is released as version
+"v2.0.0".  This provides a consistent directory structure across all versions
+and—at the same time—eliminates the clutter in the root directory.  So a typical
+project directory structure might look like this:
 ```
 go-example-module/
 	LICENSE
@@ -326,12 +328,13 @@ go-example-module/
 	v2/
 	v3/
 	v4/
+	...
 ```
 Nice and clean!
 
-Note, to be pragmatic, it really only makes sense to maintain two major versions
-of a module at any given time: the latest—which is being actively worked on—
-and the previous version, which is in "bug fix only" mode.
+Note that to be pragmatic, it really only makes sense to maintain two major
+versions of a module at any given time: the latest version—which is actively
+being worked on—and the previous version—which is in "bug fix only" mode.
 
 ### Module API
 As stated above, we capture the _application programming interface_ (API) for a 
@@ -588,8 +591,8 @@ here:
 
 Additional concrete implementations of the classes defined by this package can
 be developed and used seamlessly since the interface definitions only depend on
-other interfaces and primitive types—and the class implementations only depend
-on interfaces, not on each other.
+other interfaces and intrinsic data types—and the class implementations only
+depend on interfaces, not on each other.
 */
 package <name>
 
@@ -653,7 +656,7 @@ The value `0` is used to represent infinity.
 */
 type Ordinal uint64
 ```
-The constrained types are still primitive Go data types and can be used anywhere
+The constrained types are still intrinsic Go data types and can be used anywhere
 the base data type can be used in Go code.  For example:
 ```go
 	var identifier Identifier = "Gopher"
@@ -698,10 +701,10 @@ const (
 	GreaterRank
 )
 ```
-⚠️  Note that since these constrained types are still primitive Go data types—we
+⚠️  Note that since these constrained types are still intrinsic Go data types—we
 cannot define a constructor for them that constrains the possible values for
 these types.  To do this we need to define a class that extends one of the
-primitive Go data types.
+intrinsic Go data types.
 
 #### Functional Definitions
 The signature of a function may also be used as a type in a package definition.
@@ -873,7 +876,7 @@ the complete set of instance methods that must be supported by each instance of
 a concrete association-like class.
 
 This type is parameterized as follows:
-  - K is a primitive type of key.
+  - K is an intrinsic type of key.
   - V is any type of value.
 
 This type is used by catalog-like instances to maintain their associations.
@@ -958,7 +961,7 @@ type Angular interface {
 ```
 The interface defines only a subset of the instance methods required by the
 class's full instance interface.  And, as required, this aspect interface
-depends exclusively upon abstract and primitive Go data types.
+depends exclusively upon abstract and intrinsic Go data types.
 
 Here is another example showing a slightly more complex aspect interface from
 our `Catalog[K, V]` example:
@@ -1184,7 +1187,7 @@ func (c *angleClass_) MakeFromString(
 }
 ```
 The first constructor casts the `value` argument to the private `angle_` class
-type which extends the Go `float64` primitive data type.  We will go into more
+type which extends the Go `float64` intrinsic data type.  We will go into more
 detail on this kind of class later in the document.
 
 The second constructor simply returns the class constant associated with its
@@ -1206,7 +1209,7 @@ follows:
 ```
 
 Since our example `Association[K, V]` class is based on a Go structure instead
-of a primitive Go data type, the constructor method is a little more complex:
+of an intrinsic Go data type, the constructor method is a little more complex:
 ```go
 // Constructor Methods
 
@@ -1527,13 +1530,13 @@ Unlike a class target, the target for an instance method is a specific instance
 value of a concrete class.
 
 There are two possible kinds of instance value targets:
- 1. A private variable that is a primitive Go data type (`int`, `string`,
+ 1. A private variable that is an intrinsic Go data type (`int`, `string`,
     `[]byte`, etc.).
  1. A reference to a private Go `struct` containing the private attributes for
     an instance value.
 
 Here is an example of the first kind of instance value target.  It is a private
-primitive type definition that is used for each instance of our `Angle` concrete
+intrinsic type definition that is used for each instance of our `Angle` concrete
 class:
 ```go
 // INSTANCE METHODS
@@ -1544,10 +1547,10 @@ type angle_ float64
 ```
 This type acts like a single instance attribute that can be extended into a
 concrete class by adding instance methods that implement an instance interface
-while preserving its primitive Go data type compatibility with the built-in
+while preserving its intrinsic Go data type compatibility with the built-in
 operations for the Go language.
 
-Each instance method implementation for a primitive instance value target will
+Each instance method implementation for an intrinsic instance value target will
 have the form:
 ```go
 func (v <classname>_) <MethodName>(<parameters>) <AbstractType> {
@@ -1558,7 +1561,7 @@ func (v <classname>_) <MethodName>(<parameters>) <AbstractType> {
 implementation we use the single character variable "v" (for "value") for the
 name of the instance value target.
 
-Since—in this case—the instance value target is a primitive Go data type it is
+Since—in this case—the instance value target is an intrinsic Go data type it is
 passed by value (no "*") into an instance method.
 
 Now an example of the second kind of instance target.  A private Go `struct`
