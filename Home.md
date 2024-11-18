@@ -259,10 +259,10 @@ The high-level process is as follows:
     list of package names.
 1. Edit the `Package.go` file in each package directory to add in the
     following:
-* type declarations
-* class declarations
-* instance declarations
-* aspect declaration
+   * type declarations
+   * class declarations
+   * instance declarations
+   * aspect declaration
 1. Generate the `Module.go` file in the `v2/` directory based on the
     `Package.go` files in the subdirectories.
 1. Add any global functions that use the declarations in the packages to the
