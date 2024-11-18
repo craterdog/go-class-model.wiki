@@ -3,8 +3,8 @@
 ## TL;DR
  * Suggests [coding conventions](#words-to-live-by) for secure, consistent,
    maintainable Go code.
- * Defines a [class-based model](#a-class-based-approach) residing on top of the
-   Go programming language.
+ * Defines a [class-based model](#class-based-approach) residing on
+   top of the Go programming language.
  * Provides [example code](#code-examples) that demonstrates the
    class-based model.
  * Supplies a [code generator](#code-generation) that can generate the concrete
@@ -179,12 +179,12 @@ abstract description of the desired classes for our package—combined with code
 templates that meet our coding standards.  We provide this type of code
 generation as a companion to these coding guidelines.
 
-### ⚠️  A Class-Based Approach
+### Class-Based Approach
 These maxims—along with years of experience—have led us to define higher-level
 concepts that follow a more traditional, non-object-oriented, class-based
 approach to Go code development.
 
-The Go language supports only very weak inheritance and polymorphism, and
+⚠️  The Go language supports only very weak inheritance and polymorphism, and
 since—as mentioned above—many developers abuse object-oriented programming by
 using implementation inheritance, we opted not to include inheritance—of any
 kind—in our class-based model.  Instead, we rely on _delegation_ through
@@ -193,7 +193,7 @@ inheritance.  Some people refer to this model as an "object-based model" but
 since our model is centered around the concept of classes we still prefer to
 call it a "class-based model".
 
-The higher-level concepts for our class-based approach are organized within
+⚠️  The higher-level concepts for our class-based approach are organized within
 a typical Go module as follows:
  * `/Module.go` - This **automatically generated** file exports consolidated
    declarations of commonly used types and functions found in the entire set of
@@ -251,8 +251,8 @@ class defined in the package.
 The names of the model and package files—and associated unit test files—are
 capitalized so that they appear first in a directory listings.
 
-### ⚠️  Development Process
-As mentioned above, most of these files are automatically generated during the
+### Development Process
+⚠️  As mentioned above, most of these files are automatically generated during the
 development process in compliance with our class-based model coding standards.
 The high-level process is as follows:
  1. Generate a new empty Go module with initial version `v2` and a specified
@@ -446,9 +446,10 @@ import (
 The next few sections describe how package promotion works.
 
 #### Type Aliases
-Any (non-generic) type declaration from one of the packages contained in a module
-may be aliased in the `Module.go` file to make it exported at the module-level.
-Here are a couple quick examples:
+All (non-generic) type declarations from each of the packages contained in a
+module will be aliased in the `Module.go` file so that they are exported at the
+module-level.  Here is an example of dome type aliases promoted in a
+`Module.go` file:
 ```go
 // TYPE ALIASES
 
@@ -484,17 +485,18 @@ type (
 
 ```
 These aliases reference their corresponding types in the `ast` and `grammar`
-packages for the module.
+packages for the module.  It is important to remember that a type alias is just
+a renaming of the package type.  It does **not** declare a new type.  So the
+type alias can be used anywhere the aliased type could be used.
 
 ⚠️  Note that Go's type aliasing implementation does not handle generic types
 correctly—as true name aliasing.  The Go development team has stated that they
 do not plan to fix this, so type promotion will not work with generic types and
 classes.  Also, type aliasing is only recommended by the Go development team
-when migrating code in a graceful manner and not as a general practice.  However,
-defining type aliases in our `Module.go` file provides a clean way to export
-package-level types as module-level types.  In other words, we "promote" the
-exported types from the packages in our module to the exported module-level
-types.
+when migrating code in a graceful manner and not as a general practice.
+However, declaring type aliases in our `Module.go` file—that can be used
+anywhere in our code where the aliased type can be used—is exactly what we want
+when we are "promoting" a package-level type to a module-level type.
 
 #### Universal Constructors
 The actual constructors for a concrete class defined in module package are
@@ -1648,100 +1650,6 @@ func (v *<classname>_) <MethodName>(<parameters>) <AbstractType> {
 ```
 Again, the target value in an instance method for this encapsulated structure is
 named "v".
-
-We will now look at the different kinds of instance methods that operate on
-instance target values.
-
-## Code Generation
-⚠️  We could, of course, implement each concrete class manually using the class
-templates provided
-[here](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/classes/class.go).
-But since our class-based model, and our coding conventions, were designed to be
-simple—it wasn't too hard to take the next step and create a code generator that
-enforces the coding conventions while generating each concrete class associated
-with its abstract interfaces defined in the `Package.go` file.  The process is
-very straight forward.
-
-### Installing the Code Generator
-The code generator is one of several tools that can be run as stand-alone
-programs by installing the
-[go-model-tools](https://github.com/craterdog/go-model-tools/wiki)
-module as follows:
-```
-$ git clone git@github.com:craterdog/go-model-tools.git
-Cloning into 'go-model-tools'...
-...
-Resolving deltas: 100% (56/56), done.
-
-$ tools=`pwd`/go-model-tools/
-
-$ cd ${tools}
-
-$ go etc/build.sh
-
-$ cd
-```
-
-### Creating a New Class Model
-A new `Package.go` file can be created that contains an example of each type of
-aspect, class and instance interface declaration.  To create one do the
-following:
-```
-$ mkdir example
-
-$ ${tools}/bin/initialize
-Usage: initialize (class | generic) (type | structure) <directory> <name> <copyright>
-
-$ ${tools}/bin/initialize generic structure example/ example ""
-
-$ cat example/Package.go
-```
-The resulting `Package.go` file can also be seen
-[here](https://github.com/craterdog/go-model-tools/wiki/Example-Catalog-Package).
-
-This new `Package.go` file can be modified to include the actual aspect, class
-and instance interface declarations required by the package.
-
-### Validating a Class Model
-A class model declaration may be syntactically correct but violate some semantic
-requirements of our class-based model.  Our updated `Package.go` file can be
-validated as follows:
-```
-$ ${tools}/bin/validate
-Usage: validate <model-file>
-
-$ ${tools}/bin/validate example/Package.go
-```
-If any declaration is not valid it will be flagged.
-
-### Reformatting a Class Model
-There is a canonical format for our class-based model.  Our updated `Package.go`
-file can be reformatted using that canonical format by doing the following:
-```
-$ ${tools}/bin/format
-Usage: format <model-file>
-
-$ ${tools}/bin/format example/Package.go
-```
-
-### Generating Concrete Classes
-Concrete Go classes can be automatically generated from the `Package.go` file
-for the package as follows:
-```
-$ ${tools}/bin/generate
-Usage: generate <directory>
-
-$ ${tools}/bin/generate example/
-
-$ tree example/
-example/
-├── Package.go
-├── association.go
-└── catalog.go
-```
-The generated concrete classes contain skeletons for all the public methods
-required of the class.  The implementation of most of these methods must be
-added along with any private methods that are required.
 
 ## Summary
 We have reached the end of our Go class-based coding journey.  To the simple
