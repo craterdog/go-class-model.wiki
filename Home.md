@@ -107,9 +107,9 @@ We need to be able to make a reference to _any_ type of value immutable.
 
 ⚠️  Fortunately, there is a proven work-around for this problem.  We can do the
 following:
- 1. Define a private class variable that holds the desired constant value.
- 1. Define a public class method that returns a reference to the value via a
-    read-only abstract interface.
+1. Define a private class variable that holds the desired constant value.
+1. Define a public class method that returns a reference to the value via a
+   read-only abstract interface.
 
 Calling a method to retrieve a constant is therefore safe and secure—but still
 very efficient—since the compiler should optimize the code by directly
@@ -193,26 +193,34 @@ inheritance.  Some people refer to this model as an "object-based model" but
 since our model is centered around the concept of classes we still prefer to
 call it a "class-based model".
 
+With a class-based approach, each _class_ represents a type of object, and
+_instances_ of the class are all objects of that type.  A _method_ is a
+function that operates on **either** a class, or a single instance of a class.
+Both classes and instances of classes are accessed by reference through abstract
+interfaces.  These interfaces are declared in a `Package.go` file located in
+the package directory for the classes and are exported by that package.  A Go
+module consists of a set of packages each with its own directory.  We add a
+`Module.go` file to the root directory which "promotes" the package-level
+exports to the module-level.
+
 ⚠️  The higher-level concepts for our class-based approach are organized within
 a typical Go module as follows:
- * `/Module.go` - This **automatically generated** file exports consolidated
-   declarations of commonly used types and functions found in the entire set of
-   packages contained in the module:
+ * `/Module.go`
    * type aliases
    * universal constructors
    * global functions
- * `/<package>/Package.go` - Each package has a file that declares the simple
-   types and abstract interfaces needed by each class:
+ * `/<package>/Package.go`
    * type declarations
+   * functional<sup>*</sup> declarations
    * class declarations
    * instance declarations
    * aspect declarations
- * `/<package>/<class>.go` - Each concrete class within a package is defined in
-   a separate **automatically generated** file providing implementations for the
-   various interfaces the concrete class supports:
+ * `/<package>/<class>.go`
    * class interface
    * instance interface
    * protected interface
+
+<sup>*</sup>_A functional is a function signature declared as a type._
 
 Here is what the directory structure might look like for a Go module using this
 approach:
@@ -260,6 +268,7 @@ The high-level process is as follows:
 1. Edit the `Package.go` file in each package directory to add in the
     following:
    * type declarations
+   * functional declarations
    * class declarations
    * instance declarations
    * aspect declaration
@@ -490,17 +499,17 @@ packages for the module.  It is important to remember that a type alias is just
 a renaming of the package type.  It does **not** declare a new type.  So the
 type alias can be used anywhere the aliased type could be used.
 
-⚠️  Note that Go's type aliasing implementation does not handle generic types
+⚠️  Note that Go's type aliasing implementation does not handle **generic** types
 correctly—as true name aliasing.  The Go development team has stated that they
 do not plan to fix this, so type promotion will not work with generic types and
-classes.  Also, type aliasing is only recommended by the Go development team
+interfaces.  Also, type aliasing is only recommended by the Go development team
 when migrating code in a graceful manner and not as a general practice.
 However, declaring type aliases in our `Module.go` file—that can be used
 anywhere in our code where the aliased type can be used—is exactly what we want
 when we are "promoting" a package-level type to a module-level type.
 
 #### Universal Constructors
-The actual constructors for a concrete class defined in module package are
+The actual constructors for a concrete class defined in a module package are
 methods which operate on a concrete class object.  A single class may have
 multiple constructor methods—each of which takes a different list of arguments.
 
@@ -1585,10 +1594,10 @@ Unlike a class target, the target for an instance method is a specific instance
 value of a concrete class.
 
 There are two possible kinds of instance value targets:
- 1. A private variable that is an intrinsic Go data type (`int`, `string`,
-    `[]byte`, etc.).
- 1. A reference to a private Go `struct` containing the private attributes for
-    an instance value.
+1. A private variable that is an intrinsic Go data type (`int`, `string`,
+   `[]byte`, etc.).
+1. A reference to a private Go `struct` containing the private attributes for
+   an instance value.
 
 Here is an example of the first kind of instance value target.  It is a private
 intrinsic type declaration that is used for each instance of our `Angle` concrete
