@@ -222,8 +222,8 @@ a typical Go module as follows:
 
 <sup>*</sup>We define a _functional_ as a function signature declared as a type.
 
-Here is what the directory structure might look like for a Go module using this
-approach:
+Here is what the directory structure might look like for a typical Go module
+using this approach:
 ```
 ├── Module.go
 ├── Module_test.go
@@ -260,9 +260,9 @@ The names of the model and package files—and associated unit test files—are
 capitalized so that they appear first in a directory listings.
 
 ### Development Process
-⚠️  As mentioned above, most of these files are automatically generated during the
-development process in compliance with our class-based model coding standards.
-The high-level process is as follows:
+⚠️  As mentioned above, most of these files can be automatically generated—during
+the development process—in compliance with our class-based model coding
+standards.  The high-level process is as follows:
 1. Generate a new empty Go module with initial version `v2` and a specified
     list of package names.
 1. Edit the `Package.go` file in each package directory to add in the
@@ -280,6 +280,9 @@ The high-level process is as follows:
     the corresponding `Package.go` file.
 1. Add in the private method implementations needed to implement the public
     methods exported by each class.
+
+For a detailed look at the code generation capabilities click
+[here](https://github.com/craterdog/go-generation-tools/wiki).
 
 ### Code Examples
 Much of this document describes how to implement these higher-level concepts by
@@ -317,7 +320,7 @@ When importing a package from a module we include a three character alias for
 that package to make it easier to reference in the code:
 ```go
 import (
-	gra "github.com/craterdog/go-class-model/v4/grammar"
+	gra "github.com/craterdog/go-class-model/v5/grammar"
 )
 ```
 
@@ -432,7 +435,7 @@ import (
 // GLOBAL FUNCTIONS
 ...
 ```
-Notice that the `Module.go` file actually creates a top-level package called
+Notice that the `Module.go` file actually defines a top-level package called
 `module` that contains the exported module-level declarations.
 
 ### Package Promotions
@@ -441,8 +444,8 @@ multiple import statements—each with the same module path but with different
 package names:
 ```go
 import (
-	ast "github.com/craterdog/go-class-model/v4/ast"
-	gra "github.com/craterdog/go-class-model/v4/grammar"
+	ast "github.com/craterdog/go-class-model/v5/ast"
+	gra "github.com/craterdog/go-class-model/v5/grammar"
 )
 ```
 We can simplify this by "promoting" the commonly used type declarations and class
@@ -450,7 +453,7 @@ constructors to the module-level.  Then a single import of the module path will
 suffice:
 ```go
 import (
-	mod "github.com/craterdog/go-class-model/v4"
+	mod "github.com/craterdog/go-class-model/v5"
 )
 ```
 The next few sections describe how package promotion works.
@@ -466,8 +469,9 @@ module-level.  Here is an example of dome type aliases promoted in a
 // Ast
 
 type (
-	AbstractionLike        = ast.AbstractionLike
-	AdditionalArgumentLike = ast.AdditionalArgumentLike
+	AbstractionLike          = ast.AbstractionLike
+	AdditionalArgumentLike   = ast.AdditionalArgumentLike
+	AdditionalConstraintLike = ast.AdditionalConstraintLike
 	...
 )
 
@@ -486,11 +490,9 @@ const (
 type (
 	FormatterLike = gra.FormatterLike
 	ParserLike    = gra.ParserLike
+	ScannerLike   = gra.ScannerLike
+	TokenLike     = gra.TokenLike
 	...
-)
-
-type (
-	Methodical = gra.Methodical
 )
 
 ```
@@ -522,49 +524,98 @@ Here is a simple example using the type aliases defined above:
 ```go
 // UNIVERSAL CONSTRUCTORS
 
-// Agents
+// Grammar
 
-func Visitor(args ...any) VisitorLike {
-	// Initialize the possible arguments.
-	var processor Methodical
-
-	// Process the actual arguments.
-	for _, arg := range args {
-		switch actual := arg.(type) {
-		case Methodical:
-			processor = actual
+func Token(arguments ...any) TokenLike {
+	// Analyze the arguments.
+	var argumentTypes string
+	for _, argument := range arguments {
+		switch actual := argument.(type) {
+		case uint:
+			argumentTypes += "uint, "
+		case TokenType:
+			argumentTypes += "TokenType, "
+		case string:
+			argumentTypes += "string, "
 		default:
-			if col.IsDefined(arg) {
-				var message = fmt.Sprintf(
-					"An unknown argument type was passed into the \"visitor\" constructor: %T\n",
-					actual,
-				)
-				panic(message)
-			}
+			var message = fmt.Sprintf(
+				"An unexpected argument type was passed into the Token constructor: %v of type %T",
+				argument,
+				actual,
+			)
+			panic(message)
 		}
 	}
+	var length = len(argumentTypes)
+	if length > 0 {
+		// Remove the trailing comma.
+		argumentTypes = argumentTypes[:length-1]
+	}
 
-	// Call the constructor.
-	var visitor = gra.Visitor().Make(
-		processor,
-	)
-	return visitor
+	// Call the corresponding constructor.
+	var instance_ TokenLike
+	switch argumentTypes {
+	case "uint, uint, TokenType, string":
+		var line = arguments[0].(uint)
+		var position = arguments[1].(uint)
+		var type_ = arguments[2].(TokenType)
+		var value = arguments[3].(string)
+		instance_ = gra.Token().Make(
+			line,
+			position,
+			type_,
+			value,
+		)
+	default:
+		var message = fmt.Sprintf(
+			"No Token constructor matching the arguments was found: %v\n",
+			arguments,
+		)
+		panic(message)
+	}
+	return instance_
 }
 ```
 This universal constructor pattern can handle any number of arguments passed in
 and is a function rather than a method which makes calling it simpler:
 ```go
 import (
-	mod "<module>"
+	mod "github.com/craterdog/go-class-model/v5"
 )
 
-	var processor mod.Methodical
-	...
-	var visitor = mod.Visitor(processor)
+	// Define the arguments.
+	var line uint = 17
+	var position uint = 23
+	var tokenType = CommentToken
+	var tokenValue = "/* Hello World! */"
+
+	// Call the constructor.
+	var token = mod.Token(line, position, tokenType, tokenValue)
 ```
-In this example the `processor` might be used by the `visitor` as part of the
-[GoF Visitor Pattern](https://en.wikipedia.org/wiki/Visitor_pattern) to process
-each node in some tree structure.
+
+#### Global Functions
+A `Module.go` file may also define some global functions that "uplevel" some of
+the functionality implemented in the packages.  Here are a couple examples from
+our example `Module.go` file:
+```go
+// GLOBAL FUNCTIONS
+
+func FormatModel(model ModelLike) string {
+	var formatter = Formatter()
+	return formatter.FormatModel(model)
+}
+
+func ParseSource(source string) ModelLike {
+	var parser = Parser()
+	return parser.ParseSource(source)
+}
+```
+In each case, an instance of the class is created using the universal
+constructor and then a method is called on that instance.
+
+Since global functions tend to be custom made for a specific purpose, they
+cannot—in general—be automatically generated.  Therefore, as part of the
+re-generation process any existing global function definitions are preserved.
 
 ## Packages
 A Go module contains one or more packages with each package residing in its
