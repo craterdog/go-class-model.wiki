@@ -35,34 +35,41 @@ func Catalog[K comparable, V any]() CatalogClassLike[K, V] {
 // Constructor Methods
 
 func (c *catalogClass_[K, V]) Make() CatalogLike[K, V] {
-	var instance = &catalog_[K, V]{
-		// Initialize the instance attributes.
+	var keys = map[K]AssociationLike[K, V]{}
+	var associations = []AssociationLike[K, V]{}
+	var catalog = &catalog_[K, V]{
+		keys,
+		associations,
 	}
-	return instance
+	return catalog
 }
 
 func (c *catalogClass_[K, V]) MakeFromArray(
 	associations []AssociationLike[K, V],
 ) CatalogLike[K, V] {
-	var instance CatalogLike[K, V]
-	// TBD - Add the constructor implementation.
-	return instance
+	var catalog = c.Make()
+	for _, association := range associations {
+		catalog.AddAssociation(association)
+	}
+	return catalog
 }
 
 func (c *catalogClass_[K, V]) MakeFromMap(
 	associations map[K]V,
 ) CatalogLike[K, V] {
-	var instance CatalogLike[K, V]
-	// TBD - Add the constructor implementation.
-	return instance
+	var catalog = c.Make()
+	for key, value := range associations {
+		catalog.SetValue(key, value)
+	}
+	return catalog
 }
 
 func (c *catalogClass_[K, V]) MakeFromSequence(
 	associations Sequential[AssociationLike[K, V]],
 ) CatalogLike[K, V] {
-	var instance CatalogLike[K, V]
-	// TBD - Add the constructor implementation.
-	return instance
+	var array = associations.AsArray()
+	var catalog = c.MakeFromArray(array)
+	return catalog
 }
 
 // Constant Methods
@@ -122,9 +129,13 @@ func (v *catalog_[K, V]) GetKeys() Sequential[K] {
 func (v *catalog_[K, V]) GetValue(
 	key K,
 ) V {
-	var result_ V
-	// TBD - Add the method implementation.
-	return result_
+	var value V // Set the return value to its zero value.
+	var association, exists = v.keys_[key]
+	if exists {
+		// Extract the value.
+		value = association.GetValue()
+	}
+	return value
 }
 
 func (v *catalog_[K, V]) RemoveValue(
@@ -139,27 +150,34 @@ func (v *catalog_[K, V]) SetValue(
 	key K,
 	value V,
 ) {
-	// TBD - Add the method implementation.
+	var association, exists = v.keys_[key]
+	if exists {
+		// Update the value of the existing association in the catalog.
+		association.SetValue(value)
+	} else {
+		// Add the new association to the catalog.
+		var Association = Association[K, V]()
+		association = Association.MakeWithAttributes(key, value)
+		v.keys_[key] = association
+		v.associations_ = append(v.associations_, association)
+	}
 }
 
 // Sequential[AssociationLike[K, V]] Methods
 
 func (v *catalog_[K, V]) IsEmpty() bool {
-	var result_ bool
-	// TBD - Add the method implementation.
-	return result_
+	return len(v.associations_) == 0
 }
 
 func (v *catalog_[K, V]) GetSize() int {
-	var result_ int
-	// TBD - Add the method implementation.
-	return result_
+	return len(v.associations_)
 }
 
 func (v *catalog_[K, V]) AsArray() []AssociationLike[K, V] {
-	var result_ []AssociationLike[K, V]
-	// TBD - Add the method implementation.
-	return result_
+	var length = len(v.associations_)
+	var array = make([]AssociationLike[K, V], length)
+	copy(array, v.associations_) // Make a copy of the private attribute.
+	return array
 }
 
 // PROTECTED INTERFACE

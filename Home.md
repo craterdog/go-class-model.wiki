@@ -1127,14 +1127,20 @@ This completes our discussion of the three kinds of the abstract interfaces:
  * [instance](#instance-interfaces)
  * [aspect](#aspect-interfaces)
 
-Thus far, we have only discussed the package abstractions—what classes looks
-like from the outside.  Now it is time to look at implementing these classes.
-
 ## Classes
-The class model defined by the package interfaces are implemented by _concrete_
-classes.  Since each class represents a well defined "thing", classes are named
-using _noun_ phrases.  Each concrete class implementation should be in its own
-file with the same name, but starting with a lowercase letter.
+Thus far, we have only discussed the package abstractions—what classes look like
+from the outside.  Now it is time to look at implementing these classes.  The
+class model—declared in the package interfaces—is implemented by _concrete_
+classes.  A concrete class defines the full implementation of each function,
+structure and method on a structure that is required to fulfill the class and
+instance interfaces declared for the class in the `Package.go` file.
+
+### Class Names
+Classes represent well defined "things", so classes are named using _noun_
+phrases.  Each class is exported by the package containing it so a class name
+must begin with an **uppercase** letter.  Each concrete class implementation
+should reside in its own file within the package directory with the same name as
+the class, but starting with a **lowercase** letter.
 
 ### Class API
 Each concrete class file implements all the methods found it the class and
@@ -1176,6 +1182,9 @@ import (
 
 // INSTANCE INTERFACE
 
+// Primary Methods
+...
+
 // Attribute Methods
 ...
 
@@ -1185,13 +1194,10 @@ import (
 // <AnotherAspect> Methods
 ...
 
-// Public Methods
-...
+// PROTECTED INTERFACE
 
 // Private Methods
 ...
-
-// PRIVATE INTERFACE
 
 // Instance Structure
 ...
@@ -1451,6 +1457,47 @@ _verb_ phrases.  This naming convention differs slightly from the Go recommended
 [conventions](https://go.dev/doc/effective_go#Getters) but—as mentioned before—
 we think that clarity and consistency are more important than brevity.
 
+#### Public Methods
+Any public instance method implemented in a concrete class that doesn't manage
+the access to instance attributes, or belong to an aspect interface is called a
+public method.  The public methods are grouped together in their own section.
+
+The following example shows the public method implementations for the `Angle`
+class:
+```go
+// Public Methods
+
+func (v angle_) GetClass() AngleClassLike {
+	return v.getClass()
+}
+
+func (v angle_) AsFloat() float64 {
+	return float64(v)
+}
+
+func (v angle_) IsZero() bool {
+	return v == 0
+}
+```
+The first public instance method is an example of a _transformer_ method.  A
+transformer method transforms the state of an instance value into a different
+type of value.  The name of a transformer method always begins with "As"
+followed by the desired type name.
+
+The second public instance method is an example of a _question_ method.  A
+question method determines whether or not something is true about the state of
+the instance value.  Question methods generally—though not always—begin with a
+"to-be" verb (i.e.  "Is", "Am", "Are", "Was", "Were", "Been", "Being") followed
+by the condition that is being checked.  Here are some other examples of
+question methods:
+
+ * `IsEmpty() bool`
+ * `AreReady() bool`
+ * `WasCancelled() bool`
+ * `BeingProcessed() bool`
+ * `HasFailed() bool`
+ * `MatchesText(text string) bool`
+
 #### Attribute Methods
 Methods are used to protect the private attributes defined by a concrete class.
 They are grouped together in their own section in the concrete definition.  The
@@ -1526,46 +1573,7 @@ action methods:
 concrete class, it should be implemented as a class function rather than an
 instance method.
 
-#### Public Methods
-Any public instance method implemented in a concrete class that doesn't manage
-the access to instance attributes, or belong to an aspect interface is called a
-public method.  The public methods are grouped together in their own section.
-
-The following example shows the public method implementations for the `Angle`
-class:
-```go
-// Public Methods
-
-func (v angle_) GetClass() AngleClassLike {
-	return v.getClass()
-}
-
-func (v angle_) AsFloat() float64 {
-	return float64(v)
-}
-
-func (v angle_) IsZero() bool {
-	return v == 0
-}
-```
-The first public instance method is an example of a _transformer_ method.  A
-transformer method transforms the state of an instance value into a different
-type of value.  The name of a transformer method always begins with "As"
-followed by the desired type name.
-
-The second public instance method is an example of a _question_ method.  A
-question method determines whether or not something is true about the state of
-the instance value.  Question methods generally—though not always—begin with a
-"to-be" verb (i.e.  "Is", "Am", "Are", "Was", "Were", "Been", "Being") followed
-by the condition that is being checked.  Here are some other examples of
-question methods:
-
- * `IsEmpty() bool`
- * `AreReady() bool`
- * `WasCancelled() bool`
- * `BeingProcessed() bool`
- * `HasFailed() bool`
- * `MatchesText(text string) bool`
+### Protected Interface
 
 #### Private Methods
 The final kind of instance method to be discussed are the private instance
@@ -1601,45 +1609,7 @@ func (v angle_) normalize(angle float64) float64 {
 This private instance method is used—among other places—in the implementation of
 the `Angle` concrete class's `angle.AsNormalized()` aspect instance method.
 
-### Private Interface
-
-⚠️  Notice that this code is considerably more complex than the `Angle` example.
-The creation and initialization of the reference to the private structure must
-happen in the public class function rather than in the reference declaration.
-This is due to the fact that the parameter types for `K` and `V` are not known
-until the class function is called.
-
-A private Go `map` variable is used to map the specific bound class names
-to the single references for each bound class.  Since this `map` is a global
-variable that gets updated with new mappings over time, it must be protected by
-a _mutex_ to avoid multi-threading issues.  If not, the following error will
-occur periodically:
-```
-fatal error: concurrent map read and map write
-```
-The class function completely hides this complexity from any module that is
-using it.  For example, to use the `Association[K, V]` class function to return
-a reference to a specific type of association class—say for `string` keys and
-`int` values—and use it to create and modify an association, we do the
-following:
-```go
-	// Retrieve a specific association class.
-	var Association = Association[string, int]()
-
-	// Create a new association.
-	var key string = "answer"
-	var value int = 42
-	var association = Association.MakeWithAttributes(key, value)
-
-	// Change the value of the association.
-	association.SetValue(25)
-```
-
 #### Instance Structure
-
-#### Class Structure
-
-#### Class Reference
 Unlike a class target, the target for an instance method is a specific instance
 value of a concrete class.
 
@@ -1710,6 +1680,42 @@ func (v *<classname>_) <MethodName>(<parameters>) <AbstractType> {
 ```
 Again, the target value in an instance method for this encapsulated structure is
 named "v".
+
+⚠️  Notice that this code is considerably more complex than the `Angle` example.
+The creation and initialization of the reference to the private structure must
+happen in the public class function rather than in the reference declaration.
+This is due to the fact that the parameter types for `K` and `V` are not known
+until the class function is called.
+
+A private Go `map` variable is used to map the specific bound class names
+to the single references for each bound class.  Since this `map` is a global
+variable that gets updated with new mappings over time, it must be protected by
+a _mutex_ to avoid multi-threading issues.  If not, the following error will
+occur periodically:
+```
+fatal error: concurrent map read and map write
+```
+The class function completely hides this complexity from any module that is
+using it.  For example, to use the `Association[K, V]` class function to return
+a reference to a specific type of association class—say for `string` keys and
+`int` values—and use it to create and modify an association, we do the
+following:
+```go
+	// Retrieve a specific association class.
+	var Association = Association[string, int]()
+
+	// Create a new association.
+	var key string = "answer"
+	var value int = 42
+	var association = Association.MakeWithAttributes(key, value)
+
+	// Change the value of the association.
+	association.SetValue(25)
+```
+
+#### Class Structure
+
+#### Class Reference
 
 ## Summary
 We have reached the end of our Go class-based coding journey.  To the simple

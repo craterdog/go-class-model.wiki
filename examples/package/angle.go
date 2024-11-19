@@ -19,7 +19,9 @@
 
 package example
 
-import ()
+import (
+	mat "math"
+)
 
 // CLASS INTERFACE
 
@@ -42,7 +44,18 @@ func (c *angleClass_) MakeFromString(
 	value string,
 ) AngleLike {
 	var instance AngleLike
-	// TBD - Add the constructor implementation.
+	switch value {
+	case "pi", "π":
+		instance = c.pi_
+	case "tau", "τ":
+		instance = c.tau_
+	default:
+		var message = fmt.Sprintf(
+			"Attempted to construct an angle from an invalid string: %v",
+			value,
+		)
+		panic(message)
+	}
 	return instance
 }
 
@@ -62,16 +75,14 @@ func (c *angleClass_) Apply(
 	function TrigonometricFunction,
 	angle AngleLike,
 ) float64 {
-	var result_ float64
-	// TBD - Add the function implementation.
-	return result_
+	return function(angle)
 }
 
 func (c *angleClass_) Sine(
 	angle AngleLike,
 ) float64 {
 	var result_ float64
-	// TBD - Add the function implementation.
+	return mat.Sin(angle.GetIntrinsic())
 	return result_
 }
 
@@ -79,7 +90,7 @@ func (c *angleClass_) Cosine(
 	angle AngleLike,
 ) float64 {
 	var result_ float64
-	// TBD - Add the function implementation.
+	return mat.Cos(angle.GetIntrinsic())
 	return result_
 }
 
@@ -87,7 +98,7 @@ func (c *angleClass_) Tangent(
 	angle AngleLike,
 ) float64 {
 	var result_ float64
-	// TBD - Add the function implementation.
+	return mat.Tan(angle.GetIntrinsic())
 	return result_
 }
 
@@ -104,9 +115,7 @@ func (v angle_) GetIntrinsic() float64 {
 }
 
 func (v angle_) IsZero() bool {
-	var result_ bool
-	// TBD - Add the method implementation.
-	return result_
+	return v == 0
 }
 
 // Attribute Methods
@@ -114,17 +123,27 @@ func (v angle_) IsZero() bool {
 // Angular Methods
 
 func (v angle_) AsNormalized() AngleLike {
-	var result_ AngleLike
-	// TBD - Add the method implementation.
-	return result_
+	var angle = v.normalize(v.GetIntrinsic())
+	return angle_(angle)
 }
 
 func (v angle_) InUnits(
 	units Units,
 ) float64 {
-	var result_ float64
-	// TBD - Add the method implementation.
-	return result_
+	var total float64
+	var base = Angle().Tau().GetIntrinsic()
+	switch units {
+	case Degrees:
+		total = 360.0
+	case Radians:
+		total = base
+	case Gradians:
+		total = 400.0
+	default:
+		panic("Unknown units for an angle.")
+	}
+	var angle = total * v.GetIntrinsic() / base
+	return angle_(angle)
 }
 
 // PROTECTED INTERFACE
@@ -151,6 +170,6 @@ func angleReference() *angleClass_ {
 
 var angleReference_ = &angleClass_{
 	// Initialize the class constants.
-	// pi_: constantValue,
-	// tau_: constantValue,
+	pi_:  angle_(mat.Pi),
+	tau_: angle_(2.0 * mat.Pi),
 }
