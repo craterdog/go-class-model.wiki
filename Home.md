@@ -288,9 +288,9 @@ For a detailed look at the code generation capabilities click
 Much of this document describes how to implement these higher-level concepts by
 providing examples of each concept.  We will repeatedly use the following five
 example classes of increasing complexity to demonstrate each concept:
- * [Angle](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/angle.go) - A concrete class that extends the intrinsic Go `float64`
+ * [Angle](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/angle.go) - A concrete class that constrains the intrinsic Go `float64`
    data type.
- * [Array](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/array.go) - A **generic** concrete class that extends the intrinsic Go
+ * [Array](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/array.go) - A **generic** concrete class that constrains the intrinsic Go
    `[]any` data type.
  * [Complex](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/complex.go) - A concrete class that encapsulates the real and imaginary
    parts of a complex number as **attributes**.
@@ -818,8 +818,8 @@ starting with `0`.
 
 ⚠️  Note that since constrained types are still intrinsic Go data types—we cannot
 define a constructor for them that constrains the possible values for these
-types.  To do this we need to declare a class that extends one of the intrinsic
-Go data types.
+types.  To do this we need to declare a **class** that constrains one of the
+intrinsic Go data types.
 
 #### Functional Declarations
 As stated above, the **signature** of a function may also be used as a type in a
@@ -859,9 +859,9 @@ each interface describes only one aspect of a class each interface is named
 using an _adjective_ phrase.
 
 #### Class Declarations
-The Go language does not provide a scoping mechanism at the type (or file)
-level.  We fill this gap by creating an abstract class interface for each class
-that declares the _constructors_, _constants_ and _functions_ that must be
+The Go language does not provide a scoping mechanism at the type—or even the
+file—level.  We fill this gap by creating an abstract class interface for each
+class that declares the _constructors_, _constants_ and _functions_ that must be
 supported by each concrete class that implements the class interface.  Here is
 what the class interface for our `Angle` class looks like:
 ```go
@@ -874,8 +874,8 @@ class.
 */
 type AngleClassLike interface {
 	// Constructor Methods
-	MakeFromValue(
-		value float64,
+	Make(
+		intrinsic float64,
 	) AngleLike
 	MakeFromString(
 		value string,
@@ -886,6 +886,10 @@ type AngleClassLike interface {
 	Tau() AngleLike
 
 	// Function Methods
+	Apply(
+		function TrigonometricFunction,
+		angle AngleLike,
+	) float64
 	Sine(
 		angle AngleLike,
 	) float64
@@ -899,36 +903,37 @@ type AngleClassLike interface {
 ```
 ⚠️  Note that a class interface name ends in "ClassLike" to turn the name into an
 adjective phrase.  This convention makes it easy to identify as a class
-interface rather than a concrete class type.
+interface rather than an instance interface for a class.
 
 Also note that all three method types (i.e. constructors, constants, and
 functions) are declared as methods on the class itself—not on instances of the
 class.  Class methods are similar to the concept of _static_ methods in other,
 object-oriented, languages.
 
-As mentioned earlier, since constants are "things", they are named using _noun_
-phrases.  Each constructor name begins with the word "Make" to make it a _verb_
-phrase, and each function may be either a noun phrase or a verb phrase depending
-on what it does and what it returns.  In this example each function name is a
-noun since each represents a mathematical concept.
+Each constructor name begins with the word "Make" to make it a _verb_ phrase.
+And, since constants are "things", they are named using the name of the constant
+which is a _noun_ phrases.  Each function may be either a noun phrase or a verb
+phrase depending on what it does and what it returns.  This example shows both
+types of naming—a verb for the action and nouns for the mathematical concepts.
 
-Notice that the methods in the `AngleClassLike` interface all refer to the
-abstract `AngleLike` interface rather than on a concrete `Angle` class
-implementation.  This keeps the interface abstract as required by our maxims.
+⚠️  Notice that the method signatures in the `AngleClassLike` interface all refer
+to the angle instances using the abstract `AngleLike` interface rather than on a
+concrete `Angle` class implementation.  This keeps the interface abstract as
+required by our maxims.
 
 The following code demonstrates the use of the `Angle` concrete class which
 implements the `AngleClassLike` class interface:
 ```go
-	// Retrieve the angle class.
+	// Retrieve the angle class using a class access function.
 	var Angle = Angle()
 
-	// Retrieve a class constant.
+	// Retrieve a class constant using a class method.
 	var pi = Angle.Pi()
 
-	// Call a class constructor.
-	var angle = Angle.MakeFromValue(-1.23)
+	// Call a class constructor using a class method.
+	var angle = Angle.Make(-1.23)
 
-	// Call some class functions.
+	// Call some class functions using a class methods.
 	var sineOfAngle = Angle.Sine(angle)
 	var cosineOfPi = Angle.Cosine(pi)
 
@@ -940,7 +945,7 @@ implements the `AngleClassLike` class interface:
 This example takes advantage of the `Units` enumerated type declared in the
 [types](#type-declarations) section of this document.  The example also shows
 instance methods being called.  For the `Angle` class these methods are
-specified in the `Angular` aspect interface declared later in this document.
+specified in the `Angular` aspect interface explained later in this document.
 
 #### Instance Declarations
 An instance interface declares the **complete** set of methods that may be
@@ -1118,9 +1123,9 @@ Notice that the `Associative[K, V]` aspect interface depends on the generic
 `V`.  Again, each interface only depends on other abstract types.
 
 This completes our discussion of the three kinds of the abstract interfaces:
- * [class](#class-interfaces)
- * [instance](#instance-interfaces)
- * [aspect](#aspect-interfaces)
+ * [class](#class-interface)
+ * [instance](#instance-interface)
+ * [aspect](#aspect-interface)
 
 ## Classes
 Thus far, we have only discussed the package abstractions—what classes look like
@@ -1136,6 +1141,11 @@ phrases.  Each class is exported by the package containing it so a class name
 must begin with an **uppercase** letter.  Each concrete class implementation
 should reside in its own file within the package directory with the same name as
 the class, but starting with a **lowercase** letter.
+
+⚠️  Since a universal constructor for each class is promoted to the module-level,
+you should never have the same class name in two different packages within the
+**same** module.  It is fine to have the same class name across **different**
+modules, however.
 
 ### Class API
 Each concrete class file implements all the methods found it the class and
