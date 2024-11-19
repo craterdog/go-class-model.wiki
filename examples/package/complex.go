@@ -129,7 +129,7 @@ func (c *complexClass_) Quotient(
 }
 
 func (c *complexClass_) Norm(
-	function NormFunction[ComplexLike],
+	function NormativeFunction[ComplexLike],
 	value ComplexLike,
 ) float64 {
 	var result_ float64

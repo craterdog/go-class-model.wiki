@@ -71,10 +71,10 @@ const (
 // Functional Declarations
 
 /*
-NormFunction[V any] is a functional type that declares the signature for any
+NormativeFunction[V any] is a functional type that declares the signature for any
 mathematical norm function.
 */
-type NormFunction[V any] func(
+type NormativeFunction[V any] func(
 	value V,
 ) float64
 
@@ -252,7 +252,7 @@ type ComplexClassLike interface {
 		second ComplexLike,
 	) ComplexLike
 	Norm(
-		function NormFunction[ComplexLike],
+		function NormativeFunction[ComplexLike],
 		value ComplexLike,
 	) float64
 }

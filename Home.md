@@ -16,7 +16,7 @@
 This document defines the coding conventions and idioms that are used in all
 _Crater Dog Technologies™_ (aka "craterdog") Go modules.  It also describes how
 to use a code generation tool to generate the concrete class implementations for
-each abstract class defined in the `Package.go` file for the Go package
+each abstract class declared in the `Package.go` file for the Go package
 providing the classes.
 
 ⚠️  This alert symbol is used throughout the document to highlight novel concepts
@@ -435,7 +435,7 @@ import (
 // GLOBAL FUNCTIONS
 ...
 ```
-Notice that the `Module.go` file actually defines a top-level package called
+Notice that the `Module.go` file actually declares a top-level package called
 `module` that contains the exported module-level declarations.
 
 ### Package Promotions
@@ -520,7 +520,7 @@ universal constructor function—for each concrete class—in the `Module.go` fi
 This universal constructor validates the arguments passed in before delegating
 the construction process to the actual concrete class defined in a package.
 
-Here is a simple example using the type aliases defined above:
+Here is a simple example using the type aliases declared above:
 ```go
 // UNIVERSAL CONSTRUCTORS
 
@@ -681,7 +681,7 @@ that no private variables or functions are accidentally exported—since this ca
 cause possible security and threading issues.
 
 ⚠️  To make the exports easier to track, we create within each package directory
-a file named `Package.go` that documents the purpose of the package and defines
+a file named `Package.go` that documents the purpose of the package and declares
 its _application programming interface_ (API).  For example:
 ```go
 /*
@@ -736,7 +736,7 @@ Within each minor section (...) of the `Package.go` file the type and interface
 declarations should be alphabetized to make them easier to find.  We will cover
 each of these sections—in great detail—in subsequent sections of this document.
 
-Since the `Package.go` file defines the API for the package, when something
+Since the `Package.go` file declares the API for the package, when something
 changes in a `Package.go` file for one or more of the packages in a module—the
 version number of the module should be updated as follows:
  * **Major Version** - When any of the existing exported declarations change or
@@ -751,24 +751,25 @@ version number of the module should be updated as follows:
    micro version should be incremented (e.g. `v2.3.4` -> `v2.3.5`).
 
 ### Simple Types
-The Go language allows us to extend its simple types to make them more specific
-to an application need.  For example, the intrinsic `string` type might be
-extended to declare a `Filename` type that enforces naming constraints using a
-regular expression:
+The Go language allows us to **constrain** its simple types to make them more
+specific to an application need.  For example, the intrinsic `string` type might
+be constrained to declare a `Filename` type that enforces naming constraints
+using a regular expression:
 ```go
 type Filename string
 ```
 This approach works with intrinsic Go data types as well as function signatures:
 ```go
-type NormFunction[V any] func(value V) float64
+type NormativeFunction[V any] func(value V) float64
 ```
-The second example includes generics in the function signature.  Both types are
-often desirable when defining abstract interfaces.
+The second type example includes **generics** in the function signature.  Both
+types are often desirable when declaring abstract interfaces.  We will now cover
+them in more detail.
 
 #### Type Declarations
 An intrinsic Go data type (`int`, `[]byte`, `string`, etc.) may be constrained
-for use in the method signatures defined subsequently in the package interfaces.
-Here are a couple quick examples:
+for use in the method signatures declared subsequently in the package
+interfaces.  Here are a couple quick examples:
 ```go
 // Type Declarations
 
@@ -792,28 +793,9 @@ the base data type can be used in Go code.  For example:
 	var ordinal Ordinal = 5
 	var six = ordinal + 1
 ```
-A constrained type may also be used as an enumerated type.  The constrained type
-specifies the type of each value in the enumerated type.  Our `Angle` class
-example demonstrates this approach:
-```go
-// Type Declarations
-
-/*
-Units is a constrained type representing the possible units for an angle.
-*/
-type Units uint8
-
-const (
-	Degrees Units = iota
-	Radians
-	Gradians
-)
-```
-Using the `iota` keyword with a constrained numeric data type allows the values
-to be automatically initialized starting with `0`.
-
-A second example of a constrained enumerated type is used as the return type for
-our ranking functions:
+A constrained type may also be used as an _enumerated type_.  The constrained type
+specifies the type of each value in the enumerated type.  Our example `Array`
+class depends on an enumerated type `Rank`:
 ```go
 // Type Declarations
 
@@ -829,24 +811,29 @@ const (
 	GreaterRank
 )
 ```
-⚠️  Note that since these constrained types are still intrinsic Go data types—we
-cannot define a constructor for them that constrains the possible values for
-these types.  To do this we need to define a class that extends one of the
-intrinsic Go data types.
+In this example, the `Rank` type is an enumerated type with the values listed
+in the `const` statement as its possible values.  Using the `iota` keyword with
+a numeric enumerated type allows the values to be automatically initialized
+starting with `0`.
+
+⚠️  Note that since constrained types are still intrinsic Go data types—we cannot
+define a constructor for them that constrains the possible values for these
+types.  To do this we need to declare a class that extends one of the intrinsic
+Go data types.
 
 #### Functional Declarations
-The signature of a function may also be used as a type in a package declaration.
-This makes it easy to pass different implementations of a function as an
-argument to another function.  And just like all Go types are named using a
-_noun_ phrase, functional type declaration names end with the word "Function" to
-turn them into a noun phrase.  Here is an example of a functional type
-declaration from our `Catalog[K, V]` class:
+As stated above, the **signature** of a function may also be used as a type in a
+package declaration.  This makes it easy to pass different implementations of a
+function as an argument to another function.  And just like all Go types are
+named using a _noun_ phrase, functional type declaration names end with the word
+"Function" to turn them into a noun phrase.  Here is an example of a functional
+type declaration used by our `Array[V]` and `Catalog[K, V]` class examples:
 
 ```go
 // Functional Declarations
 
 /*
-RankingFunction[V any] is a functional type that defines the signature for any
+RankingFunction[V any] is a functional type that declares the signature for any
 function that can determine the relative ranking of two values.
 */
 type RankingFunction[V any] func(
@@ -854,20 +841,18 @@ type RankingFunction[V any] func(
 	second V,
 ) Rank
 ```
-This example shows how generics can be integrated into a type declaration.  Note
-that each time we use this type in another type declaration we must bind an
-actual type to the generic type `V`.
-
 This functional signature type returns a result with the enumerated type `Rank`
-defined above.
-
-In addition to the abstracted simple types defined in the `Package.go` file, we
-can abstract out a package's class-based design into a set of class, instance
-and aspect interface declarations.  We are then free to the develop _concrete_
-classes that implement these interfaces.
+declared earlier.  It is another example of how generics can be integrated into
+a type declaration.  Note that each time we use this type in another type
+declaration we must **bind** an actual type to the generic type `V`.
 
 ### Interface Types
-The Go language allows us to declare a new `interface` type that defines a
+In addition to the **simple** types declared in the `Package.go` file, we can
+abstract out a package's class-based design into a set of class, instance and
+aspect **interface** declarations.  We are then free to the develop concrete
+classes that implement these interfaces.
+
+The Go language allows us to declare a new `interface` type that specifies a
 cohesive set of method signatures that must be implemented by the class methods
 or instance methods of each concrete type that supports that interface.  Since
 each interface describes only one aspect of a class each interface is named
@@ -876,14 +861,14 @@ using an _adjective_ phrase.
 #### Class Declarations
 The Go language does not provide a scoping mechanism at the type (or file)
 level.  We fill this gap by creating an abstract class interface for each class
-that defines the _constructors_, _constants_ and _functions_ that must be
+that declares the _constructors_, _constants_ and _functions_ that must be
 supported by each concrete class that implements the class interface.  Here is
 what the class interface for our `Angle` class looks like:
 ```go
 // Class Declarations
 
 /*
-AngleClassLike is a class interface that defines the set of class constants,
+AngleClassLike is a class interface that declares the set of class constants,
 constructors and functions that must be supported by each angle-like concrete
 class.
 */
@@ -917,7 +902,7 @@ adjective phrase.  This convention makes it easy to identify as a class
 interface rather than a concrete class type.
 
 Also note that all three method types (i.e. constructors, constants, and
-functions) are defined as methods on the class itself—not on instances of the
+functions) are declared as methods on the class itself—not on instances of the
 class.  Class methods are similar to the concept of _static_ methods in other,
 object-oriented, languages.
 
@@ -925,7 +910,7 @@ As mentioned earlier, since constants are "things", they are named using _noun_
 phrases.  Each constructor name begins with the word "Make" to make it a _verb_
 phrase, and each function may be either a noun phrase or a verb phrase depending
 on what it does and what it returns.  In this example each function name is a
-noun since each defines a mathematical concept.
+noun since each represents a mathematical concept.
 
 Notice that the methods in the `AngleClassLike` interface all refer to the
 abstract `AngleLike` interface rather than on a concrete `Angle` class
@@ -952,22 +937,22 @@ implements the `AngleClassLike` class interface:
 	var degrees = angle.InUnits(Degrees)
 	var radians = angle.InUnits(Radians)
 ```
-This example takes advantage of the `Units` enumerated type defined in the
+This example takes advantage of the `Units` enumerated type declared in the
 [types](#type-declarations) section of this document.  The example also shows
 instance methods being called.  For the `Angle` class these methods are
-specified in the `Angular` aspect interface defined later in this document.
+specified in the `Angular` aspect interface declared later in this document.
 
 #### Instance Declarations
-An instance interface defines the **complete** set of methods that may be called
-on an instance of a concrete class.  This may include the methods defined in one
-or more aspect interfaces.  For example, our concrete `Angle` class must support
-the `Angular` aspect interface as specified in the `AngleLike` instance
-interface:
+An instance interface declares the **complete** set of methods that may be
+called on an instance of a concrete class.  This may include the methods
+declared in one or more aspect interfaces.  For example, our concrete `Angle`
+class must support the `Angular` aspect interface as specified in the
+`AngleLike` instance interface:
 ```go
 // Instance Declarations
 
 /*
-AngleLike is an instance interface that defines the complete set of attributes,
+AngleLike is an instance interface that declares the complete set of attributes,
 abstractions and methods that must be supported by each instance of a concrete
 angle-like class.
 */
@@ -993,13 +978,13 @@ abstract class methods—including the constructors, constants and functions for
 the class.
 
 An instance interface for a purely structural class primarily contains attribute
-access methods.  Here is an example showing the instance interface defined for
+access methods.  Here is an example showing the instance interface declared for
 our example `Association[K, V]` class:
 ```go
 // Instance Declarations
 
 /*
-AssociationLike[K comparable, V any] is an instance interface that defines
+AssociationLike[K comparable, V any] is an instance interface that declares
 the complete set of instance methods that must be supported by each instance of
 a concrete association-like class.
 
@@ -1022,7 +1007,7 @@ type AssociationLike[K comparable, V any] interface {
 }
 ```
 In addition to the required `GetClass` public method this instance interface
-defines the method signatures for all attribute methods that must be implemented
+declares the method signatures for all attribute methods that must be implemented
 by each `AssociationLike[K, V]` concrete class.  Notice that the `key` attribute
 is read-only but the `value` attribute is writeable.
 
@@ -1031,13 +1016,13 @@ This is another example of how generics can be integrated into a type declaratio
 we must bind actual types to the generic types `K` and `V`.
 
 And finally, an instance interface may be made up of multiple abstract
-interfaces and also include additional methods that define its public interface,
+interfaces and also include additional methods that declare its primary interface,
 for example:
 ```go
 // Instance Declarations
 
 /*
-CatalogLike[K comparable, V any] is an instance interface that defines the
+CatalogLike[K comparable, V any] is an instance interface that declares the
 complete set of instance attributes, abstractions and methods that must be
 supported by each instance of a concrete catalog-like class.
 */
@@ -1059,7 +1044,7 @@ means that this instance interface works for any sequence of association-like
 values.
 
 The `SortValues` method signature depends on the `RankingFunction` functional
-type defined earlier in the
+type declared earlier in the
 [functional declarations](#functional-declarations) section of this document.
 
 ⚠️  Observe that if a new method is added to the `CatalogLike[K, V]` instance
@@ -1079,7 +1064,7 @@ follows:
 // Aspect Declarations
 
 /*
-Angular is an aspect interface that defines a set of method signatures that
+Angular is an aspect interface that declares a set of method signatures that
 must be supported by each instance of an angular concrete class.
 */
 type Angular interface {
@@ -1087,7 +1072,7 @@ type Angular interface {
 	InUnits(units Units) float64
 }
 ```
-The interface defines only a subset of the instance methods required by the
+The interface declares only a subset of the instance methods required by the
 class's full instance interface.  And, as required, this aspect interface
 depends exclusively upon abstract and intrinsic Go data types.
 
@@ -1097,7 +1082,7 @@ our `Catalog[K, V]` example:
 // Aspect Declarations
 
 /*
-Sequential[V any] is an aspect interface that defines a set of method signatures
+Sequential[V any] is an aspect interface that declares a set of method signatures
 that must be supported by each instance of a sequential concrete class.
 */
 type Sequential[V any] interface {
@@ -1116,7 +1101,7 @@ example:
 // Aspect Declarations
 
 /*
-Associative[K comparable, V any] defines the set of method signatures that
+Associative[K comparable, V any] declares the set of method signatures that
 must be supported by all sequences of key-value associations.
 */
 type Associative[K comparable, V any] interface {
@@ -1140,7 +1125,7 @@ This completes our discussion of the three kinds of the abstract interfaces:
 ## Classes
 Thus far, we have only discussed the package abstractions—what classes look like
 from the outside.  Now it is time to look at implementing these classes.  The
-class model—declared in the package interfaces—is implemented by _concrete_
+class model—declared in the package interfaces—is implemented by concrete
 classes.  A concrete class defines the full implementation of each function,
 structure and method on a structure that is required to fulfill the class and
 instance interfaces declared for the class in the `Package.go` file.
@@ -1221,7 +1206,7 @@ import (
 ```
 
 ### Class Interface
-The methods defined in a class interface are implemented as class methods by a
+The methods declared in a class interface are implemented as class methods by a
 concrete class.  As such, they operate on the class rather than instances of the
 class.
 
@@ -1285,9 +1270,9 @@ We will now look at each of the different kinds of class methods that operate on
 the class target.
 
 #### Constructor Methods
-A class method is used to define one or more constructors for creating new
+A class method is used to declare one or more constructors for creating new
 instances of the class.  This is analogous to the constructors in most
-object-oriented languages.  In the `Angle` class we define the following
+object-oriented languages.  In the `Angle` class we declare the following
 constructor methods:
 ```go
 // Constructors
@@ -1371,10 +1356,10 @@ arguments so that the order does not matter and any attributes that should
 default to their "zero" values can be skipped.
 
 #### Constant Methods
-Since the class constants defined in the class structure are private, we need a
+Since the class constants declared in the class structure are private, we need a
 way for dependent code modules to access these constant values without being
-able to modify them.  We define a public class method on the private class
-structure for each class constant.  The `Angle` class defines two of these as
+able to modify them.  We declare a public class method on the private class
+structure for each class constant.  The `Angle` class declares two of these as
 follows:
 ```go
 // Constant Methods
@@ -1454,7 +1439,7 @@ Now it is time to look at the instances of a concrete class—as opposed to the
 concrete class itself.  At run-time many instances of a concrete class may be
 created and used.  Each instance maintains its own private set of attribute
 values—but all instances share the same set of instance method implementations
-corresponding to the methods defined in the instance interface for the concrete
+corresponding to the methods declared in the instance interface for the concrete
 class.
 
 A concrete class encapsulates one or more private attributes in a way that
@@ -1509,7 +1494,7 @@ question methods:
  * `MatchesText(text string) bool`
 
 #### Attribute Methods
-Methods are used to protect the private attributes defined by a concrete class.
+Methods are used to protect the private attributes declared by a concrete class.
 They are grouped together in their own section in the concrete definition.  The
 following example shows the attribute method implementations for the
 `Association[K, V]` class:
@@ -1553,7 +1538,7 @@ is only a setter method and no getter method for the attribute.
 
 #### Aspect Methods
 A concrete class that implements a specific aspect interface must provide an
-implementation for each instance method defined in that aspect interface.  We
+implementation for each instance method declared in that aspect interface.  We
 group these aspect method implementations together with a separate section for
 each aspect.  The section name for each aspect is the aspect name and the aspect
 sections may be alphabetized to make it easier to find a specific section.
