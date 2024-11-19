@@ -758,8 +758,12 @@ regular expression:
 ```go
 type Filename string
 ```
-This approach works with intrinsic Go data types as well as function signatures.
-Both types are often desirable when defining abstract interfaces.
+This approach works with intrinsic Go data types as well as function signatures:
+```go
+type NormFunction[V any] func(value V) float64
+```
+The second example includes generics in the function signature.  Both types are
+often desirable when defining abstract interfaces.
 
 #### Type Declarations
 An intrinsic Go data type (`int`, `[]byte`, `string`, etc.) may be constrained
