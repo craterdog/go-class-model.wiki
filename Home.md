@@ -594,7 +594,7 @@ import (
 ```
 
 #### Global Functions
-A `Module.go` file may also define some global functions that "uplevel" some of
+A `Module.go` file may also define some global functions that "up-level" some of
 the functionality implemented in the packages.  Here are a couple examples from
 our example `Module.go` file:
 ```go
@@ -750,10 +750,11 @@ version number of the module should be updated as follows:
    to the class implementations to fix bugs or make them more efficient—the
    micro version should be incremented (e.g. `v2.3.4` -> `v2.3.5`).
 
-### Basic Types
-The Go language allows us to extend basic types to make them more specific to an
-application need.  This is true of the intrinsic Go data types as function
-signatures.  Often both are needed when defining abstract interfaces.
+### Simple Types
+The Go language allows us to extend its simple types to make them more specific
+to an application need.  This is true of the intrinsic Go data types as well as
+function signatures.  Both types are often desirable when defining abstract
+interfaces.
 
 #### Type Declarations
 An intrinsic Go data type (`int`, `[]byte`, `string`, etc.) may be constrained
@@ -962,7 +963,7 @@ abstractions and methods that must be supported by each instance of a concrete
 angle-like class.
 */
 type AngleLike interface {
-	// Public Methods
+	// Primary Methods
 	GetClass() AngleClassLike
 	AsFloat() float64
 	IsZero() bool
@@ -1000,7 +1001,7 @@ This type is parameterized as follows:
 This type is used by catalog-like instances to maintain their associations.
 */
 type AssociationLike[K comparable, V any] interface {
-	// Public Methods
+	// Primary Methods
 	GetClass() AssociationClassLike[K, V]
 
 	// Attribute Methods
@@ -1457,7 +1458,7 @@ _verb_ phrases.  This naming convention differs slightly from the Go recommended
 [conventions](https://go.dev/doc/effective_go#Getters) but—as mentioned before—
 we think that clarity and consistency are more important than brevity.
 
-#### Public Methods
+#### Primary Methods
 Any public instance method implemented in a concrete class that doesn't manage
 the access to instance attributes, or belong to an aspect interface is called a
 public method.  The public methods are grouped together in their own section.
@@ -1465,7 +1466,7 @@ public method.  The public methods are grouped together in their own section.
 The following example shows the public method implementations for the `Angle`
 class:
 ```go
-// Public Methods
+// Primary Methods
 
 func (v angle_) GetClass() AngleClassLike {
 	return v.getClass()
@@ -1729,6 +1730,7 @@ exported namespaces:
  * [Modules](#modules)
    * [Type Aliases](#type-aliases)
    * [Universal Constructors](#universal-constructors)
+   * [Global Functions](#global-functions)
  * [Packages](#packages)
    * [Type Declarations](#type-declarations)
    * [Functional Declarations](#functional-declarations)
@@ -1736,22 +1738,20 @@ exported namespaces:
    * [Instance Declarations](#instance-declarations)
    * [Aspect Declarations](#aspect-declarations)
  * [Classes](#classes)
-   * [Access Function](#access-function)
-   * [Constructor Methods](#constructor-methods)
-   * [Constant Methods](#constant-methods)
-   * [Function Methods](#function-methods)
-   * [Attribute Methods](#attribute-methods)
-   * [Aspect Methods](#aspect-methods)
-   * [Public Methods](#public-methods)
+   * [Class Interface](#class-interface)
+   * [Instance Interface](#instance-interface)
+   * [Protected Interface](#protected-interface)
 
-We demonstrated each of these concepts using three simplified class examples
-that can be viewed and experimented with in the Go playground:
- * [Angle](https://go.dev/play/p/OboU04t5tdg)
- * [Association](https://go.dev/play/p/WfYXTnMwOFt)
- * [Catalog](https://go.dev/play/p/QkbpLU0PIwO)
+We demonstrated each of these concepts using the following example classes:
+ * [Angle](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/angle.go)
+ * [Array](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/array.go)
+ * [Complex](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/complex.go)
+ * [Association](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/association.go)
+ * [Catalog](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/catalog.go)
 
-Following this class-base model and our coding conventions makes writing—and
-generating—good Go code modules easier to do, understand and maintain.
+Following this class-base model along with our coding conventions makes
+writing—and generating—good Go code modules easier to do, understand and
+maintain.
 
 We end the way we began—with our five maxims:
 
@@ -1765,6 +1765,6 @@ We end the way we began—with our five maxims:
 >
 > "Don't spend time writing code that can be automatically generated."
 
-Now, _Go_ forth and write (or better yet, generate) beautiful code...
+Now, _Go_ forth and write—or better yet, generate—beautiful code...
 
 Please direct any questions or comments to [craterdog@gmail.com](mailto:craterdog@gmail.com?subject=Craterdog-Go%20Coding%20Conventions)
