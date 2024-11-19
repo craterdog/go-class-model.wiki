@@ -3,12 +3,12 @@
 ## TL;DR
  * Suggests [coding conventions](#words-to-live-by) for secure, consistent,
    maintainable Go code.
- * Defines a [class-based model](#class-based-approach) residing on
-   top of the Go programming language.
- * Provides [example code](#code-examples) that demonstrates the
-   class-based model.
- * Supplies a [code generator](#code-generation) that can generate the concrete
-   class files for a package based on an abstract `Package.go` file.
+ * Defines a [class-based approach](#class-based-approach) residing on top of
+   the Go programming language.
+ * Provides [code examples](#code-examples) that demonstrate this class-based
+   approach.
+ * Supplies a [code generator](#development-process) that can generate the
+   concrete class files for a package based on an abstract `Package.go` file.
 
 ![Go Module](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/GoModule.jpg)
 
@@ -752,9 +752,14 @@ version number of the module should be updated as follows:
 
 ### Simple Types
 The Go language allows us to extend its simple types to make them more specific
-to an application need.  This is true of the intrinsic Go data types as well as
-function signatures.  Both types are often desirable when defining abstract
-interfaces.
+to an application need.  For example, the intrinsic `string` type might be
+extended to declare a `Filename` type that enforces naming constraints using a
+regular expression:
+```go
+type Filename string
+```
+This approach works with intrinsic Go data types as well as function signatures.
+Both types are often desirable when defining abstract interfaces.
 
 #### Type Declarations
 An intrinsic Go data type (`int`, `[]byte`, `string`, etc.) may be constrained
