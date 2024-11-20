@@ -615,15 +615,16 @@ import (
 )
 ```
 In this example, the module name is
-"github.com/craterdog/go-class-model/v5/grammar" and the package name is
-"grammar".  The short-hand notation for referencing this package in the code
-is "gra" for example:
+"github.com/craterdog/go-class-model/v5" and the package name is "grammar".  The
+short-hand notation for referencing this package in the code is "gra", for
+example:
 ```go
 	var formatter = gra.Formatter().Make()
 ```
 In this example, we use the shorthand "gra." prefix to reference the class
 access function for the formatter class and then call the default constructor
-method on the class.
+method on the class.  More about these concepts coming up in the next few
+sections.
 
 ### Package Names
 The [Go best practices](https://go.dev/doc/effective_go#package-names)
@@ -673,7 +674,7 @@ its _application programming interface_ (API).  For example:
 ```go
 /*
 ................................................................................
-.                  Copyright (c) 2024.  All Rights Reserved.                   .
+.    Copyright (c) 2009-2024 Crater Dog Technologies.  All Rights Reserved.    .
 ................................................................................
 .  DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.               .
 .                                                                              .
@@ -684,21 +685,34 @@ its _application programming interface_ (API).  For example:
 */
 
 /*
-Package "example" provides...
+┌────────────────────────────────── WARNING ───────────────────────────────────┐
+│             THIS "Package.go" FILE WAS AUTOMATICALLY GENERATED.              │
+│                    ANY UPDATES TO IT WILL BE OVERWRITTEN.                    │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+Package "grammar" provides the following grammar classes that operate on the
+abstract syntax tree (AST) for this module:
+  - Token captures the attributes associated with a parsed token.
+  - Scanner is used to scan the source byte stream and recognize matching tokens.
+  - Parser is used to process the token stream and generate the AST.
+  - Validator is used to validate the semantics associated with an AST.
+  - Formatter is used to format an AST back into a canonical version of its source.
+  - Visitor walks the AST and calls processor methods for each node in the tree.
+  - Processor provides empty processor methods to be inherited by the processors.
 
 For detailed documentation on this package refer to the wiki:
-  - <WikiPath>
+  - https://github.com/craterdog/go-class-model/wiki
 
 This package follows the Crater Dog Technologies™ Go Coding Conventions located
 here:
   - https://github.com/craterdog/go-class-model/wiki
 
-Additional concrete implementations of the classes declared by this package can
+Additional concrete implementations of the classes defined by this package can
 be developed and used seamlessly since the interface declarations only depend on
 other interfaces and intrinsic types—and the class implementations only depend
 on interfaces, not on each other.
 */
-package <packageName>
+package grammar
 
 import (
 	...
@@ -721,7 +735,8 @@ import (
 ```
 Within each minor section (...) of the `Package.go` file the type and interface
 declarations should be alphabetized to make them easier to find.  We will cover
-each of these sections—in great detail—in subsequent sections of this document.
+each of the minor sections—in great detail—in subsequent sections of this
+document.
 
 Since the `Package.go` file declares the API for the package, when something
 changes in a `Package.go` file for one or more of the packages in a module—the
@@ -738,7 +753,7 @@ version number of the module should be updated as follows:
    micro version should be incremented (e.g. `v2.3.4` -> `v2.3.5`).
 
 ### Code Examples
-The rest of this document describes packages and classes in much more detail.
+The rest of this document describes packages and classes in greater detail.
 We illustrate these concepts by providing example code from the files that make
 up our example class model consisting of a `Package.go` file and five example
 classes of increasing complexity:
