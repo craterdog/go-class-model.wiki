@@ -1490,6 +1490,10 @@ one of the following patterns:
    * `MakeFromArrayWithLimit(array []V, depth uint)`
    * `MakeFromSequenceWithSorter(sequence Sequential[V], sorter SorterLike[V])`
 
+Following these naming guidelines makes the constructors easy to understand and
+remember.  It should be fairly rare that a constructor does not fall into one of
+these patterns.
+
 #### Constant Methods
 Since the class constants declared in the class structure are private, we need a
 way for dependent code modules to access these constant values without being
