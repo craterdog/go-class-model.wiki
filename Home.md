@@ -1474,18 +1474,18 @@ default to their "zero" values can be skipped.
 
 ⚠️  A quick note on the naming of constructor methods.  The name should follow
 one of the following patterns:
- * **Make(<arguments>)** - The arguments are the required attributes.
+ * **Make(arguments)** - The arguments are the required attributes.
    * `Make()`
    * `Make(key K, value V)`
- * **MakeWith<Capability>(<arguments>)** - The arguments include an optional
+ * **MakeWithCapability(arguments)** - The arguments include an optional
     capability.
    * `MakeWithLimit(depth uint)`
    * `MakeWithSorter(sorter SorterLike[V])`
- * **MakeFrom<Arguments>(<arguments>)** - The arguments can be transformed into
+ * **MakeFromArguments(arguments)** - The arguments can be transformed into
     the attributes.
    * `MakeFromString(value string)`
    * `MakeFromSequence(sequence Sequential[V])`
- * **MakeFrom<Arguments>With<Capability>(arguments)** - This combines the previous
+ * **MakeFromArgumentsWithCapability(arguments)** - This combines the previous
     two patterns.
    * `MakeFromArrayWithLimit(array []V, depth uint)`
    * `MakeFromSequenceWithSorter(sequence Sequential[V], sorter SorterLike[V])`
