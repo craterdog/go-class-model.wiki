@@ -1578,8 +1578,15 @@ func (c *catalogClass_[K, V]) Merge(
 	return merged
 }
 ```
-Any code module that is dependent upon the `Catalog[K, V]` class will call these
-class functions as follows:
+⚠️  It is important to remember that—even though **instances** of the concrete
+class are passed as arguments to the function methods—the function methods
+themselves target the private **class** structure rather than the specific
+instances of the class.  In general, a function method should not modify the
+instance arguments it is passed and should instead return something new based on
+the state of those arguments.
+
+Any code module that is dependent upon the `Catalog[K, V]` class would utilize
+these class functions by doing something like this:
 ```go
 	// Call the class access function.
 	var Catalog = Catalog[string, int]()
@@ -1605,12 +1612,8 @@ class functions as follows:
 	var merged = Catalog.Merge(first, second)
 	var extracted = Catalog.Extract(merged, keys)
 ```
-⚠️  It is important to remember that—even though **instances** of the concrete
-class are passed as arguments to the function methods—the function methods
-themselves target the private **class** structure rather than the specific
-instances of the class.  In general, a function method should not modify the
-instance arguments it is passed and should instead return something new based on
-the state of those arguments.
+Notice that the `MakeFromMap()` constructor can be passed a intrinsic Go `map`
+value.
 
 ### Instance Interface
 Now it is time to look at the instances of a concrete class—as opposed to the
