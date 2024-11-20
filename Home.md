@@ -1547,41 +1547,63 @@ Often we need a library of functions that operate on one or more instances of
 a class.  These functions should, therefore, be scoped to the class rather than
 to the package.  To achieve this, these class functions are implemented as
 methods on the class.  Here is an example of the class functions for our example
-`Angle` class:
+`Catalog[K, V]` class:
 ```go
 // Function Methods
 
-func (c *angleClass_) Sine(
-	angle AngleLike,
-) float64 {
-	return mat.Sin(angle.AsFloat())
+func (c *catalogClass_[K, V]) Extract(
+	catalog CatalogLike[K, V],
+	keys Sequential[K],
+) CatalogLike[K, V] {
+	var extracted = c.Make()
+	var array = keys.AsArray()
+	for _, key := range array {
+		var value = catalog.GetValue(key)
+		extracted.SetValue(key, value)
+	}
+	return extracted
 }
 
-func (c *angleClass_) Cosine(
-	angle AngleLike,
-) float64 {
-	return mat.Cos(angle.AsFloat())
-}
-
-func (c *angleClass_) Tangent(
-	angle AngleLike,
-) float64 {
-	return mat.Tan(angle.AsFloat())
+func (c *catalogClass_[K, V]) Merge(
+	first CatalogLike[K, V],
+	second CatalogLike[K, V],
+) CatalogLike[K, V] {
+	var merged = c.MakeFromSequence(first)
+	var array = second.AsArray()
+	for _, association := range second {
+		var key = association.GetKey()
+		var value = association.GetValue()
+		merged.SetValue(key, value)
+	}
+	return merged
 }
 ```
-As before, any code module that is dependent upon the `Angle` class will call
-these class functions like this:
+Any code module that is dependent upon the `Catalog[K, V]` class will call these
+class functions as follows:
 ```go
-	// Retrieve the angle class reference.
-	var Angle = Angle()
+	// Call the class access function.
+	var Catalog = Catalog[string, int]()
 
-	// Retrieve the angle constant pi.
-	var angle = Angle.Pi()
+	// Create a couple catalogs and a key list.
+	var first = Catalog.MakeFromMap(
+		map[string]int{
+			"alpha": 1,
+			"beta":  2,
+			"gamma": 3,
+		},
+	)
+	var second = Catalog.MakeFromMap(
+		map[string]int{
+			"alpha": 1,
+			"delta": 4,
+			"gamma": 3,
+		},
+	)
+	var keys = first.GetKeys()
 
-	// Call the class functions using the angle.
-	var sine = Angle.Sine(angle)
-	var cosine = Angle.Cosine(angle)
-	var tangent = Angle.Tangent(angle)
+	// Call the class functions using the catalog class.
+	var merged = Catalog.Merge(first, second)
+	var extracted = Catalog.Extract(merged, keys)
 ```
 ⚠️  It is important to remember that—even though **instances** of the concrete
 class are passed as arguments to the function methods—the function methods
