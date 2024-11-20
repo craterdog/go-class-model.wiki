@@ -573,12 +573,15 @@ import (
 	// Define the arguments.
 	var line uint = 17
 	var position uint = 23
-	var tokenType = CommentToken
-	var tokenValue = "/* Hello World! */"
+	var type_ = CommentToken
+	var value = "/* Hello World! */"
 
 	// Call the constructor.
-	var token = mod.Token(line, position, tokenType, tokenValue)
+	var token = mod.Token(line, position, type_, value)
 ```
+⚠️  Notice that since `type` is a Go keyword, we append an underscore to the
+parameter name.  We use this approach consistently for any identifiers that
+conflict with Go keywords.
 
 #### Global Functions
 A `Module.go` file may also define some global functions that "up-level" some of
@@ -1004,12 +1007,12 @@ allows a program that is passed an instance of a class to access the instance's
 abstract class methods—including the constructors, constants and functions for
 the class.
 
-The `Angle` class is a class that constrains the intrinsic Go `float64` data
+The `Angle` class is a class that constrains the intrinsic `float64` Go data
 type.  It therefore also declares a `GetIntrinsic()` method that returns the
 intrinsic value for an instance of the class.
 
 The `Array[V]` class provides a slightly more complicated example of this using
-the intrinsic Go `[]any` data type with generics:
+the intrinsic `[]any` Go data type with generics:
 ```go
 // Instance Declarations
 
@@ -1392,44 +1395,42 @@ instances of the class.  This is analogous to the constructors in most
 object-oriented languages.  In the `Angle` class we declare the following
 constructor methods:
 ```go
-// Constructors
+// Constructor Methods
 
-func (c *angleClass_) MakeFromValue(
-	value float64,
+func (c *angleClass_) Make(
+	intrinsic float64,
 ) AngleLike {
-	var instance = angle_(value)
+	var instance = angle_(intrinsic)
 	return instance
 }
 
 func (c *angleClass_) MakeFromString(
-	string_ string,
+	value string,
 ) AngleLike {
-	var angle AngleLike
-	switch string_ {
+	var instance AngleLike
+	switch value {
 	case "pi", "π":
-		angle = c.pi_
+		instance = c.pi_
 	case "tau", "τ":
-		angle = c.tau_
+		instance = c.tau_
 	default:
 		var message = fmt.Sprintf(
 			"Attempted to construct an angle from an invalid string: %v",
-			string_,
+			value,
 		)
 		panic(message)
 	}
-	return angle
+	return instance
 }
 ```
-The first constructor casts the `value` argument to the private `angle_` class
-type which extends the Go `float64` intrinsic data type.  We will go into more
-detail on this kind of class later in the document.
+The first constructor casts the `intrinsic` argument to the private `angle_` class
+type which extends the intrinsic `float64` Go data type.  We will go into more
+detail on the implementation of intrinsic classes later in the document.
 
 The second constructor simply returns the class constant associated with its
-corresponding `string` value.
-
-⚠️  Notice that since `string` is a Go keyword, we append an underscore to the
-parameter name.  We use this approach consistently for any identifiers that
-conflict with Go keywords.
+corresponding `string` value.  Each class constant is implemented as a private
+attribute on the class structure and is therefore accessible to any class method
+via its `(c *angleClass_)` target.
 
 A code module that depends on the `Angle` class can construct new instances as
 follows:
@@ -1438,7 +1439,7 @@ follows:
 	var Angle = Angle()
 
 	// Construct new instances of angles.
-	var angle = Angle.MakeFromValue(5.12)
+	var angle = Angle.Make(5.12)
 	var delta = Angle.MakeFromString("π")
 ```
 
@@ -1459,18 +1460,28 @@ func (c *associationClass_[K, V]) Make(
 	}
 	var instance = &association_[K, V]{
 		// Initialize the instance attributes.
-		class_: c,
 		key_:   key,
 		value_: value,
 	}
 	return instance
 }
 ```
-⚠️  An instance of a structure is created and its attributes are initialized
-using the class target `c` and the two arguments passed into the constructor
-method.  Again, the private attribute values are initialized using named
+⚠️  After each argument to the constructor has been validated, an instance of a
+structure is created and its private attributes are initialized using those
+arguments.  Notice that the attribute values are initialized using named
 arguments so that the order does not matter and any attributes that should
 default to their "zero" values can be skipped.
+
+⚠️  A quick note on the naming of constructor methods.  The name of a constructor
+should follow one of the following patterns:
+ * `Make(<arguments>)` - The arguments are the required attributes.
+ * `MakeWith<Capability>(<arguments>)` - The arguments include an optional
+    capability to be used by the instances of the class (e.g.
+	`MakeWithSorter(sorter)`).
+ * `MakeFrom<Arguments>(<arguments>)` - The arguments can be transformed into
+    the attributes (e.g. `MakeFromSequence(sequence)`.
+ * `MakeFrom<Arguments>With<Capability>(arguments)` - This combines the previous
+    two bullets (e.g. `MakeFromSequenceWithSorter(sequence, sorter)`.
 
 #### Constant Methods
 Since the class constants declared in the class structure are private, we need a
