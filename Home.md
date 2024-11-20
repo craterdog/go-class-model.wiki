@@ -1475,13 +1475,20 @@ default to their "zero" values can be skipped.
 ⚠️  A quick note on the naming of constructor methods.  The name of a constructor
 should follow one of the following patterns:
  * `Make(<arguments>)` - The arguments are the required attributes.
+   * `Make()`
+   * `Make(key K, value V)`
  * `MakeWith<Capability>(<arguments>)` - The arguments include an optional
-    capability to be used by the instances of the class (e.g.
-	`MakeWithSorter(sorter)`).
+    capability to be used by the instances of the class.
+   * `MakeWithLimit(depth uint)`
+   * `MakeWithSorter(sorter SorterLike[V])`
  * `MakeFrom<Arguments>(<arguments>)` - The arguments can be transformed into
-    the attributes (e.g. `MakeFromSequence(sequence)`.
+    the attributes.
+   * `MakeFromString(value string)`
+   * `MakeFromSequence(value Sequential[V])`
  * `MakeFrom<Arguments>With<Capability>(arguments)` - This combines the previous
-    two bullets (e.g. `MakeFromSequenceWithSorter(sequence, sorter)`.
+    two patterns.
+   * `MakeFromArrayWithLimit(value []V, depth uint)`
+   * `MakeFromSequenceWithSorter(value Sequential[V], sorter SorterLike[V])`
 
 #### Constant Methods
 Since the class constants declared in the class structure are private, we need a
