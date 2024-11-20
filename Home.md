@@ -289,7 +289,7 @@ class-based approach—starting with the Go modules themselves.
 
 ## Modules
 A module is the most coarse grained concept in Go. It is maintained as a unit
-in a source code repository like https://github.com/craterdog/go-class-model/v5.
+in a source code repository like https://github.com/craterdog/go-class-model.
 This is—in fact—a link to the source code repository for the Go class model
 project itself.  We will use code from the
 [Module.go](https://raw.githubusercontent.com/craterdog/go-class-model/refs/heads/main/v5/Module.go)
