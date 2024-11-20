@@ -1472,13 +1472,13 @@ arguments.  Notice that the attribute values are initialized using named
 arguments so that the order does not matter and any attributes that should
 default to their "zero" values can be skipped.
 
-⚠️  A quick note on the naming of constructor methods.  The name of a constructor
-should follow one of the following patterns:
+⚠️  A quick note on the naming of constructor methods.  The name should follow
+one of the following patterns:
  * `Make(<arguments>)` - The arguments are the required attributes.
    * `Make()`
    * `Make(key K, value V)`
  * `MakeWith<Capability>(<arguments>)` - The arguments include an optional
-    capability to be used by the instances of the class.
+    capability.
    * `MakeWithLimit(depth uint)`
    * `MakeWithSorter(sorter SorterLike[V])`
  * `MakeFrom<Arguments>(<arguments>)` - The arguments can be transformed into
