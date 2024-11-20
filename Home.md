@@ -964,10 +964,10 @@ angle-like class.
 type AngleLike interface {
 	// Primary Methods
 	GetClass() AngleClassLike
-	AsFloat() float64
+	GetIntrinsic() float64
 	IsZero() bool
 
-	// Aspect Methods
+	// Aspect Interfaces
 	Angular
 }
 ```
@@ -976,28 +976,100 @@ type AngleLike interface {
 distinguish a class interface from an instance interface.
 
 This example shows the declaration of the standard `GetClass()` method that
-is required by every class implementing our class-based model.  It returns an
+is required by every class implementing our class-based approach.  It returns an
 abstract reference to the class from which this instance was created.  This
 allows a program that is passed an instance of a class to access the instance's
 abstract class methods—including the constructors, constants and functions for
 the class.
 
-An instance interface for a purely structural class primarily contains attribute
-access methods.  Here is an example showing the instance interface declared for
-our example `Association[K, V]` class:
+The `Angle` class is a class that constrains the intrinsic Go `float64` data
+type.  It therefore also declares a `GetIntrinsic()` method that returns the
+intrinsic value for an instance of the class.
+
+The `Array[V]` class provides a slightly more complicated example of this using
+the intrinsic Go `[]any` data type with generics:
 ```go
 // Instance Declarations
 
 /*
-AssociationLike[K comparable, V any] is an instance interface that declares
-the complete set of instance methods that must be supported by each instance of
-a concrete association-like class.
+ArrayLike[V any] is an instance interface that declares the complete set of
+instance attributes, abstractions and methods that must be supported by each
+instance of a concrete array-like class.
 
-This type is parameterized as follows:
-  - K is an intrinsic type of key.
-  - V is any type of value.
+An array-like class maintains a fixed length indexed sequence of values.  Each
+value is associated with an implicit positive integer index. An array-like class
+uses ORDINAL based indexing rather than the more common—and nonsensical—ZERO
+based indexing scheme.
+*/
+type ArrayLike[V any] interface {
+	// Primary Methods
+	GetClass() ArrayClassLike[V]
+	GetIntrinsic() []V
+	SortValues()
+	SortValuesWithRanker(
+		ranker RankingFunction[V],
+	)
 
-This type is used by catalog-like instances to maintain their associations.
+	// Aspect Interfaces
+	Accessible[V]
+	Sequential[V]
+	Updatable[V]
+}
+```
+Notice that—in addition to the standard methods—the `Array[V]` class must also
+implement several aspect interfaces.  These aspect interfaces will be discussed
+in the [next](#aspect-declarations) section of this document.
+
+In the meantime, let's take a look at instance declarations that use the Go
+`struct` type to encapsulate a **multiple** attributes.  An instance interface
+for a purely structural class primarily contains attribute access methods.  Here
+is a declaration showing the instance interface declared for our example
+`Complex` class:
+```go
+// Instance Declarations
+
+/*
+ComplexLike is an instance interface that declares the complete set of attributes,
+abstractions and methods that must be supported by each instance of a concrete
+complex-like class.
+*/
+type ComplexLike interface {
+	// Primary Methods
+	GetClass() ComplexClassLike
+	IsReal() bool
+	IsImaginary() bool
+
+	// Attribute Methods
+	GetRealPart() float64
+	GetImaginaryPart() float64
+	GetForm() Form
+	SetForm(
+		form Form,
+	)
+
+	// Aspect Interfaces
+	Continuous
+}
+```
+This interface declares the required `GetClass()` method but since it manages
+multiple attributes there is no `GetIntrinsic()` method declared.  Instead,
+there are "getter" and "setter" attribute methods declared to manage the
+attributes for each instance of the `Complex` class.  In this case, the real
+and imaginary parts of the complex number are read-only while the form of the
+complex number is updatable.
+
+Lastly, this interface declares that all concrete classes that implement it must
+define all methods found in the `Continuous` aspect interface.
+
+A structural instance declaration may also include generics.  The instance
+declaration for our `Association[K, V]` class example demonstrates this:
+```go
+// Instance Declarations
+
+/*
+AssociationLike[K comparable, V any] is an instance interface that declares the
+complete set of instance attributes, abstractions and methods that must be
+supported by each instance of a concrete association-like class.
 */
 type AssociationLike[K comparable, V any] interface {
 	// Primary Methods
@@ -1011,14 +1083,9 @@ type AssociationLike[K comparable, V any] interface {
 	)
 }
 ```
-In addition to the required `GetClass` public method this instance interface
-declares the method signatures for all attribute methods that must be implemented
-by each `AssociationLike[K, V]` concrete class.  Notice that the `key` attribute
-is read-only but the `value` attribute is writeable.
-
-This is another example of how generics can be integrated into a type declaration
-—this time an interface type.  Again, each time we use this instance interface
-we must bind actual types to the generic types `K` and `V`.
+Again the signatures for the attribute methods are declared.  In this case the
+`key` and `value` attributes have generic types `K` and `V` which must be bound
+to actual types when this instance interface is used.
 
 And finally, an instance interface may be made up of multiple abstract
 interfaces and also include additional methods that declare its primary interface,
@@ -1032,13 +1099,14 @@ complete set of instance attributes, abstractions and methods that must be
 supported by each instance of a concrete catalog-like class.
 */
 type CatalogLike[K comparable, V any] interface {
-	// Public
+	// Primary Methods
 	GetClass() CatalogClassLike[K, V]
-	SortValues(
+	SortValues()
+	SortValuesWithRanker(
 		ranker RankingFunction[AssociationLike[K, V]],
 	)
 
-	// Aspect Methods
+	// Aspect Interfaces
 	Associative[K, V]
 	Sequential[AssociationLike[K, V]]
 }
