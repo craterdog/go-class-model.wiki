@@ -1484,11 +1484,11 @@ one of the following patterns:
  * `MakeFrom<Arguments>(<arguments>)` - The arguments can be transformed into
     the attributes.
    * `MakeFromString(value string)`
-   * `MakeFromSequence(value Sequential[V])`
+   * `MakeFromSequence(sequence Sequential[V])`
  * `MakeFrom<Arguments>With<Capability>(arguments)` - This combines the previous
     two patterns.
-   * `MakeFromArrayWithLimit(value []V, depth uint)`
-   * `MakeFromSequenceWithSorter(value Sequential[V], sorter SorterLike[V])`
+   * `MakeFromArrayWithLimit(array []V, depth uint)`
+   * `MakeFromSequenceWithSorter(sequence Sequential[V], sorter SorterLike[V])`
 
 #### Constant Methods
 Since the class constants declared in the class structure are private, we need a
