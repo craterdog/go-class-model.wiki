@@ -68,7 +68,7 @@ if we have forgotten to implement—in a concrete class—one of the Go interfac
 The compiler won't notice when a new method signature has been added to an
 existing Go interface either.
 
-⚠️  Fortunately, there is a nice way to structure our package interfaces such
+⚠️  However, there is a nice way to structure our package interfaces such
 that the compiler _will_ notice when a method is missing from a concrete class.
 Each class constructor method for a concrete class should return an
 **interface** rather than a reference to the concrete class structure.  The
@@ -284,37 +284,23 @@ standards.  The high-level process is as follows:
 For a detailed look at the code generation capabilities click
 [here](https://github.com/craterdog/go-generation-tools/wiki).
 
-### Code Examples
-Much of this document describes how to implement these higher-level concepts by
-providing examples of each concept.  We will repeatedly use the following five
-example classes of increasing complexity to demonstrate each concept:
- * [Angle](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/angle.go) - A concrete class that constrains the intrinsic Go `float64`
-   data type.
- * [Array](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/array.go) - A **generic** concrete class that constrains the intrinsic Go
-   `[]any` data type.
- * [Complex](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/complex.go) - A concrete class that encapsulates the real and imaginary
-   parts of a complex number as **attributes**.
- * [Association](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/association.go) - A **generic** concrete
-   class that encapsulates a key-value pair as **attributes**.
- * [Catalog](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/catalog.go) - A **generic** concrete class
-   that encapsulates an _ordered_ Go `map`-like catalog of key-value pairs.
-
-Each of the above class names is a link to the complete code implementing the
-example class.
-
 We now take a look—in much more detail—at each concept that makes up our
-class-based programming model—starting with the Go modules themselves.
+class-based approach—starting with the Go modules themselves.
 
 ## Modules
 A module is the most coarse grained concept in Go. It is maintained as a unit
-in a source code repository like
-[https://github.com](https://github.com).
+in a source code repository like [https://github.com/craterdog/go-class-model/v5].
+This is—in fact—a link to the source code repository for the Go class model
+project itself.  We will use code from the
+[Module.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/module/Module.go)
+file for this repository as examples while discussing how Go modules fit into
+our Go class model approach.
 
 ### Module Names
 The module name will be the same as the name of the project in the source code
 repository.  We prefix each module name with the programming language used in
-the project, for example: `go-collection-framework`.  There is no real benefit
-to using terse module names so make sure the name is informative.
+the project, for example: `go-class-model`.  There is no real benefit to using
+terse module names so make sure the name is informative.
 
 When importing a package from a module we include a three character alias for
 that package to make it easier to reference in the code:
@@ -365,7 +351,7 @@ go-example-module/
 ```
 Nice and clean!
 
-Note that to be pragmatic, it really only makes sense to maintain two major
+⚠️  Note that to be pragmatic, it really only makes sense to maintain two major
 versions of a module at any given time: the latest version—which is actively
 being worked on—and the previous version—which is in "bug fix only" mode.
 
@@ -378,11 +364,11 @@ structure above:
 go-example-module/
 	LICENSE
 	README.md
-	v3/
+	v4/
 		Module.go
 		Module_test.go
 		...
-	v4/
+	v5/
 		Module.go
 		Module_test.go
 		...
@@ -407,17 +393,18 @@ file:
 
 /*
 ┌────────────────────────────────── WARNING ───────────────────────────────────┐
-│              This "Module.go" file was automatically generated.              │
-│  Updates to any section other than the GLOBAL FUNCTIONS may be overwritten.  │
+│              THIS "Module.go" FILE WAS AUTOMATICALLY GENERATED.              │
+│                    ANY UPDATES TO IT WILL BE OVERWRITTEN.                    │
 └──────────────────────────────────────────────────────────────────────────────┘
-Package "module" declares type aliases for the commonly used types declared in
-the packages contained in this module.  It also provides a universal constructor
-for each commonly used class that is exported by the module.  Each constructor
+
+Package "module" defines type aliases for the commonly used types defined in the
+packages contained in this module.  It also provides a universal constructor for
+each commonly used class that is exported by the module.  Each constructor
 delegates the actual construction process to its corresponding concrete class
-declared in the corresponding package contained within this module.
+defined in the corresponding package contained within this module.
 
 For detailed documentation on this entire module refer to the wiki:
-  - github.com/craterdog/<module>/wiki
+  - github.com/craterdog/go-class-model/wiki
 */
 package module
 
@@ -749,6 +736,27 @@ version number of the module should be updated as follows:
  * **Micro Version** - When no changes were made to the `Package.go` file—only
    to the class implementations to fix bugs or make them more efficient—the
    micro version should be incremented (e.g. `v2.3.4` -> `v2.3.5`).
+
+### Code Examples
+The rest of this document describes packages and classes in much more detail.
+We illustrate these concepts by providing example code from the files that make
+up our example class model consisting of five example classes of increasing
+complexity:
+ * [Package.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/Package.go) - The class model for the example package.
+classes:
+ * [Angle](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/angle.go) - A concrete class that constrains the intrinsic Go `float64`
+   data type.
+ * [Array](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/array.go) - A **generic** concrete class that constrains the intrinsic Go
+   `[]any` data type.
+ * [Complex](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/complex.go) - A concrete class that encapsulates the real and imaginary
+   parts of a complex number as **attributes**.
+ * [Association](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/association.go) - A **generic** concrete
+   class that encapsulates a key-value pair as **attributes**.
+ * [Catalog](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/catalog.go) - A **generic** concrete class
+   that encapsulates an _ordered_ Go `map`-like catalog of key-value pairs.
+
+Each of the bullets above is a link to the complete example code for that
+concept.
 
 ### Simple Types
 The Go language allows us to **constrain** its simple types to make them more
