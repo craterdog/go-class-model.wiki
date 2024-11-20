@@ -1242,14 +1242,14 @@ should reside in its own file within the package directory with the same name as
 the class, but starting with a **lowercase** letter.
 
 ⚠️  Since a universal constructor for each class is promoted to the module-level,
-you should never have the same class name in two different packages within the
-**same** module.  It is fine to have the same class name across **different**
+you should never have the same class name in two different packages **within**
+the same module.  It is fine to have the same class name across **different**
 modules, however.
 
 ### Class API
 Each concrete class file implements all the methods found it the class and
-instance interfaces associated with the concrete class in the `Package.go` file.
-The following shows the format for a typical concrete class file:
+instance interfaces associated with the class in the `Package.go` file.  The
+following shows the format for a typical concrete class file:
 ```go
 /*
 ................................................................................
@@ -1263,7 +1263,7 @@ The following shows the format for a typical concrete class file:
 ................................................................................
 */
 
-package <name>
+package example
 
 import (
 	fmt "fmt"
@@ -1292,10 +1292,10 @@ import (
 // Attribute Methods
 ...
 
-// <AnAspect> Methods
+// AnAspect Methods
 ...
 
-// <AnotherAspect> Methods
+// AnotherAspect Methods
 ...
 
 // PROTECTED INTERFACE
@@ -1313,11 +1313,17 @@ import (
 ...
 
 ```
+⚠️  Notice that there is minimal documentation in a concrete class file.  All
+public documentation should already have been defined in the `Package.go` file
+for the class.  The only additional documentation needed in a class file—besides
+the legal notice—is any information about the implementation of a specific
+method or structure that the developer needs to know about or remember.
+However, it is best to write "self-documenting" code as much as possible.
 
 ### Class Interface
 The methods declared in a class interface are implemented as class methods by a
-concrete class.  As such, they operate on the class rather than instances of the
-class.
+concrete class.  As such, they operate on the class **itself**, rather than on
+instances of the class.
 
 #### Access Function
 A public access function is used by other Go modules that depend on a class to
@@ -1336,16 +1342,18 @@ func Angle() AngleClassLike {
 	return angleReference()
 }
 ```
-⚠️  In this example `angleReference()` returns a reference of type `*angleClass_`
-to the private class structure.  But since the access function returns it as an
-`AngleClassLike` class interface, the private structure—which implements the
-class interface—is protected while allowing access to the public constructors,
-constants and functions for the class.  And, since the interface to the private
-structure is read-only, there are no issues with multi-threaded applications.
+⚠️  In this example `angleReference()` is a private function that returns a
+reference of type `*angleClass_` to the private class structure.  But since the
+access function returns it as an `AngleClassLike` class interface, the private
+structure—which implements the class interface—is protected while allowing
+access to the public constructors, constants and functions for the class.  And,
+since the interface to the private structure is read-only, there are no issues
+with multi-threaded applications.
 
-The reason for using a private `angleReference()` function is that the
-implementations for generic and non-generic classes differ significantly as we
-will see [later](#private-interface) in this document.
+The reason for using a private `angleReference()` function to return a reference
+to the class is that the implementations for generic and non-generic classes
+differ significantly—as we will see [later](#private-interface) in this
+document.
 
 Even though the underlying implementations are different, the access function
 for a generics based class like our `Association[K, V]` class looks similar:
@@ -1366,14 +1374,14 @@ method is the **class itself** rather than specific instances of a class as with
 instance methods.  Each class method declaration for a concrete class will have
 the same form:
 ```go
-func (c *<classname>Class_) <MethodName>(<parameters>) <AbstractType> {
+func (c *angleClass_) Make(intrinsic float64) AngleLike {
 	...
 }
 ```
 ⚠️  To make it easy to spot the class target in each class method implementation
 we use the single character variable "c" (for "class") for the name of the class
 target.  Also, since the class target is a Go structure it is passed by
-reference into each class method.
+reference "*" into each class method.
 
 We will now look at each of the different kinds of class methods that operate on
 the class target.
