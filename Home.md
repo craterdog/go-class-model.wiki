@@ -740,10 +740,9 @@ version number of the module should be updated as follows:
 ### Code Examples
 The rest of this document describes packages and classes in much more detail.
 We illustrate these concepts by providing example code from the files that make
-up our example class model consisting of five example classes of increasing
-complexity:
+up our example class model consisting of a `Package.go` file and five example
+classes of increasing complexity:
  * [Package.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/Package.go) - The class model for the example package.
-classes:
  * [Angle](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/angle.go) - A concrete class that constrains the intrinsic Go `float64`
    data type.
  * [Array](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/array.go) - A **generic** concrete class that constrains the intrinsic Go
