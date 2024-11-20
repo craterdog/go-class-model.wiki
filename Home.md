@@ -1514,19 +1514,33 @@ func (c *angleClass_) Tau() AngleLike {
 	return c.tau_
 }
 ```
-If you are curious about the `Tau` constant, click
-[here](https://tauday.com/tau-manifesto).
-
 Any Go code module that is dependent upon the `Angle` class will access its
 constants like this:
 ```go
-	// Retrieve the angle class reference.
+	// Call the class access function.
 	var Angle = Angle()
 
-	// Access its constant values.
+	// Access the class constant values.
 	var pi  = Angle.Pi()
 	var tau = Angle.Tau()
 ```
+
+If you are curious about the `tau` constant, click
+[here](https://tauday.com/tau-manifesto).
+
+The previous example is not very interesting since the two class constants are
+really just constrained `float64` intrinsic Go data values which could be
+modelled as Go `const` values.  The next example from our `Array[V]` class
+demonstrates a non-intrinsic class constant:
+```go
+// Constant Methods
+
+func (c *arrayClass_[V]) DefaultRanker() RankingFunction[V] {
+	return c.defaultRanker_
+}
+```
+The `DefaultRanker()` class constant method returns a reference to a function
+(aka a "functional") which cannot be declared as a Go `const`.
 
 #### Function Methods
 Often we need a library of functions that operate on one or more instances of
