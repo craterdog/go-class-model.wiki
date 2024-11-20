@@ -169,8 +169,8 @@ func (v *catalog_[K, V]) IsEmpty() bool {
 	return len(v.associations_) == 0
 }
 
-func (v *catalog_[K, V]) GetSize() int {
-	return len(v.associations_)
+func (v *catalog_[K, V]) GetSize() uint {
+	return uint(len(v.associations_))
 }
 
 func (v *catalog_[K, V]) AsArray() []AssociationLike[K, V] {

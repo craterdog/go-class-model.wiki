@@ -1127,12 +1127,13 @@ the new method.  This is a pretty useful technique!
 
 #### Aspect Declarations
 We use the concept of an aspect interface to group together a set of cohesive
-instance methods that highlight a single aspect of a class.  A well designed
-aspect interface conveys this cohesiveness quickly and concisely.  Again, aspect
-interfaces are named using an adjective phrase—but without any suffix.
+instance methods declarations that highlight a single aspect of a class.  A
+well designed aspect interface conveys this cohesiveness quickly and concisely.
+Again, aspect interfaces are named using an adjective phrase—but without
+any suffix.
 
-The aspect interface for our `Angle` class that was demonstrated above is as
-follows:
+The aspect interface referred to in our `Angle` class instance declaration above
+is as follows:
 ```go
 // Aspect Declarations
 
@@ -1142,15 +1143,17 @@ must be supported by each instance of an angular concrete class.
 */
 type Angular interface {
 	AsNormalized() AngleLike
-	InUnits(units Units) float64
+	InUnits(
+		units Units,
+	) float64
 }
 ```
 The interface declares only a subset of the instance methods required by the
 class's full instance interface.  And, as required, this aspect interface
-depends exclusively upon abstract and intrinsic Go data types.
+depends exclusively upon abstract interfaces and intrinsic Go data types.
 
-Here is another example showing a slightly more complex aspect interface from
-our `Catalog[K, V]` example:
+Here is a slightly more complex example aspect interface from our
+`Catalog[K, V]` instance interface example:
 ```go
 // Aspect Declarations
 
@@ -1160,7 +1163,7 @@ that must be supported by each instance of a sequential concrete class.
 */
 type Sequential[V any] interface {
 	IsEmpty() bool
-	GetSize() int
+	GetSize() uint
 	AsArray() []V
 }
 ```
@@ -1178,17 +1181,23 @@ Associative[K comparable, V any] declares the set of method signatures that
 must be supported by all sequences of key-value associations.
 */
 type Associative[K comparable, V any] interface {
-	GetValue(key K) V
+	GetKeys() Sequential[K]
+	GetValue(
+		key K,
+	) V
+	RemoveValue(
+		key K,
+	) V
 	SetValue(
 		key K,
 		value V,
 	)
-	AddAssociation(association AssociationLike[K, V])
 }
 ```
-Notice that the `Associative[K, V]` aspect interface depends on the generic
-`Sequential[V]` interface where the comparable `K` is bound to the parameter
-`V`.  Again, each interface only depends on other abstract types.
+Notice that the generic `Associative[K, V]` aspect interface depends on the
+generic `Sequential[V]` aspect interface where the sequential generic value type
+`V` is is bound to the associative generic value type `K` in the `GetKeys()`
+method signature.  Again, each interface only depends on other abstract types.
 
 This completes our discussion of the three kinds of the abstract interfaces:
  * [class](#class-interface)

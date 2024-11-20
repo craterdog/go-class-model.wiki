@@ -116,8 +116,8 @@ func (v array_[V]) IsEmpty() bool {
 	return result_
 }
 
-func (v array_[V]) GetSize() int {
-	var result_ int
+func (v array_[V]) GetSize() uint {
+	var result_ uint
 	// TBD - Add the method implementation.
 	return result_
 }
