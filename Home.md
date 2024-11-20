@@ -292,9 +292,12 @@ A module is the most coarse grained concept in Go. It is maintained as a unit
 in a source code repository like https://github.com/craterdog/go-class-model/v5.
 This is—in fact—a link to the source code repository for the Go class model
 project itself.  We will use code from the
-[Module.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/module/Module.go)
+[Module.go](https://raw.githubusercontent.com/craterdog/go-class-model/refs/heads/main/v5/Module.go)
 file for this repository as examples while discussing how Go modules fit into
-our Go class model approach.
+our Go class model approach.  The `Package.go` files for the two packages
+contained in this module may be of interest for context as well:
+ * [ast/Package.go](https://raw.githubusercontent.com/craterdog/go-class-model/refs/heads/main/v5/ast/Package.go)
+ * [grammar/Package.go](https://raw.githubusercontent.com/craterdog/go-class-model/refs/heads/main/v5/grammar/Package.go)
 
 ### Module Names
 The module name will be the same as the name of the project in the source code
