@@ -1005,92 +1005,25 @@ distinguish a class interface from an instance interface.
 
 This example shows the declaration of the standard `GetClass()` method that
 is required by every class implementing our class-based approach.  It returns an
-abstract reference to the class from which this instance was created.  This
+**abstract** reference to the class from which this instance was created.  This
 allows a program that is passed an instance of a class to access the instance's
 abstract class methods—including the constructors, constants and functions for
 the class.
 
-The `Angle` class is a class that constrains the intrinsic `float64` Go data
+The `Angle` class is a class that **constrains** the intrinsic `float64` Go data
 type.  It therefore also declares a `GetIntrinsic()` method that returns the
 intrinsic value for an instance of the class.
 
-The `Array[V]` class provides a slightly more complicated example of this using
-the intrinsic `[]any` Go data type with generics:
-```go
-// Instance Declarations
+⚠️  Notice that the `Angle` class also implements the `Angular` aspect interface.
+This declares that all concrete classes that implement it must define all
+methods found in the `Angular` aspect interface.  Aspect interfaces will be
+discussed in the [next](#aspect-declarations) section of this document.
 
-/*
-ArrayLike[V any] is an instance interface that declares the complete set of
-instance attributes, abstractions and methods that must be supported by each
-instance of a concrete array-like class.
-
-An array-like class maintains a fixed length indexed sequence of values.  Each
-value is associated with an implicit positive integer index. An array-like class
-uses ORDINAL based indexing rather than the more common—and nonsensical—ZERO
-based indexing scheme.
-*/
-type ArrayLike[V any] interface {
-	// Principal Methods
-	GetClass() ArrayClassLike[V]
-	GetIntrinsic() []V
-	SortValues()
-	SortValuesWithRanker(
-		ranker RankingFunction[V],
-	)
-
-	// Aspect Interfaces
-	Accessible[V]
-	Sequential[V]
-	Updatable[V]
-}
-```
-Notice that—in addition to the standard methods—the `Array[V]` class must also
-implement several aspect interfaces.  These aspect interfaces will be discussed
-in the [next](#aspect-declarations) section of this document.
-
-In the meantime, let's take a look at instance declarations that use the Go
-`struct` type to encapsulate a **multiple** attributes.  An instance interface
-for a purely structural class primarily contains attribute access methods.  Here
-is a declaration showing the instance interface declared for our example
-`Complex` class:
-```go
-// Instance Declarations
-
-/*
-ComplexLike is an instance interface that declares the complete set of attributes,
-abstractions and methods that must be supported by each instance of a concrete
-complex-like class.
-*/
-type ComplexLike interface {
-	// Principal Methods
-	GetClass() ComplexClassLike
-	IsReal() bool
-	IsImaginary() bool
-
-	// Attribute Methods
-	GetRealPart() float64
-	GetImaginaryPart() float64
-	GetForm() Form
-	SetForm(
-		form Form,
-	)
-
-	// Aspect Interfaces
-	Continuous
-}
-```
-This interface declares the required `GetClass()` method but since it manages
-multiple attributes there is no `GetIntrinsic()` method declared.  Instead,
-there are "getter" and "setter" attribute methods declared to manage the
-attributes for each instance of the `Complex` class.  In this case, the real
-and imaginary parts of the complex number are read-only while the form of the
-complex number is updatable.
-
-Lastly, this interface declares that all concrete classes that implement it must
-define all methods found in the `Continuous` aspect interface.
-
-A structural instance declaration may also include generics.  The instance
-declaration for our `Association[K, V]` class example demonstrates this:
+Let's take a look at an instance declaration that uses the Go `struct` type to
+encapsulate **multiple** attributes.  An instance interface for a purely
+structural class primarily contains mostly attribute access methods.  Here is a
+declaration showing the instance interface declared for our example
+`Association[K, V]` class:
 ```go
 // Instance Declarations
 
@@ -1111,13 +1044,17 @@ type AssociationLike[K comparable, V any] interface {
 	)
 }
 ```
-Again the signatures for the attribute methods are declared.  In this case the
-`key` and `value` attributes have generic types `K` and `V` which must be bound
-to actual types when this instance interface is used.
+This structural instance declaration also includes generics.  It declares the
+required `GetClass()` method but since it manages multiple attributes there is
+no `GetIntrinsic()` method declared.  Instead, there are "getter" and "setter"
+attribute methods declared to manage the attributes for each instance of the
+`Association[K, V]` class.  In this case, the `key` attribute of the association
+is read-only while the `value` attribute is updatable.  Remember that the `key`
+and `value` attributes have generic types `K` and `V` which must be bound to
+actual types when this instance interface is used.
 
-And finally, an instance interface may be made up of multiple abstract
-interfaces and also include additional methods that declare its principal
-interface, for example:
+And finally, an instance interface may be made up of multiple aspect interfaces
+along with the methods that declare its principal interface, for example:
 ```go
 // Instance Declarations
 
@@ -1129,7 +1066,6 @@ supported by each instance of a concrete catalog-like class.
 type CatalogLike[K comparable, V any] interface {
 	// Principal Methods
 	GetClass() CatalogClassLike[K, V]
-	SortValues()
 	SortValuesWithRanker(
 		ranker RankingFunction[AssociationLike[K, V]],
 	)
@@ -1144,8 +1080,8 @@ In this example the `Sequential[V]` aspect interface is bound to the
 means that this instance interface works for any sequence of association-like
 values.
 
-The `SortValues` method signature depends on the `RankingFunction` functional
-type declared earlier in the
+The `SortValuesWithRanker` method signature depends on the `RankingFunction`
+functional type declared earlier in the
 [functional declarations](#functional-declarations) section of this document.
 
 ⚠️  Observe that if a new method is added to the `CatalogLike[K, V]` instance
@@ -1681,25 +1617,39 @@ methods:
  * `MatchesText(text string) bool`
 
 The next example shows the principal instance methods for the concrete class
-implementation of the `Catalog[K, V]` class:
+implementation of the `Array[V]` class:
 ```go
 // INSTANCE INTERFACE
 
 // Principal Methods
 
-func (v *catalog_[K, V]) GetClass() CatalogClassLike[K, V] {
-	return catalogReference[K, V]()
+func (v array_[V]) GetClass() ArrayClassLike[V] {
+	return arrayReference[V]()
 }
 
-func (v *catalog_[K, V]) SortValues() {
-	v.associations_.SortValues()
+func (v array_[V]) GetIntrinsic() []V {
+	return []V(v)
+}
+
+func (v array_[V]) SortValues() {
+	var ranker = arrayReference[V]().defaultRanker_
+	v.SortValuesWithRanker(ranker)
+}
+
+func (v array_[V]) SortValuesWithRanker(
+	ranker RankingFunction[V],
+) {
+	// The implementation is left out for the sake of brevity.
 }
 ```
-The `SortValues()` method is an example of an _action_ method.  In this case,
-the action is delegated to the underlying `Array[Association[K, V]]` attribute.
-Action methods perform some action on the target instance value.  All action
-methods should be named with a **verb** phrase denoting the action being
-performed.  Here are some additional examples of action methods:
+We again see in the example the `GetClass()` and `GetIntrinsic()` principal
+methods required by contrained classes.  The `SortValues()` method is an example
+of an _action_ method.  In this case, the action is delegated to another
+principal action method which uses the default ranker function for the array.
+Each action methods perform some action on the target instance value.
+
+All action methods should be named with a **verb** phrase denoting the action
+being performed.  Here are some additional examples of action methods:
  * `catalog.SetValue(key K, value V)`
  * `stack.RemoveTop() V`
  * `scanner.EmitToken(tokenType TokenType)`
@@ -1737,9 +1687,11 @@ func (v *association_[K, V]) SetValue(
 	v.value_ = value
 }
 ```
-This example also demonstrates two _getter_ methods and one _setter_ method.
-Getter and setter methods allow a code module that uses a concrete class to
-retrieve and set (respectively) the attributes on an instance value.
+This example shows the implementations of the "getter" and "setter" methods
+declared earlier in this document in the instance interface section.  Getter and
+setter methods allow a code module that uses a concrete class to retrieve and
+set the attributes on an instance value.
+
 The name of a getter instance method always begins with either a to-be verb like
 "Is" (for boolean attributes) or the word "Get" followed by the attribute name.
 The name of a setter instance method always begins with the word "Set" followed
