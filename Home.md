@@ -42,15 +42,15 @@ maintain good Go code:
    include the methods declared in multiple aspect declarations.
 
 ⚠️  Usually, a declaration describes one or more aspects of an abstract type.
-Therefore, we use an _adjective_ phrase to name each (interface) declaration
+Therefore, we use an **adjective** phrase to name each (interface) declaration
 occurring in our class-based model.  This is different from the approach often
 used within the Go standard library which just adds "er" to the end of a method
 name within the interface. In general—though not always—an interface containing
 a single method does not make much sense.
 
-Some of the Go language packages contain interfaces that are named using _noun_
+Some of the Go language packages contain interfaces that are named using **noun**
 phrases. But since an interface generally describes only one aspect of a class,
-an _adjective_ phrase seems more appropriate.  These are departures from the
+an **adjective** phrase seems more appropriate.  These are departures from the
 recommended Go
 [interface naming conventions](https://go.dev/doc/effective_go#interfaces).
 
@@ -88,9 +88,9 @@ to writing good, secure, maintainable code.
 
 Since code clarity is important—we name each major Go concept consistently using
 a different part of speech:
- * Type and constant names are always _noun_ phrases that identify something.
- * Interface names are always _adjective_ phrases that describe something.
- * Method and function names are (_almost_)<sup>*</sup> always _verb_ phrases
+ * Type and constant names are always **noun** phrases that identify something.
+ * Interface names are always **adjective** phrases that describe something.
+ * Method and function names are (_almost_)<sup>*</sup> always **verb** phrases
    that do something.
 
 The [Go naming guidelines](https://go.dev/doc/effective_go#names) are less
@@ -853,7 +853,7 @@ intrinsic Go data types.
 As stated above, the **signature** of a function may also be used as a type in a
 package declaration.  This makes it easy to pass different implementations of a
 function as an argument to another function.  And just like all Go types are
-named using a _noun_ phrase, functional type declaration names end with the word
+named using a **noun** phrase, functional type declaration names end with the word
 "Function" to turn them into a noun phrase.  Here is an example of a functional
 type declaration used by our `Array[V]` and `Catalog[K, V]` class examples:
 
@@ -884,7 +884,7 @@ The Go language allows us to declare a new `interface` type that specifies a
 cohesive set of method signatures that must be implemented by the class methods
 or instance methods of each concrete type that supports that interface.  Since
 each interface describes only one aspect of a class each interface is named
-using an _adjective_ phrase.
+using an **adjective** phrase.
 
 #### Class Declarations
 The Go language does not provide a scoping mechanism at the type—or even the
@@ -938,9 +938,9 @@ functions) are declared as methods on the class itself—not on instances of the
 class.  Class methods are similar to the concept of _static_ methods in other,
 object-oriented, languages.
 
-Each constructor name begins with the word "Make" to make it a _verb_ phrase.
+Each constructor name begins with the word "Make" to make it a **verb** phrase.
 And, since constants are "things", they are named using the name of the constant
-which is a _noun_ phrases.  Each function may be either a noun phrase or a verb
+which is a **noun** phrases.  Each function may be either a noun phrase or a verb
 phrase depending on what it does and what it returns.  This example shows both
 types of naming—a verb for the action and nouns for the mathematical concepts.
 
@@ -990,7 +990,7 @@ abstractions and methods that must be supported by each instance of a concrete
 angle-like class.
 */
 type AngleLike interface {
-	// Primary Methods
+	// Principal Methods
 	GetClass() AngleClassLike
 	GetIntrinsic() float64
 	IsZero() bool
@@ -1030,7 +1030,7 @@ uses ORDINAL based indexing rather than the more common—and nonsensical—ZERO
 based indexing scheme.
 */
 type ArrayLike[V any] interface {
-	// Primary Methods
+	// Principal Methods
 	GetClass() ArrayClassLike[V]
 	GetIntrinsic() []V
 	SortValues()
@@ -1062,7 +1062,7 @@ abstractions and methods that must be supported by each instance of a concrete
 complex-like class.
 */
 type ComplexLike interface {
-	// Primary Methods
+	// Principal Methods
 	GetClass() ComplexClassLike
 	IsReal() bool
 	IsImaginary() bool
@@ -1100,7 +1100,7 @@ complete set of instance attributes, abstractions and methods that must be
 supported by each instance of a concrete association-like class.
 */
 type AssociationLike[K comparable, V any] interface {
-	// Primary Methods
+	// Principal Methods
 	GetClass() AssociationClassLike[K, V]
 
 	// Attribute Methods
@@ -1116,8 +1116,8 @@ Again the signatures for the attribute methods are declared.  In this case the
 to actual types when this instance interface is used.
 
 And finally, an instance interface may be made up of multiple abstract
-interfaces and also include additional methods that declare its primary interface,
-for example:
+interfaces and also include additional methods that declare its principal
+interface, for example:
 ```go
 // Instance Declarations
 
@@ -1127,7 +1127,7 @@ complete set of instance attributes, abstractions and methods that must be
 supported by each instance of a concrete catalog-like class.
 */
 type CatalogLike[K comparable, V any] interface {
-	// Primary Methods
+	// Principal Methods
 	GetClass() CatalogClassLike[K, V]
 	SortValues()
 	SortValuesWithRanker(
@@ -1241,7 +1241,7 @@ structure and method on a structure that is required to fulfill the class and
 instance interfaces declared for the class in the `Package.go` file.
 
 ### Class Names
-Classes represent well defined "things", so classes are named using _noun_
+Classes represent well defined "things", so classes are named using **noun**
 phrases.  Each class is exported by the package containing it so a class name
 must begin with an **uppercase** letter.  Each concrete class implementation
 should reside in its own file within the package directory with the same name as
@@ -1292,7 +1292,7 @@ import (
 
 // INSTANCE INTERFACE
 
-// Primary Methods
+// Principal Methods
 ...
 
 // Attribute Methods
@@ -1612,7 +1612,7 @@ these class functions by doing something like this:
 	var merged = Catalog.Merge(first, second)
 	var extracted = Catalog.Extract(merged, keys)
 ```
-Notice that the `MakeFromMap()` constructor can be passed a intrinsic Go `map`
+Notice that the `MakeFromMap()` constructor can be passed an intrinsic Go `map`
 value.
 
 ### Instance Interface
@@ -1620,7 +1620,7 @@ Now it is time to look at the instances of a concrete class—as opposed to the
 concrete class itself.  At run-time many instances of a concrete class may be
 created and used.  Each instance maintains its own private set of attribute
 values—but all instances share the same set of instance method implementations
-corresponding to the methods declared in the instance interface for the concrete
+corresponding to the methods declared in the instance interface for its abstract
 class.
 
 A concrete class encapsulates one or more private attributes in a way that
@@ -1629,25 +1629,28 @@ concrete class by the instance interface that it implements.  The instance
 methods implemented by the concrete class should enforce these constraints.
 
 Since instance methods act on instances of concrete classes they are named using
-_verb_ phrases.  This naming convention differs slightly from the Go recommended
+**verb** phrases.  This naming convention differs slightly from the Go recommended
 [conventions](https://go.dev/doc/effective_go#Getters) but—as mentioned before—
 we think that clarity and consistency are more important than brevity.
 
-#### Primary Methods
+#### Principal Methods
 Any public instance method implemented in a concrete class that doesn't manage
 the access to instance attributes, or belong to an aspect interface is called a
-public method.  The public methods are grouped together in their own section.
+_principal_ method.  The principal methods are grouped together in their own
+section and must include the `GetClass()` method.
 
-The following example shows the public method implementations for the `Angle`
-class:
+The following example shows the principal method implementations for the `Angle`
+concrete class implementation:
 ```go
-// Primary Methods
+// INSTANCE INTERFACE
+
+// Principal Methods
 
 func (v angle_) GetClass() AngleClassLike {
-	return v.getClass()
+	return angleReference()
 }
 
-func (v angle_) AsFloat() float64 {
+func (v angle_) GetIntrinsic() float64 {
 	return float64(v)
 }
 
@@ -1655,17 +1658,20 @@ func (v angle_) IsZero() bool {
 	return v == 0
 }
 ```
-The first public instance method is an example of a _transformer_ method.  A
-transformer method transforms the state of an instance value into a different
-type of value.  The name of a transformer method always begins with "As"
-followed by the desired type name.
+The first principal instance method is required by all concrete class
+implementations and simply returns the result of a call to the private class
+reference function.
 
-The second public instance method is an example of a _question_ method.  A
-question method determines whether or not something is true about the state of
-the instance value.  Question methods generally—though not always—begin with a
-"to-be" verb (i.e.  "Is", "Am", "Are", "Was", "Were", "Been", "Being") followed
-by the condition that is being checked.  Here are some other examples of
-question methods:
+Since the `Angle` class is implemented by constraining an intrinsic Go data
+type, the `GetIntrinsic()` method is also required.  It casts the instance value
+itself to the intrinsic Go data type and returns it.
+
+The `IsZero()` method is an example of a _question_ method.  A question method
+determines whether or not something is true about the state of the instance
+value.  Question methods generally—though not always—begin with a "to-be" verb
+(i.e.  "Is", "Am", "Are", "Was", "Were", "Been", "Being") followed by the
+condition that is being checked.  Here are some other examples of question
+methods:
 
  * `IsEmpty() bool`
  * `AreReady() bool`
@@ -1673,6 +1679,34 @@ question methods:
  * `BeingProcessed() bool`
  * `HasFailed() bool`
  * `MatchesText(text string) bool`
+
+The next example shows the principal instance methods for the concrete class
+implementation of the `Catalog[K, V]` class:
+```go
+// INSTANCE INTERFACE
+
+// Principal Methods
+
+func (v *catalog_[K, V]) GetClass() CatalogClassLike[K, V] {
+	return catalogReference[K, V]()
+}
+
+func (v *catalog_[K, V]) SortValues() {
+	v.associations_.SortValues()
+}
+```
+The `SortValues()` method is an example of an _action_ method.  In this case,
+the action is delegated to the underlying `Array[Association[K, V]]` attribute.
+Action methods perform some action on the target instance value.  All action
+methods should be named with a **verb** phrase denoting the action being
+performed.  Here are some additional examples of action methods:
+ * `catalog.SetValue(key K, value V)`
+ * `stack.RemoveTop() V`
+ * `scanner.EmitToken(tokenType TokenType)`
+
+⚠️  If the action that is performed involves more than one instance of the
+concrete class, it should be implemented as a class function rather than an
+instance method.
 
 #### Attribute Methods
 Methods are used to protect the private attributes declared by a concrete class.
@@ -1722,32 +1756,76 @@ A concrete class that implements a specific aspect interface must provide an
 implementation for each instance method declared in that aspect interface.  We
 group these aspect method implementations together with a separate section for
 each aspect.  The section name for each aspect is the aspect name and the aspect
-sections may be alphabetized to make it easier to find a specific section.
+sections should be alphabetized to make it easier to find a specific section.
 
-The following example is of an aspect method implementation from the
-`Catalog[K, V]` concrete class:
+Our first example shows how the `Array[V]` concrete class implements the
+`Sequential[V]` aspect interface:
 ```go
-// Associative Methods
+// Sequential[V] Methods
 
-func (v *catalog_[K, V]) AddAssociation(
-	association AssociationLike[K, V],
-) {
-	var key = association.GetKey()
-	var value = association.GetValue()
-	v.SetValue(key, value)
+func (v array_[V]) IsEmpty() bool {
+	return len(v) == 0
+}
+
+func (v array_[V]) GetSize() uint {
+	return uint(len(v))
+}
+
+func (v array_[V]) AsArray() []V {
+	var size = len(v)
+	var array = make([]V, size)
+	copy(array, v)
+	return array
 }
 ```
-This is an example of an _action_ method.  Action methods perform some action on
-the target instance value.  All action methods should be named with a _verb_
-phrase denoting the action being performed.  Here are some other examples of
-action methods:
- * `list.ShuffleValues()`
- * `stack.RemoveTop() V`
- * `scanner.EmitToken(tokenType TokenType)`
+The `AsArray()` method is an example of a _transformer_ method.  A transformer
+method transforms the state of an instance value into a different type of value.
+The name of a transformer method always begins with "As" followed by the desired
+type name.
 
-⚠️  If the action that is performed involves more than one instance of the
-concrete class, it should be implemented as a class function rather than an
-instance method.
+The next example shows how the `Catalog[K, V]` concrete class implements the
+`Associative[K, V]` aspect interface:
+```go
+// Associative[K, V] Methods
+
+func (v *catalog_[K, V]) GetKeys() Sequential[K] {
+	var result_ Sequential[K]
+	// TBD - Add the method implementation.
+	return result_
+}
+
+func (v *catalog_[K, V]) GetValue(
+	key K,
+) V {
+	var value V // Set the return value to its zero value.
+	var association, exists = v.keys_[key]
+	if exists {
+		// Extract the value.
+		value = association.GetValue()
+	}
+	return value
+}
+
+func (v *catalog_[K, V]) SetValue(
+	key K,
+	value V,
+) {
+	var association, exists = v.keys_[key]
+	if exists {
+		// Update the value of the existing association in the catalog.
+		association.SetValue(value)
+	} else {
+		// Add the new association to the catalog.
+		var Association = Association[K, V]()
+		association = Association.MakeWithAttributes(key, value)
+		v.keys_[key] = association
+		v.associations_ = append(v.associations_, association)
+	}
+}
+```
+⚠️  Note that the `SetValue(key K, value V)` method is not actually a "setter"
+method since it is updating one of the key-value pairs managed by the catalog
+rather than setting one of its attributes.
 
 ### Protected Interface
 

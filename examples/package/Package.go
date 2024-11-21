@@ -33,7 +33,7 @@ package example
 
 import ()
 
-// Type Declarations
+// TYPE DECLARATIONS
 
 /*
 Form is a constrained type representing the possible notational forms for the
@@ -68,7 +68,7 @@ const (
 	Gradians
 )
 
-// Functional Declarations
+// FUNCTIONAL DECLARATIONS
 
 /*
 NormativeFunction[V any] is a functional type that declares the signature for any
@@ -95,7 +95,7 @@ type TrigonometricFunction func(
 	angle AngleLike,
 ) float64
 
-// Class Declarations
+// CLASS DECLARATIONS
 
 /*
 AngleClassLike is a class interface that declares the set of class constants,
@@ -257,7 +257,7 @@ type ComplexClassLike interface {
 	) float64
 }
 
-// Instance Declarations
+// INSTANCE DECLARATIONS
 
 /*
 AngleLike is an instance interface that declares the complete set of attributes,
@@ -265,7 +265,7 @@ abstractions and methods that must be supported by each instance of a concrete
 angle-like class.
 */
 type AngleLike interface {
-	// Primary Methods
+	// Principal Methods
 	GetClass() AngleClassLike
 	GetIntrinsic() float64
 	IsZero() bool
@@ -285,7 +285,7 @@ uses ORDINAL based indexing rather than the more common—and nonsensical—ZERO
 based indexing scheme.
 */
 type ArrayLike[V any] interface {
-	// Primary Methods
+	// Principal Methods
 	GetClass() ArrayClassLike[V]
 	GetIntrinsic() []V
 	SortValues()
@@ -305,7 +305,7 @@ complete set of instance attributes, abstractions and methods that must be
 supported by each instance of a concrete association-like class.
 */
 type AssociationLike[K comparable, V any] interface {
-	// Primary Methods
+	// Principal Methods
 	GetClass() AssociationClassLike[K, V]
 
 	// Attribute Methods
@@ -322,7 +322,7 @@ complete set of instance attributes, abstractions and methods that must be
 supported by each instance of a concrete catalog-like class.
 */
 type CatalogLike[K comparable, V any] interface {
-	// Primary Methods
+	// Principal Methods
 	GetClass() CatalogClassLike[K, V]
 	SortValues()
 	SortValuesWithRanker(
@@ -340,7 +340,7 @@ abstractions and methods that must be supported by each instance of a concrete
 complex-like class.
 */
 type ComplexLike interface {
-	// Primary Methods
+	// Principal Methods
 	GetClass() ComplexClassLike
 	IsReal() bool
 	IsImaginary() bool
@@ -357,7 +357,7 @@ type ComplexLike interface {
 	Continuous
 }
 
-// Aspect Declarations
+// ASPECT DECLARATIONS
 
 /*
 Accessible[V any] is an aspect interface that declares a set of method signatures

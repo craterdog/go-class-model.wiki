@@ -139,7 +139,7 @@ func (c *complexClass_) Norm(
 
 // INSTANCE INTERFACE
 
-// Primary Methods
+// Principal Methods
 
 func (v *complex_) GetClass() ComplexClassLike {
 	return complexReference()
