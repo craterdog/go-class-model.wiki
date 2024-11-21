@@ -1769,7 +1769,7 @@ func (v *catalog_[K, V]) SetValue(
 	} else {
 		// Add the new association to the catalog.
 		var Association = Association[K, V]()
-		association = Association.MakeWithAttributes(key, value)
+		association = Association.Make(key, value)
 		v.keys_[key] = association
 		v.associations_ = append(v.associations_, association)
 	}
@@ -1913,7 +1913,7 @@ following:
 	// Create a new association.
 	var key string = "answer"
 	var value int = 42
-	var association = Association.MakeWithAttributes(key, value)
+	var association = Association.Make(key, value)
 
 	// Change the value of the association.
 	association.SetValue(25)
