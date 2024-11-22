@@ -297,8 +297,8 @@ file for this repository as examples while discussing how Go modules fit into
 our Go class model approach.
 
 The Go class model project contains the following two packages:
-* [/ast/Package.go](https://raw.githubusercontent.com/craterdog/go-class-model/refs/heads/main/v5/ast/Package.go) declares the structural classes representing the _abstract syntax tree_ (AST) for class models defined in a `Package.go` file.
-* [/grammar/Package.go](https://raw.githubusercontent.com/craterdog/go-class-model/refs/heads/main/v5/grammar/Package.go) declares the agent classes allowing class models defined in a `Package.go` file to be parsed, validated and reformatted in a canonical way.
+ * [/ast/Package.go](https://raw.githubusercontent.com/craterdog/go-class-model/refs/heads/main/v5/ast/Package.go) declares the structural classes representing the _abstract syntax tree_ (AST) for class models defined in a `Package.go` file.
+ * [/grammar/Package.go](https://raw.githubusercontent.com/craterdog/go-class-model/refs/heads/main/v5/grammar/Package.go) declares the agent classes allowing class models defined in a `Package.go` file to be parsed, validated and reformatted in a canonical way.
 
 The declarations in these two `Package.go` files may add context when viewing
 the examples from the `Module.go` file.
@@ -764,23 +764,22 @@ version number of the module should be updated as follows:
 
 ### Code Examples
 The rest of this document describes packages and classes in greater detail.
-We illustrate these concepts by providing example code from the files that make
-up our example class model consisting of a `Package.go` file and five example
-classes of increasing complexity:
+We illustrate these concepts by showing code from our example package which
+consists of the following files:
  * [Package.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/Package.go) - The class model for the example package.
- * [Angle](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/angle.go) - A concrete class that constrains the intrinsic Go `float64`
+ * [angle.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/angle.go) - A concrete class that constrains the intrinsic Go `float64`
    data type.
- * [Array](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/array.go) - A **generic** concrete class that constrains the intrinsic Go
+ * [array.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/array.go) - A **generic** concrete class that constrains the intrinsic Go
    `[]any` data type.
- * [Complex](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/complex.go) - A concrete class that encapsulates the real and imaginary
+ * [complex.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/complex.go) - A concrete class that encapsulates the real and imaginary
    parts of a complex number as **attributes**.
- * [Association](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/association.go) - A **generic** concrete
+ * [association.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/association.go) - A **generic** concrete
    class that encapsulates a key-value pair as **attributes**.
- * [Catalog](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/catalog.go) - A **generic** concrete class
+ * [catalog.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/catalog.go) - A **generic** concrete class
    that encapsulates an _ordered_ Go `map`-like catalog of key-value pairs.
 
-Each of the bullets above is a link to the complete example code for that
-concept.
+Each of the bullets above is a link to the complete example code for the package
+or class.
 
 ### Simple Types
 The Go language allows us to **constrain** its simple types to make them more
