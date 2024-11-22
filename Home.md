@@ -290,12 +290,14 @@ class-based approach—starting with the Go modules themselves.
 ## Modules
 A module is the most coarse grained concept in Go. It is maintained as a unit
 in a source code repository like https://github.com/craterdog/go-class-model.
-This is—in fact—a link to the source code repository for the Go class model
-project itself.  The Go class model project contains the following two packages:
- * `/ast` - declares structural classes representing the _abstract syntax tree_
+In fact, this is a link to the source code repository for the Go class model
+project itself.  This Go class model project contains the following two
+packages:
+ * `/ast` declares the structural classes representing the _abstract syntax
+   tree_
    (AST) for class models defined in a `Package.go` file.
- * `/grammar` - declares agent classes allowing class models to be parsed,
-   validated and formatted.
+ * `/grammar` declares the agent classes allowing class models defined in a
+   `Package.go` file to be parsed, validated and reformatted in a canonical way.
 
 We will use code from the
 [/Module.go](https://raw.githubusercontent.com/craterdog/go-class-model/refs/heads/main/v5/Module.go)
@@ -1650,7 +1652,7 @@ func (v array_[V]) SortValuesWithRanker(
 }
 ```
 We again see in the example the `GetClass()` and `GetIntrinsic()` principal
-methods required by contrained classes.  The `SortValues()` method is an example
+methods required by constrained classes.  The `SortValues()` method is an example
 of an _action_ method.  In this case, the action is delegated to another
 principal action method which uses the default ranker function for the array.
 Each action methods perform some action on the target instance value.
