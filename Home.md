@@ -771,12 +771,10 @@ consists of the following files:
    data type.
  * [array.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/array.go) - A generic concrete class that constrains the intrinsic Go
    `[]any` data type.
- * [complex.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/complex.go) - A concrete class that encapsulates the real and imaginary
-   parts of a complex number as attributes.
  * [association.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/association.go) - A generic concrete
    class that encapsulates a key-value pair as attributes.
  * [catalog.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/catalog.go) - A generic concrete class
-   that encapsulates an _ordered_ Go `map`-like catalog of key-value pairs.
+   that encapsulates an _ordered_ Go map-like catalog of key-value pairs.
 
 Each of the bullets above is a link to the complete example code for the package
 or class.
@@ -1959,7 +1957,6 @@ exported namespaces:
 We demonstrated each of these concepts using the following example classes:
  * [Angle](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/angle.go)
  * [Array](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/array.go)
- * [Complex](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/complex.go)
  * [Association](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/association.go)
  * [Catalog](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/catalog.go)
 

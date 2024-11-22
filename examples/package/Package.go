@@ -36,17 +36,6 @@ import ()
 // TYPE DECLARATIONS
 
 /*
-Form is a constrained type representing the possible notational forms for the
-complex number.
-*/
-type Form uint8
-
-const (
-	Polar Form = iota
-	Rectangular
-)
-
-/*
 Rank is a constrained type representing the possible rankings for two values.
 */
 type Rank uint8
@@ -208,55 +197,6 @@ type CatalogClassLike[K comparable, V any] interface {
 	) CatalogLike[K, V]
 }
 
-/*
-ComplexClassLike is a class interface that declares the set of class constants,
-constructors and functions that must be supported by each complex-like concrete
-class.
-*/
-type ComplexClassLike interface {
-	// Constructor Methods
-	Make(
-		realPart float64,
-		imaginaryPart float64,
-		form Form,
-	) ComplexLike
-	MakeFromValue(
-		value complex128,
-	) ComplexLike
-
-	// Constant Methods
-	Zero() ComplexLike
-	Infinity() ComplexLike
-
-	// Function Methods
-	Inverse(
-		value ComplexLike,
-	) ComplexLike
-	Sum(
-		first ComplexLike,
-		second ComplexLike,
-	) ComplexLike
-	Difference(
-		first ComplexLike,
-		second ComplexLike,
-	) ComplexLike
-	Reciprocal(
-		value ComplexLike,
-	) ComplexLike
-	Product(
-		first ComplexLike,
-		second ComplexLike,
-	) ComplexLike
-	Quotient(
-		first ComplexLike,
-		second ComplexLike,
-	) ComplexLike
-	Norm(
-		function NormativeFunction[ComplexLike],
-		value ComplexLike,
-	) float64
-}
-
 // INSTANCE DECLARATIONS
 
 /*
@@ -332,29 +272,6 @@ type CatalogLike[K comparable, V any] interface {
 	// Aspect Interfaces
 	Associative[K, V]
 	Sequential[AssociationLike[K, V]]
-}
-
-/*
-ComplexLike is an instance interface that declares the complete set of attributes,
-abstractions and methods that must be supported by each instance of a concrete
-complex-like class.
-*/
-type ComplexLike interface {
-	// Principal Methods
-	GetClass() ComplexClassLike
-	IsReal() bool
-	IsImaginary() bool
-
-	// Attribute Methods
-	GetRealPart() float64
-	GetImaginaryPart() float64
-	GetForm() Form
-	SetForm(
-		form Form,
-	)
-
-	// Aspect Interfaces
-	Continuous
 }
 
 // ASPECT DECLARATIONS
