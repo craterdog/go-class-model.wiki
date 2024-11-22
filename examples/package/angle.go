@@ -71,13 +71,6 @@ func (c *angleClass_) Tau() AngleLike {
 
 // Function Methods
 
-func (c *angleClass_) Apply(
-	function TrigonometricFunction,
-	angle AngleLike,
-) float64 {
-	return function(angle)
-}
-
 func (c *angleClass_) Sine(
 	angle AngleLike,
 ) float64 {

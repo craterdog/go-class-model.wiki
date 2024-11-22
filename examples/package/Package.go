@@ -60,14 +60,6 @@ const (
 // FUNCTIONAL DECLARATIONS
 
 /*
-NormativeFunction[V any] is a functional type that declares the signature for any
-mathematical norm function.
-*/
-type NormativeFunction[V any] func(
-	value V,
-) float64
-
-/*
 RankingFunction[V any] is a functional type that declares the signature for any
 function that can determine the relative ranking of two values.
 */
@@ -75,14 +67,6 @@ type RankingFunction[V any] func(
 	first V,
 	second V,
 ) Rank
-
-/*
-TrigonometricFunction is a functional type that declares the signature for any
-trigonometric function.
-*/
-type TrigonometricFunction func(
-	angle AngleLike,
-) float64
 
 // CLASS DECLARATIONS
 
@@ -105,10 +89,6 @@ type AngleClassLike interface {
 	Tau() AngleLike
 
 	// Function Methods
-	Apply(
-		function TrigonometricFunction,
-		angle AngleLike,
-	) float64
 	Sine(
 		angle AngleLike,
 	) float64
