@@ -1660,10 +1660,6 @@ following example shows the attribute method implementations for the
 ```go
 // Attribute Methods
 
-func (v *association_[K, V]) GetClass() AssociationClassLike[K, V] {
-	return v.class_
-}
-
 func (v *association_[K, V]) GetKey() K {
 	return v.key_
 }
@@ -1869,11 +1865,8 @@ concrete class:
 ```go
 // Instance Structure
 
-type association_[
-	K comparable,
-	V any,
-] struct {
-	class_ AssociationClassLike[K, V]
+type association_[K comparable, V any] struct {
+	// Declare the instance attributes.
 	key_   K
 	value_ V
 }
