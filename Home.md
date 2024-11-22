@@ -297,10 +297,10 @@ file for this repository as examples while discussing how Go modules fit into
 our Go class model approach.
 
 The Go class model project contains the following two packages:
- * [/ast/Package.go](https://raw.githubusercontent.com/craterdog/go-class-model/refs/heads/main/v5/ast/Package.go) declares the structural classes representing the _abstract syntax tree_ (AST) for class models defined in a `Package.go` file.
- * [/grammar/Package.go](https://raw.githubusercontent.com/craterdog/go-class-model/refs/heads/main/v5/grammar/Package.go) declares the agent classes allowing class models defined in a `Package.go` file to be parsed, validated and reformatted in a canonical way.
+* [/ast/Package.go](https://raw.githubusercontent.com/craterdog/go-class-model/refs/heads/main/v5/ast/Package.go) declares the structural classes representing the _abstract syntax tree_ (AST) for class models defined in a `Package.go` file.
+* [/grammar/Package.go](https://raw.githubusercontent.com/craterdog/go-class-model/refs/heads/main/v5/grammar/Package.go) declares the agent classes allowing class models defined in a `Package.go` file to be parsed, validated and reformatted in a canonical way.
 
-The declarations in these two `Package.go` files may add context while viewing
+The declarations in these two `Package.go` files may add context when viewing
 the examples from the `Module.go` file.
 
 ### Module Names
