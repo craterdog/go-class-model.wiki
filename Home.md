@@ -290,7 +290,7 @@ class-based approach—starting with the Go modules themselves.
 ## Modules
 A module is the most coarse grained concept in Go. It is maintained as a unit
 in a source code repository like https://github.com/craterdog/go-class-model.
-In fact, this is a link to the source code repository for the Go class model
+In fact, this link refers to the source code repository for the Go class model
 project itself.  This Go class model project contains the following two
 packages:
  * `/ast` declares the structural classes representing the _abstract syntax
