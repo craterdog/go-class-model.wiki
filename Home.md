@@ -291,21 +291,17 @@ class-based approach—starting with the Go modules themselves.
 A module is the most coarse grained concept in Go. It is maintained as a unit
 in a source code repository like https://github.com/craterdog/go-class-model.
 In fact, this link refers to the source code repository for the Go class model
-project itself.  This Go class model project contains the following two
-packages:
- * `/ast` declares the structural classes representing the _abstract syntax
-   tree_
-   (AST) for class models defined in a `Package.go` file.
- * `/grammar` declares the agent classes allowing class models defined in a
-   `Package.go` file to be parsed, validated and reformatted in a canonical way.
-
-We will use code from the
+project itself.  We will use code from the
 [/Module.go](https://raw.githubusercontent.com/craterdog/go-class-model/refs/heads/main/v5/Module.go)
 file for this repository as examples while discussing how Go modules fit into
-our Go class model approach.  The `Package.go` files for each of the two
-packages contained in this module may be of interest for context as well:
- * [/ast/Package.go](https://raw.githubusercontent.com/craterdog/go-class-model/refs/heads/main/v5/ast/Package.go)
- * [/grammar/Package.go](https://raw.githubusercontent.com/craterdog/go-class-model/refs/heads/main/v5/grammar/Package.go)
+our Go class model approach.
+
+The Go class model project contains the following two packages:
+ * [/ast/Package.go](https://raw.githubusercontent.com/craterdog/go-class-model/refs/heads/main/v5/ast/Package.go) declares the structural classes representing the _abstract syntax tree_ (AST) for class models defined in a `Package.go` file.
+ * [/grammar/Package.go](https://raw.githubusercontent.com/craterdog/go-class-model/refs/heads/main/v5/grammar/Package.go) declares the agent classes allowing class models defined in a `Package.go` file to be parsed, validated and reformatted in a canonical way.
+
+The declarations in these two `Package.go` files may add context while viewing
+the examples from the `Module.go` file.
 
 ### Module Names
 The module name will be the same as the name of the project in the source code
