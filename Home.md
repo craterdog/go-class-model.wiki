@@ -22,7 +22,7 @@ providing the classes.
 ⚠️  This alert symbol is used throughout the document to highlight novel concepts
 and to point out places where our coding conventions differ from the conventions
 recommended by the Go development team.  A reader who is very familiar with the
-Go language may want to just skim the parts of the document that are **not**
+Go language may want to just skim the parts of the document that are _not_
 highlighted in this manner.
 
 The Go programming language is fairly simple and runs efficiently on most
@@ -42,15 +42,15 @@ maintain good Go code:
    include the methods declared in multiple aspect declarations.
 
 ⚠️  Usually, a declaration describes one or more aspects of an abstract type.
-Therefore, we use an **adjective** phrase to name each (interface) declaration
+Therefore, we use an _adjective_ phrase to name each (interface) declaration
 occurring in our class-based model.  This is different from the approach often
 used within the Go standard library which just adds "er" to the end of a method
 name within the interface. In general—though not always—an interface containing
 a single method does not make much sense.
 
-Some of the Go language packages contain interfaces that are named using **noun**
+Some of the Go language packages contain interfaces that are named using _noun_
 phrases. But since an interface generally describes only one aspect of a class,
-an **adjective** phrase seems more appropriate.  These are departures from the
+an _adjective_ phrase seems more appropriate.  These are departures from the
 recommended Go
 [interface naming conventions](https://go.dev/doc/effective_go#interfaces).
 
@@ -62,7 +62,7 @@ interface—even if the _semantics_ behind each interface are completely
 different.  _It's true!_ Check it out in the Go playground
 [here](https://go.dev/play/p/269g98nY2pW).
 
-This is why Go does not provide an **explicit** way to tell the compiler that a
+This is why Go does not provide an _explicit_ way to tell the compiler that a
 concrete class implements a specific Go interfaces. The compiler won't tell us
 if we have forgotten to implement—in a concrete class—one of the Go interfaces.
 The compiler won't notice when a new method signature has been added to an
@@ -71,7 +71,7 @@ existing Go interface either.
 ⚠️  However, there is a nice way to structure our package interfaces such
 that the compiler _will_ notice when a method is missing from a concrete class.
 Each class constructor method for a concrete class should return an
-**interface** rather than a reference to the concrete class structure.  The
+_interface_ rather than a reference to the concrete class structure.  The
 interface—which contains _all_ the required methods—is then used to call methods
 on a specific instances of the concrete class.  Class constructors are declared
 in the class interface for a class.
@@ -88,9 +88,9 @@ to writing good, secure, maintainable code.
 
 Since code clarity is important—we name each major Go concept consistently using
 a different part of speech:
- * Type and constant names are always **noun** phrases that identify something.
- * Interface names are always **adjective** phrases that describe something.
- * Method and function names are (_almost_)<sup>*</sup> always **verb** phrases
+ * Type and constant names are always _noun_ phrases that identify something.
+ * Interface names are always _adjective_ phrases that describe something.
+ * Method and function names are (_almost_)<sup>*</sup> always _verb_ phrases
    that do something.
 
 The [Go naming guidelines](https://go.dev/doc/effective_go#names) are less
@@ -163,7 +163,7 @@ nails down their exact semantics and is—generally—not allowed to change thos
 semantics.
 
 To some extent, the Go language also helps enforce this maxim by not allowing
-**circular** dependencies between packages and interfaces.  It is still all too
+_circular_ dependencies between packages and interfaces.  It is still all too
 easy to declare an abstraction that depends on a concrete class, though.  So we
 must be very diligent in carefully checking our package abstractions for any
 dependencies on concrete classes.
@@ -195,7 +195,7 @@ call it a "class-based model".
 
 With a class-based approach, each _class_ represents a type of object, and
 _instances_ of the class are all objects of that type.  A _method_ is a
-function that operates on **either** a class, or a single instance of a class.
+function that operates on _either_ a class, or a single instance of a class.
 Both classes and instances of classes are accessed by reference through abstract
 interfaces.  These interfaces are declared in a `Package.go` file located in
 the package directory for the classes and are exported by that package.  A Go
@@ -333,7 +333,7 @@ For versions of modules "v2.0.0" and greater, a separate subdirectory for each
 major version (e.g. `v2/`) is required under the module's root directory.  The
 result is that we end up with obsolete files in the root directory, with the
 latest versions in their own subdirectories.  Someone looking at the project for
-the first time will see the **obsolete** files first—which make no sense at all. 
+the first time will see the _obsolete_ files first—which make no sense at all. 
 
 This amount of clutter in the project root directory is not acceptable. The
 folks at Google™ must—at this point—be rather 😔 with themselves by this design.
@@ -342,7 +342,7 @@ It would have made some sense if "v1" could have its own subdirectory and the
 
 Nevertheless, we must work around this problem.  We have chosen to consider the
 first version (v1)—residing in the root directory of a module—experimental and
-**never** release it.  Then—once the module is deemed ready for release—the code
+_never_ release it.  Then—once the module is deemed ready for release—the code
 is moved into a new `v2/` directory and the module is released as version
 "v2.0.0".  This provides a consistent directory structure across all versions
 and—at the same time—eliminates the clutter in the root directory.  So a typical
@@ -492,10 +492,10 @@ type (
 ```
 These aliases reference their corresponding types in the `ast` and `grammar`
 packages for the module.  It is important to remember that a type alias is just
-a renaming of the package type.  It does **not** declare a new type.  So the
+a renaming of the package type.  It does _not_ declare a new type.  So the
 type alias can be used anywhere the aliased type could be used.
 
-⚠️  Note that Go's type aliasing implementation does not handle **generic** types
+⚠️  Note that Go's type aliasing implementation does not handle _generic_ types
 correctly—as true name aliasing.  The Go development team has stated that they
 do not plan to fix this, so type promotion will not work with generic types and
 interfaces.  Also, type aliasing is only recommended by the Go development team
@@ -673,7 +673,7 @@ update each place in the code that references it.
 
 ### Package API
 The code within a Go module depends on other Go packages. Anything named with
-an uppercase identifier is **automatically** exported from a package. This means
+an uppercase identifier is _automatically_ exported from a package. This means
 that it is very important to know what our package is exporting and make sure
 that no private variables or functions are accidentally exported—since this can
 cause possible security and threading issues.
@@ -751,14 +751,14 @@ document.
 Since the `Package.go` file declares the API for the package, when something
 changes in a `Package.go` file for one or more of the packages in a module—the
 version number of the module should be updated as follows:
- * **Major Version** - When any of the existing exported declarations change or
+ * _Major Version_ - When any of the existing exported declarations change or
    are removed, the major version should be incremented
    (e.g. `v2.3.4` -> `v3.0.0`) since it is no longer backward compatible with
    previous versions.
- * **Minor Version** - When any new declarations are added to a package, the
+ * _Minor Version_ - When any new declarations are added to a package, the
    minor version should be incremented (e.g. `v2.3.4` -> `v2.4.0`) to show that
    there is new functionality in the module.
- * **Micro Version** - When no changes were made to the `Package.go` file—only
+ * _Micro Version_ - When no changes were made to the `Package.go` file—only
    to the class implementations to fix bugs or make them more efficient—the
    micro version should be incremented (e.g. `v2.3.4` -> `v2.3.5`).
 
@@ -769,20 +769,20 @@ consists of the following files:
  * [Package.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/Package.go) - The class model for the example package.
  * [angle.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/angle.go) - A concrete class that constrains the intrinsic Go `float64`
    data type.
- * [array.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/array.go) - A **generic** concrete class that constrains the intrinsic Go
+ * [array.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/array.go) - A generic concrete class that constrains the intrinsic Go
    `[]any` data type.
  * [complex.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/complex.go) - A concrete class that encapsulates the real and imaginary
-   parts of a complex number as **attributes**.
- * [association.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/association.go) - A **generic** concrete
-   class that encapsulates a key-value pair as **attributes**.
- * [catalog.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/catalog.go) - A **generic** concrete class
+   parts of a complex number as attributes.
+ * [association.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/association.go) - A generic concrete
+   class that encapsulates a key-value pair as attributes.
+ * [catalog.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/catalog.go) - A generic concrete class
    that encapsulates an _ordered_ Go `map`-like catalog of key-value pairs.
 
 Each of the bullets above is a link to the complete example code for the package
 or class.
 
 ### Simple Types
-The Go language allows us to **constrain** its simple types to make them more
+The Go language allows us to _constrain_ its simple types to make them more
 specific to an application need.  For example, the intrinsic `string` type might
 be constrained to declare a `Filename` type that enforces naming constraints
 using a regular expression:
@@ -793,7 +793,7 @@ This approach works with intrinsic Go data types as well as function signatures:
 ```go
 type NormativeFunction[V any] func(value V) float64
 ```
-The second type example includes **generics** in the function signature.  Both
+The second type example includes _generics_ in the function signature.  Both
 types are often desirable when declaring abstract interfaces.  We will now cover
 them in more detail.
 
@@ -849,14 +849,14 @@ starting with `0`.
 
 ⚠️  Note that since constrained types are still intrinsic Go data types—we cannot
 define a constructor for them that constrains the possible values for these
-types.  To do this we need to declare a **class** that constrains one of the
+types.  To do this we need to declare a _class_ that constrains one of the
 intrinsic Go data types.
 
 #### Functional Declarations
-As stated above, the **signature** of a function may also be used as a type in a
+As stated above, the _signature_ of a function may also be used as a type in a
 package declaration.  This makes it easy to pass different implementations of a
 function as an argument to another function.  And just like all Go types are
-named using a **noun** phrase, functional type declaration names end with the word
+named using a _noun_ phrase, functional type declaration names end with the word
 "Function" to turn them into a noun phrase.  Here is an example of a functional
 type declaration used by our `Array[V]` and `Catalog[K, V]` class examples:
 
@@ -875,19 +875,19 @@ type RankingFunction[V any] func(
 This functional signature type returns a result with the enumerated type `Rank`
 declared earlier.  It is another example of how generics can be integrated into
 a type declaration.  Note that each time we use this type in another type
-declaration we must **bind** an actual type to the generic type `V`.
+declaration we must _bind_ an actual type to the generic type `V`.
 
 ### Interface Types
-In addition to the **simple** types declared in the `Package.go` file, we can
+In addition to the _simple_ types declared in the `Package.go` file, we can
 abstract out a package's class-based design into a set of class, instance and
-aspect **interface** declarations.  We are then free to the develop concrete
+aspect _interface_ declarations.  We are then free to the develop concrete
 classes that implement these interfaces.
 
 The Go language allows us to declare a new `interface` type that specifies a
 cohesive set of method signatures that must be implemented by the class methods
 or instance methods of each concrete type that supports that interface.  Since
 each interface describes only one aspect of a class each interface is named
-using an **adjective** phrase.
+using an _adjective_ phrase.
 
 #### Class Declarations
 The Go language does not provide a scoping mechanism at the type—or even the
@@ -941,9 +941,9 @@ functions) are declared as methods on the class itself—not on instances of the
 class.  Class methods are similar to the concept of _static_ methods in other,
 object-oriented, languages.
 
-Each constructor name begins with the word "Make" to make it a **verb** phrase.
+Each constructor name begins with the word "Make" to make it a _verb_ phrase.
 And, since constants are "things", they are named using the name of the constant
-which is a **noun** phrases.  Each function may be either a noun phrase or a verb
+which is a _noun_ phrases.  Each function may be either a noun phrase or a verb
 phrase depending on what it does and what it returns.  This example shows both
 types of naming—a verb for the action and nouns for the mathematical concepts.
 
@@ -979,7 +979,7 @@ instance methods being called.  For the `Angle` class these methods are
 specified in the `Angular` aspect interface explained later in this document.
 
 #### Instance Declarations
-An instance interface declares the **complete** set of methods that may be
+An instance interface declares the _complete_ set of methods that may be
 called on an instance of a concrete class.  This may include the methods
 declared in one or more aspect interfaces.  For example, our concrete `Angle`
 class must support the `Angular` aspect interface as specified in the
@@ -1008,12 +1008,12 @@ distinguish a class interface from an instance interface.
 
 This example shows the declaration of the standard `GetClass()` method that
 is required by every class implementing our class-based approach.  It returns an
-**abstract** reference to the class from which this instance was created.  This
+_abstract_ reference to the class from which this instance was created.  This
 allows a program that is passed an instance of a class to access the instance's
 abstract class methods—including the constructors, constants and functions for
 the class.
 
-The `Angle` class is a class that **constrains** the intrinsic `float64` Go data
+The `Angle` class is a class that _constrains_ the intrinsic `float64` Go data
 type.  It therefore also declares a `GetIntrinsic()` method that returns the
 intrinsic value for an instance of the class.
 
@@ -1023,7 +1023,7 @@ methods found in the `Angular` aspect interface.  Aspect interfaces will be
 discussed in the [next](#aspect-declarations) section of this document.
 
 Let's take a look at an instance declaration that uses the Go `struct` type to
-encapsulate **multiple** attributes.  An instance interface for a purely
+encapsulate _multiple_ attributes.  An instance interface for a purely
 structural class primarily contains mostly attribute access methods.  Here is a
 declaration showing the instance interface declared for our example
 `Association[K, V]` class:
@@ -1181,15 +1181,15 @@ structure and method on a structure that is required to fulfill the class and
 instance interfaces declared for the class in the `Package.go` file.
 
 ### Class Names
-Classes represent well defined "things", so classes are named using **noun**
+Classes represent well defined "things", so classes are named using _noun_
 phrases.  Each class is exported by the package containing it so a class name
-must begin with an **uppercase** letter.  Each concrete class implementation
+must begin with an _uppercase_ letter.  Each concrete class implementation
 should reside in its own file within the package directory with the same name as
-the class, but starting with a **lowercase** letter.
+the class, but starting with a _lowercase_ letter.
 
 ⚠️  Since a universal constructor for each class is promoted to the module-level,
-you should never have the same class name in two different packages **within**
-the same module.  It is fine to have the same class name across **different**
+you should never have the same class name in two different packages _within_
+the same module.  It is fine to have the same class name across _different_
 modules, however.
 
 ### Class API
@@ -1268,12 +1268,12 @@ However, it is best to write "self-documenting" code as much as possible.
 
 ### Class Interface
 The methods declared in a class interface are implemented as class methods by a
-concrete class.  As such, they operate on the class **itself**, rather than on
+concrete class.  As such, they operate on the class _itself_, rather than on
 instances of the class.
 
 #### Access Function
 A public access function is used by other Go modules that depend on a class to
-gain access to the class.  The class itself is defined using a **private**
+gain access to the class.  The class itself is defined using a _private_
 structure containing any class constants and associated with each class method.
 A reference to the structure is returned by the access function—as a class
 interface.
@@ -1316,7 +1316,7 @@ In this case the type of the returned reference is `*catalogClass_[K, V]`.
 Notice that the generic arguments are passed on to the private function call.
 
 Every method requires a _target_ on which to operate.  The target for a class
-method is the **class itself** rather than specific instances of a class as with
+method is the _class itself_ rather than specific instances of a class as with
 instance methods.  Each class method declaration for a concrete class will have
 the same form:
 ```go
@@ -1417,18 +1417,18 @@ default to their "zero" values can be skipped.
 
 ⚠️  A quick note on the naming of constructor methods.  The name should follow
 one of the following patterns:
- * **Make(arguments)** - The arguments are the required attributes.
+ * _Make(arguments)_ - The arguments are the required attributes.
    * `Make()`
    * `Make(key K, value V)`
- * **MakeWithCapability(arguments)** - The arguments include an optional
+ * _MakeWithCapability(arguments)_ - The arguments include an optional
     capability.
    * `MakeWithLimit(depth uint)`
    * `MakeWithSorter(sorter SorterLike[V])`
- * **MakeFromArguments(arguments)** - The arguments can be transformed into
+ * _MakeFromArguments(arguments)_ - The arguments can be transformed into
     the attributes.
    * `MakeFromString(value string)`
    * `MakeFromSequence(sequence Sequential[V])`
- * **MakeFromArgumentsWithCapability(arguments)** - This combines the previous
+ * _MakeFromArgumentsWithCapability(arguments)_ - This combines the previous
     two patterns.
    * `MakeFromArrayWithLimit(array []V, depth uint)`
    * `MakeFromSequenceWithSorter(sequence Sequential[V], sorter SorterLike[V])`
@@ -1518,9 +1518,9 @@ func (c *catalogClass_[K, V]) Merge(
 	return merged
 }
 ```
-⚠️  It is important to remember that—even though **instances** of the concrete
+⚠️  It is important to remember that—even though _instances_ of the concrete
 class are passed as arguments to the function methods—the function methods
-themselves target the private **class** structure rather than the specific
+themselves target the private _class_ structure rather than the specific
 instances of the class.  In general, a function method should not modify the
 instance arguments it is passed and should instead return something new based on
 the state of those arguments.
@@ -1569,7 +1569,7 @@ concrete class by the instance interface that it implements.  The instance
 methods implemented by the concrete class should enforce these constraints.
 
 Since instance methods act on instances of concrete classes they are named using
-**verb** phrases.  This naming convention differs slightly from the Go recommended
+_verb_ phrases.  This naming convention differs slightly from the Go recommended
 [conventions](https://go.dev/doc/effective_go#Getters) but—as mentioned before—
 we think that clarity and consistency are more important than brevity.
 
@@ -1652,7 +1652,7 @@ of an _action_ method.  In this case, the action is delegated to another
 principal action method which uses the default ranker function for the array.
 Each action methods perform some action on the target instance value.
 
-All action methods should be named with a **verb** phrase denoting the action
+All action methods should be named with a _verb_ phrase denoting the action
 being performed.  Here are some additional examples of action methods:
  * `catalog.SetValue(key K, value V)`
  * `stack.RemoveTop() V`
