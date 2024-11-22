@@ -1054,7 +1054,8 @@ and `value` attributes have generic types `K` and `V` which must be bound to
 actual types when this instance interface is used.
 
 And finally, an instance interface may be made up of multiple aspect interfaces
-along with the methods that declare its principal interface, for example:
+along with the methods that declare its principal interface, for example our
+`Catalog[K, V]` class has the following instance interface:
 ```go
 // Instance Declarations
 
@@ -1741,9 +1742,14 @@ The next example shows how the `Catalog[K, V]` concrete class implements the
 // Associative[K, V] Methods
 
 func (v *catalog_[K, V]) GetKeys() Sequential[K] {
-	var result_ Sequential[K]
-	// TBD - Add the method implementation.
-	return result_
+	var size = v.associations_.GetSize()
+	var keys = Array[K]().MakeWithSize(size)
+	var array = v.associations_.AsArray()
+	for index, association := range array {
+		var key = association.GetKey()
+		keys.SetValue(index, key)
+	}
+	return keys
 }
 
 func (v *catalog_[K, V]) GetValue(
@@ -1762,8 +1768,8 @@ func (v *catalog_[K, V]) SetValue(
 	key K,
 	value V,
 ) {
-	var association, exists = v.keys_[key]
-	if exists {
+	var association, keyExists = v.keys_[key]
+	if keyExists {
 		// Update the value of the existing association in the catalog.
 		association.SetValue(value)
 	} else {
