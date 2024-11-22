@@ -789,11 +789,14 @@ type Filename string
 ```
 This approach works with intrinsic Go data types as well as function signatures:
 ```go
-type NormativeFunction[V any] func(value V) float64
+type RankingFunction[V any] func(
+	first V,
+	second V,
+) Rank
 ```
-The second type example includes _generics_ in the function signature.  Both
-types are often desirable when declaring abstract interfaces.  We will now cover
-them in more detail.
+The second type example includes _generics_ in the function signature and also
+returns an _enumerated_ type.  All three types are often desirable when
+declaring abstract interfaces.  We will now cover them in more detail.
 
 #### Type Declarations
 An intrinsic Go data type (`int`, `[]byte`, `string`, etc.) may be constrained
@@ -915,10 +918,6 @@ type AngleClassLike interface {
 	Tau() AngleLike
 
 	// Function Methods
-	Apply(
-		function TrigonometricFunction,
-		angle AngleLike,
-	) float64
 	Sine(
 		angle AngleLike,
 	) float64
