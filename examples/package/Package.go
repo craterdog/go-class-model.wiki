@@ -11,10 +11,6 @@
 */
 
 /*
-┌────────────────────────────────── WARNING ───────────────────────────────────┐
-│              This "Package.go" file was automatically generated.             │
-│                     Any updates to it may be overwritten.                    │
-└──────────────────────────────────────────────────────────────────────────────┘
 Package "example" provides...
 
 For detailed documentation on this package refer to the wiki:
@@ -34,6 +30,11 @@ package example
 import ()
 
 // TYPE DECLARATIONS
+
+/*
+Size is a constrained type representing the size of a collection or index.
+*/
+type Size uint
 
 /*
 Rank is a constrained type representing the possible rankings for two values.
@@ -111,7 +112,7 @@ type ArrayClassLike[V any] interface {
 		intrinsic []V,
 	) ArrayLike[V]
 	MakeFromSize(
-		size uint,
+		size Size,
 	) ArrayLike[V]
 	MakeFromSequence(
 		values Sequential[V],
@@ -261,25 +262,21 @@ Accessible[V any] is an aspect interface that declares a set of method signature
 that must be supported by each instance of an accessible concrete class.  The
 values in an accessible class are accessed using indices. The indices of an
 accessible class are ORDINAL rather than ZERO based—which never really made
-sense except for pointer offsets.
-
-This approach allows for positive indices starting at the beginning of the
-sequence, and negative indices starting at the end of the sequence as follows:
+sense except for pointer offsets:
 
 |      1           2           3             N      |
 |  [value 1] . [value 2] . [value 3] ... [value N]  |
-|     -N        -(N-1)      -(N-2)          -1      |
 
-Notice that because the indices are ordinal based, the positive and negative
-indices are symmetrical.
+Because the indices are ordinal the range of allowed indices for a collection is
+[1..N] instead of [0..N-1].
 */
 type Accessible[V any] interface {
 	GetValue(
-		index int,
+		index Size,
 	) V
 	GetValues(
-		first int,
-		last int,
+		first Size,
+		last Size,
 	) Sequential[V]
 }
 
@@ -328,21 +325,22 @@ that must be supported by each instance of a sequential concrete class.
 */
 type Sequential[V any] interface {
 	IsEmpty() bool
-	GetSize() uint
+	GetSize() Size
 	AsArray() []V
 }
 
 /*
 Updatable[V any] is an aspect interface that declares a set of method signatures
-that must be supported by each instance of an updatable concrete class.
+that must be supported by each instance of an updatable concrete class.  It uses
+the same indexing scheme as the Accessible[V any] interface.
 */
 type Updatable[V any] interface {
 	SetValue(
-		index int,
+		index Size,
 		value V,
 	)
 	SetValues(
-		index int,
+		index Size,
 		values Sequential[V],
 	)
 }

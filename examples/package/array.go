@@ -10,13 +10,6 @@
 ................................................................................
 */
 
-/*
-┌────────────────────────────────── WARNING ───────────────────────────────────┐
-│                 This class file was automatically generated.                 │
-│   Updates to any section other than the Private Methods may be overwritten.  │
-└──────────────────────────────────────────────────────────────────────────────┘
-*/
-
 package example
 
 import (
@@ -42,18 +35,23 @@ func (c *arrayClass_[V]) Make(
 }
 
 func (c *arrayClass_[V]) MakeFromSize(
-	size uint,
+	size Size,
 ) ArrayLike[V] {
-	var instance ArrayLike[V]
-	// TBD - Add the constructor implementation.
+	var array = make([]V, int(size)) // All values are initialized to "zero".
+	var instance = array_[V](array)
 	return instance
 }
 
 func (c *arrayClass_[V]) MakeFromSequence(
-	values Sequential[V],
+	sequence Sequential[V],
 ) ArrayLike[V] {
-	var instance ArrayLike[V]
-	// TBD - Add the constructor implementation.
+	var size = sequence.GetSize()
+	var array = make([]V, int(size))
+	var values = sequence.AsArray()
+	for index, value := range values {
+		array[index] = value
+	}
+	var instance = array_[V](array)
 	return instance
 }
 
@@ -64,6 +62,18 @@ func (c *arrayClass_[V]) DefaultRanker() RankingFunction[V] {
 }
 
 // Function Methods
+
+func (c *arrayClass_[V]) MergeArrays(
+	first ArrayLike[V],
+	second ArrayLike[V],
+) ArrayLike[V] {
+	var array = append(
+		first.GetIntrinsic(),
+		second.GetIntrinsic()...,
+	)
+	var merged = array_[V](array)
+	return merged
+}
 
 // INSTANCE INTERFACE
 
@@ -78,13 +88,14 @@ func (v array_[V]) GetIntrinsic() []V {
 }
 
 func (v array_[V]) SortValues() {
-	// TBD - Add the method implementation.
+	var ranker = arrayReference[V]().defaultRanker_
+	v.sortValues([]V(v), ranker)
 }
 
 func (v array_[V]) SortValuesWithRanker(
 	ranker RankingFunction[V],
 ) {
-	// TBD - Add the method implementation.
+	v.sortValues([]V(v), ranker)
 }
 
 // Attribute Methods
@@ -92,61 +103,157 @@ func (v array_[V]) SortValuesWithRanker(
 // Accessible[V] Methods
 
 func (v array_[V]) GetValue(
-	index int,
+	index Size,
 ) V {
-	var result_ V
-	// TBD - Add the method implementation.
-	return result_
+	var array = v.GetIntrinsic()
+	var value = array[index-1]
+	return value
 }
 
 func (v array_[V]) GetValues(
-	first int,
-	last int,
+	first Size,
+	last Size,
 ) Sequential[V] {
-	var result_ Sequential[V]
-	// TBD - Add the method implementation.
-	return result_
+	var array = v.GetIntrinsic()
+	array = array[first-1:last-1]
+	var values = array_[V](array)
+	return values
 }
 
 // Sequential[V] Methods
 
 func (v array_[V]) IsEmpty() bool {
-	var result_ bool
-	// TBD - Add the method implementation.
-	return result_
+	var array = v.GetIntrinsic()
+	return len(array) == 0
 }
 
-func (v array_[V]) GetSize() uint {
-	var result_ uint
-	// TBD - Add the method implementation.
-	return result_
+func (v array_[V]) GetSize() Size {
+	var array = v.GetIntrinsic()
+	var size = Size(len(array))
+	return size
 }
 
 func (v array_[V]) AsArray() []V {
-	var result_ []V
-	// TBD - Add the method implementation.
-	return result_
+	return v.GetIntrinsic()
 }
 
 // Updatable[V] Methods
 
 func (v array_[V]) SetValue(
-	index int,
+	index Size,
 	value V,
 ) {
-	// TBD - Add the method implementation.
+	var array = v.GetIntrinsic()
+	array[index-1] = value
 }
 
 func (v array_[V]) SetValues(
-	index int,
+	index Size,
 	values Sequential[V],
 ) {
-	// TBD - Add the method implementation.
+	var array = v.GetIntrinsic()
+	copy(array[index-1:], values.AsArray())
 }
 
 // PROTECTED INTERFACE
 
 // Private Methods
+
+// NOTE:
+// This method, and the mergeArrays method, together sort the values in the
+// specified Go array in place using an iterative merge sort along with the
+// specified ranking function.  The algorithm is documented here:
+//   - https://en.wikipedia.org/wiki/Merge_sort#Bottom-up_implementation
+//
+// This iterative approach saves on memory allocation by swapping between
+// two Go arrays of the same size rather than allocating new Go arrays for
+// each sub-array.  This results in stable O[nlog(n)] time and O[n] space
+// performance.
+func (v array_[V]) sortValues(
+	values []V,
+	ranker RankingFunction[V],
+) {
+	// Create a buffer Go array.
+	var length = len(values)
+	var buffer = make([]V, length)
+	copy(buffer, values) // Make a copy of the original unsorted Go array.
+
+	// Iterate through sub-array widths of 2, 4, 8, ... length.
+	for width := 1; width < length; width *= 2 {
+
+		// Split the buffer Go array into two Go arrays.
+		for left := 0; left < length; left += width * 2 {
+
+			// Find the middle (it must be less than length).
+			var middle = left + width
+			if middle > length {
+				middle = length
+			}
+
+			// Find the right side (it must be less than length).
+			var right = middle + width
+			if right > length {
+				right = length
+			}
+
+			// Sort and merge the sub-arrays.
+			v.mergeArrays(
+				buffer[left:middle],
+				buffer[middle:right],
+				values[left:right],
+				ranker,
+			)
+		}
+
+		// Swap the two Go arrays.
+		buffer, values = values, buffer
+	}
+
+	// Synchronize the two Go arrays.
+	copy(values, buffer) // Both Go arrays are now sorted.
+}
+
+func (v array_[V]) mergeArrays(
+	left []V,
+	right []V,
+	merged []V,
+	ranker RankingFunction[V],
+) {
+	var leftIndex = 0
+	var leftLength = len(left)
+	var rightIndex = 0
+	var rightLength = len(right)
+	var mergedIndex = 0
+	var mergedLength = len(merged)
+
+	// Work our way through filling the entire merged Go array.
+	for mergedIndex < mergedLength {
+
+		// Check to see if both left and right Go arrays still have values.
+		if leftIndex < leftLength && rightIndex < rightLength {
+
+			// Copy the next smallest value to the merged Go array.
+			if ranker(left[leftIndex], right[rightIndex]) == LesserRank {
+				merged[mergedIndex] = left[leftIndex]
+				leftIndex++
+			} else {
+				merged[mergedIndex] = right[rightIndex]
+				rightIndex++
+			}
+
+		} else if leftIndex < leftLength {
+			// Copy the rest of the left Go array to the merged Go array.
+			copy(merged[mergedIndex:], left[leftIndex:])
+			leftIndex++
+
+		} else {
+			// Copy the rest of the right Go array to the merged Go array.
+			copy(merged[mergedIndex:], right[rightIndex:])
+			rightIndex++
+		}
+		mergedIndex++
+	}
+}
 
 // Instance Structure
 
@@ -180,7 +287,18 @@ func arrayReference[V any]() *arrayClass_[V] {
 		// Add a new bound class type.
 		class = &arrayClass_[V]{
 			// Initialize the class constants.
-			// defaultRanker_: constantValue,
+			defaultRanker_: func(first V, second V) Rank {
+				var firstString = fmt.Sprintf("%v", first)
+				var secondString = fmt.Sprintf("%v", second)
+				switch {
+				case firstString < secondString:
+					return LesserRank
+				case firstString > secondString:
+					return GreaterRank
+				default:
+					return EqualRank
+				}
+			},
 		}
 		arrayMap_[name] = class
 	}

@@ -10,16 +10,10 @@
 ................................................................................
 */
 
-/*
-┌────────────────────────────────── WARNING ───────────────────────────────────┐
-│                 This class file was automatically generated.                 │
-│   Updates to any section other than the Private Methods may be overwritten.  │
-└──────────────────────────────────────────────────────────────────────────────┘
-*/
-
 package example
 
 import (
+	fmt "fmt"
 	mat "math"
 )
 
@@ -116,7 +110,7 @@ func (v angle_) IsZero() bool {
 // Angular Methods
 
 func (v angle_) AsNormalized() AngleLike {
-	var angle = v.normalize(v.GetIntrinsic())
+	var angle = v.normalizeValue(v.GetIntrinsic())
 	return angle_(angle)
 }
 
@@ -136,12 +130,29 @@ func (v angle_) InUnits(
 		panic("Unknown units for an angle.")
 	}
 	var angle = total * v.GetIntrinsic() / base
-	return angle_(angle)
+	return angle
 }
 
 // PROTECTED INTERFACE
 
 // Private Methods
+
+func (v angle_) normalizeValue(value float64) float64 {
+	var tau = 2.0 * mat.Pi
+	if value <= -tau || value >= tau {
+		// Normalize the value to the range (-τ..τ).
+		value = mat.Remainder(value, tau)
+	}
+	if value == -0 {
+		// This is annoying so fix it!
+		value = 0
+	}
+	if value < 0.0 {
+		// Normalize the value to the range [0..τ).
+		value = value + tau
+	}
+	return value
+}
 
 // Instance Structure
 

@@ -380,7 +380,6 @@ go-example-module/
 		Module_test.go
 		...
 ```
-
 The `Module.go` file contains only the promoted type declarations from the
 contained packages and universal constructor functions for the classes declared
 in those packages.  Here is a simple example of the structure of a `Module.go`
@@ -401,9 +400,8 @@ file:
 /*
 ┌────────────────────────────────── WARNING ───────────────────────────────────┐
 │              THIS "Module.go" FILE WAS AUTOMATICALLY GENERATED.              │
-│                    ANY UPDATES TO IT WILL BE OVERWRITTEN.                    │
+│  Updates to any section other than the GLOBAL FUNCTIONS may be overwritten.  │
 └──────────────────────────────────────────────────────────────────────────────┘
-
 Package "module" defines type aliases for the commonly used types defined in the
 packages contained in this module.  It also provides a universal constructor for
 each commonly used class that is exported by the module.  Each constructor
@@ -695,11 +693,6 @@ its _application programming interface_ (API).  For example:
 */
 
 /*
-┌────────────────────────────────── WARNING ───────────────────────────────────┐
-│             THIS "Package.go" FILE WAS AUTOMATICALLY GENERATED.              │
-│                    ANY UPDATES TO IT WILL BE OVERWRITTEN.                    │
-└──────────────────────────────────────────────────────────────────────────────┘
-
 Package "grammar" provides the following grammar classes that operate on the
 abstract syntax tree (AST) for this module:
   - Token captures the attributes associated with a parsed token.
@@ -728,19 +721,19 @@ import (
 	...
 )
 
-// Type Declarations
+// TYPE DECLARATIONS
 ...
 
-// Functional Declarations
+// FUNCTIONAL DECLARATIONS
 ...
 
-// Class Declarations
+// CLASS DECLARATIONS
 ...
 
-// Instance Declarations
+// INSTANCE DECLARATIONS
 ...
 
-// Aspect Declarations
+// ASPECT DECLARATIONS
 ...
 ```
 Within each minor section (...) of the `Package.go` file the type and interface
@@ -787,7 +780,7 @@ using a regular expression:
 ```go
 type Filename string
 ```
-This approach works with intrinsic Go data types as well as function signatures:
+This approach works with function signatures as well as intrinsic Go data types:
 ```go
 type RankingFunction[V any] func(
 	first V,
@@ -803,7 +796,7 @@ An intrinsic Go data type (`int`, `[]byte`, `string`, etc.) may be constrained
 for use in the method signatures declared subsequently in the package
 interfaces.  Here are a couple quick examples:
 ```go
-// Type Declarations
+// TYPE DECLARATIONS
 
 /*
 Identifier is a constrained type representing a generic identifier that can be
@@ -829,7 +822,7 @@ A constrained type may also be used as an _enumerated type_.  The constrained ty
 specifies the type of each value in the enumerated type.  Our example `Array`
 class depends on an enumerated type `Rank`:
 ```go
-// Type Declarations
+// TYPE DECLARATIONS
 
 /*
 Rank is a constrained type representing the possible relative ranking of two
@@ -862,7 +855,7 @@ named using a _noun_ phrase, functional type declaration names end with the word
 type declaration used by our `Array[V]` and `Catalog[K, V]` class examples:
 
 ```go
-// Functional Declarations
+// FUNCTIONAL DECLARATIONS
 
 /*
 RankingFunction[V any] is a functional type that declares the signature for any
@@ -897,7 +890,7 @@ class that declares the _constructors_, _constants_ and _functions_ that must be
 supported by each concrete class that implements the class interface.  Here is
 what the class interface for our `Angle` class looks like:
 ```go
-// Class Declarations
+// CLASS DECLARATIONS
 
 /*
 AngleClassLike is a class interface that declares the set of class constants,
@@ -961,7 +954,7 @@ implements the `AngleClassLike` class interface:
 	// Call a class constructor using a class method.
 	var angle = Angle.Make(-1.23)
 
-	// Call some class functions using a class methods.
+	// Call some class functions.
 	var sineOfAngle = Angle.Sine(angle)
 	var cosineOfPi = Angle.Cosine(pi)
 
@@ -982,7 +975,7 @@ declared in one or more aspect interfaces.  For example, our concrete `Angle`
 class must support the `Angular` aspect interface as specified in the
 `AngleLike` instance interface:
 ```go
-// Instance Declarations
+// INSTANCE DECLARATIONS
 
 /*
 AngleLike is an instance interface that declares the complete set of attributes,
@@ -1025,7 +1018,7 @@ structural class primarily contains mostly attribute access methods.  Here is a
 declaration showing the instance interface declared for our example
 `Association[K, V]` class:
 ```go
-// Instance Declarations
+// INSTANCE DECLARATIONS
 
 /*
 AssociationLike[K comparable, V any] is an instance interface that declares the
@@ -1057,7 +1050,7 @@ And finally, an instance interface may be made up of multiple aspect interfaces
 along with the methods that declare its principal interface, for example our
 `Catalog[K, V]` class has the following instance interface:
 ```go
-// Instance Declarations
+// INSTANCE DECLARATIONS
 
 /*
 CatalogLike[K comparable, V any] is an instance interface that declares the
@@ -1100,7 +1093,7 @@ any suffix.
 The aspect interface referred to in our `Angle` class instance declaration above
 is as follows:
 ```go
-// Aspect Declarations
+// ASPECT DECLARATIONS
 
 /*
 Angular is an aspect interface that declares a set of method signatures that
@@ -1120,7 +1113,7 @@ depends exclusively upon abstract interfaces and intrinsic Go data types.
 Here is a slightly more complex example aspect interface from our
 `Catalog[K, V]` instance interface example:
 ```go
-// Aspect Declarations
+// ASPECT DECLARATIONS
 
 /*
 Sequential[V any] is an aspect interface that declares a set of method signatures
@@ -1139,7 +1132,7 @@ an actual type to the generic type `V`.
 And one more example of a generic aspect interface from our `Catalog[K, V]`
 example:
 ```go
-// Aspect Declarations
+// ASPECT DECLARATIONS
 
 /*
 Associative[K comparable, V any] declares the set of method signatures that
@@ -1634,13 +1627,13 @@ func (v array_[V]) GetIntrinsic() []V {
 
 func (v array_[V]) SortValues() {
 	var ranker = arrayReference[V]().defaultRanker_
-	v.SortValuesWithRanker(ranker)
+	v.sortValues([]V(v), ranker)
 }
 
 func (v array_[V]) SortValuesWithRanker(
 	ranker RankingFunction[V],
 ) {
-	// The implementation is left out for the sake of brevity.
+	v.sortValues([]V(v), ranker)
 }
 ```
 We again see in the example the `GetClass()` and `GetIntrinsic()` principal
@@ -1717,18 +1710,18 @@ Our first example shows how the `Array[V]` concrete class implements the
 // Sequential[V] Methods
 
 func (v array_[V]) IsEmpty() bool {
-	return len(v) == 0
+	var array = v.GetIntrinsic()
+	return len(array) == 0
 }
 
-func (v array_[V]) GetSize() uint {
-	return uint(len(v))
+func (v array_[V]) GetSize() Size {
+	var array = v.GetIntrinsic()
+	var size = Size(len(array))
+	return size
 }
 
 func (v array_[V]) AsArray() []V {
-	var size = len(v)
-	var array = make([]V, size)
-	copy(array, v)
-	return array
+	return v.GetIntrinsic()
 }
 ```
 The `AsArray()` method is an example of a _transformer_ method.  A transformer
@@ -1830,8 +1823,8 @@ func (v angle_) normalizeValue(value float64) float64 {
 	return value
 }
 ```
-This private instance method is used—among other places—in the implementation of
-the `Angle` concrete class's `angle.AsNormalized()` aspect instance method.
+This private instance method is used in the implementation of the `Angle`
+concrete class's `angle.AsNormalized()` aspect instance method.
 
 #### Instance Structure
 Unlike a class target, the target for an instance method is a specific instance
@@ -1847,9 +1840,7 @@ Here is an example of the first kind of instance value target.  It is a private
 intrinsic type declaration that is used for each instance of our `Angle` concrete
 class:
 ```go
-// INSTANCE METHODS
-
-// Target
+// Instance Structure
 
 type angle_ float64
 ```
@@ -1861,7 +1852,7 @@ operations for the Go language.
 Each instance method implementation for an intrinsic instance value target will
 have the form:
 ```go
-func (v <classname>_) <MethodName>(<parameters>) <AbstractType> {
+func (v angle_) InUnits(units Units) float64 {
 	...
 }
 ```
@@ -1876,9 +1867,7 @@ Now an example of the second kind of instance target.  A private Go `struct`
 type declaration is used to create each instance of our `Association[K, V]`
 concrete class:
 ```go
-// INSTANCE METHODS
-
-// Target
+// Instance Structure
 
 type association_[
 	K comparable,
@@ -1896,9 +1885,9 @@ in this example—a generic type.
 
 ⚠️  For encapsulated structures the target instance value is a _reference_ to the
 structure.  Therefore, the instance method declaration for this kind of instance
-value target _will_ include the "*":
+value target _will_ include the "*", for example:
 ```go
-func (v *<classname>_) <MethodName>(<parameters>) <AbstractType> {
+func (v *association_) SetValue(value V) {
 	...
 }
 ```
