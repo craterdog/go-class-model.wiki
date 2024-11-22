@@ -1786,36 +1786,48 @@ method since it is updating one of the key-value pairs managed by the catalog
 rather than setting one of its attributes.
 
 ### Protected Interface
+⚠️  The Go language does not provide a mechanism for limiting the scope of a
+declaration to a specific file—only to the package directory containing the
+file.  This means that we cannot have any declarations that are _private_ to a
+class.  The most we can say is that an declarations beginning with a lowercase
+letter are _protected_ declarations.  These declarations are actually visible to
+other classes in the same package—but should, in general, not be accessed that
+way.
 
 #### Private Methods
-The final kind of instance method to be discussed are the private instance
-methods.  Private instance methods are only called by other instance methods
-and focus on specific tasks.  Each private method name must begin with a
-lowercase letter so that it is not exported by the package.  Other than its
-case, a private method follows the same method naming conventions mentioned
-earlier in this document.
+Methods, on the other hand, can be made private for all intents and purposes.
+We can define both private class and private instance methods that are used
+by other methods in our concrete class definition.  We place these in their own
+subsection of our class file to make it easier to preserve them when a class is
+regenerated.
 
-Our last code example shows a private instance method from example `Angle`
+Each private method name must begin with a lowercase letter so that it is not
+exported by the package.  Other than its case, a private method follows the same
+method naming conventions mentioned earlier in this document.
+
+Our first code example shows a private instance method from the example `Angle`
 concrete class that captures the algorithm for normalizing the value of an
 angle.
 ```go
+// PROTECTED INTERFACE
+
 // Private Methods
 
-func (v angle_) normalize(angle float64) float64 {
+func (v angle_) normalizeValue(value float64) float64 {
 	var tau = 2.0 * mat.Pi
-	if angle <= -tau || angle >= tau {
-		// Normalize the angle to the range (-τ..τ).
-		angle = mat.Remainder(angle, tau)
+	if value <= -tau || value >= tau {
+		// Normalize the value to the range (-τ..τ).
+		value = mat.Remainder(value, tau)
 	}
-	if angle == -0 {
-		// This is annoying so fix it.
-		angle = 0
+	if value == -0 {
+		// This is annoying so fix it!
+		value = 0
 	}
-	if angle < 0.0 {
-		// Normalize the angle to the range [0..τ).
-		angle = angle + tau
+	if value < 0.0 {
+		// Normalize the value to the range [0..τ).
+		value = value + tau
 	}
-	return angle
+	return value
 }
 ```
 This private instance method is used—among other places—in the implementation of

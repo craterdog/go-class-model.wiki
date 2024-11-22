@@ -121,9 +121,14 @@ func (v *catalog_[K, V]) SortValuesWithRanker(
 // Associative[K, V] Methods
 
 func (v *catalog_[K, V]) GetKeys() Sequential[K] {
-	var result_ Sequential[K]
-	// TBD - Add the method implementation.
-	return result_
+	var size = v.associations_.GetSize()
+	var keys = Array[K]().MakeWithSize(size)
+	var array = v.associations_.AsArray()
+	for index, association := range array {
+		var key = association.GetKey()
+		keys.SetValue(index, key)
+	}
+	return keys
 }
 
 func (v *catalog_[K, V]) GetValue(
@@ -138,26 +143,18 @@ func (v *catalog_[K, V]) GetValue(
 	return value
 }
 
-func (v *catalog_[K, V]) RemoveValue(
-	key K,
-) V {
-	var result_ V
-	// TBD - Add the method implementation.
-	return result_
-}
-
 func (v *catalog_[K, V]) SetValue(
 	key K,
 	value V,
 ) {
-	var association, exists = v.keys_[key]
-	if exists {
+	var association, keyExists = v.keys_[key]
+	if keyExists {
 		// Update the value of the existing association in the catalog.
 		association.SetValue(value)
 	} else {
 		// Add the new association to the catalog.
 		var Association = Association[K, V]()
-		association = Association.MakeWithAttributes(key, value)
+		association = Association.Make(key, value)
 		v.keys_[key] = association
 		v.associations_ = append(v.associations_, association)
 	}
