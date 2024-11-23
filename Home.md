@@ -772,8 +772,8 @@ consists of the following files:
 Each of the bullets above is a link to the complete example code for the package
 or class.
 
-### Simple Types
-The Go language allows us to _constrain_ its simple types to make them more
+### Basic Types
+The Go language allows us to _constrain_ its basic types to make them more
 specific to an application need.  For example, the intrinsic `string` type might
 be constrained to declare a `Filename` type that enforces naming constraints
 using a regular expression:
@@ -872,7 +872,7 @@ a type declaration.  Note that each time we use this type in another type
 declaration we must _bind_ an actual type to the generic type `V`.
 
 ### Interface Types
-In addition to the _simple_ types declared in the `Package.go` file, we can
+In addition to the _basic_ types declared in the `Package.go` file, we can
 abstract out a package's class-based design into a set of class, instance and
 aspect _interface_ declarations.  We are then free to the develop concrete
 classes that implement these interfaces.
