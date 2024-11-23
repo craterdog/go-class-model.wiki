@@ -1794,9 +1794,9 @@ Each private method name must begin with a lowercase letter so that it is not
 exported by the package.  Other than its case, a private method follows the same
 method naming conventions mentioned earlier in this document.
 
-Our first code example shows a private instance method from the example `Angle`
-concrete class that captures the algorithm for normalizing the value of an
-angle.
+Our first code example shows a private class method from the example `Angle`
+concrete class that captures the algorithm for normalizing the intrinsic value
+of an angle.
 ```go
 // PROTECTED INTERFACE
 
@@ -1821,6 +1821,70 @@ func (c *angleClass_) normalizeValue(value float64) float64 {
 ```
 This private _class_ method is used in the implementation of the `Angle`
 concrete class's `angle.AsNormalized()` aspect _instance_ method.
+
+Our second example is one of the private _instance_ methods defined in the
+`Array[V]` class implementation:
+```go
+// PROTECTED INTERFACE
+
+// Private Methods
+
+// NOTE:
+// The sortValues method along with the mergeArrays method sort the values in
+// the specified Go array in place using an iterative merge sort along with the
+// specified ranking function.  The algorithm is documented here:
+//   - https://en.wikipedia.org/wiki/Merge_sort#Bottom-up_implementation
+//
+// This iterative approach saves on memory allocation by swapping between
+// two Go arrays of the same size rather than allocating new Go arrays for
+// each sub-array.  This results in stable O[nlog(n)] time and O[n] space
+// performance.
+func (v array_[V]) sortValues(
+	values []V,
+	ranker RankingFunction[V],
+) {
+	// Create a buffer Go array.
+	var length = len(values)
+	var buffer = make([]V, length)
+	copy(buffer, values) // Make a copy of the original unsorted Go array.
+
+	// Iterate through sub-array widths of 2, 4, 8, ... length.
+	for width := 1; width < length; width *= 2 {
+
+		// Split the buffer Go array into two Go arrays.
+		for left := 0; left < length; left += width * 2 {
+
+			// Find the middle (it must be less than length).
+			var middle = left + width
+			if middle > length {
+				middle = length
+			}
+
+			// Find the right side (it must be less than length).
+			var right = middle + width
+			if right > length {
+				right = length
+			}
+
+			// Sort and merge the sub-arrays.
+			v.mergeArrays(
+				buffer[left:middle],
+				buffer[middle:right],
+				values[left:right],
+				ranker,
+			)
+		}
+
+		// Swap the two Go arrays.
+		buffer, values = values, buffer
+	}
+
+	// Synchronize the two Go arrays.
+	copy(values, buffer) // Both Go arrays are now sorted.
+}
+```
+This example shows how to include a comment targeting fellow developers
+explaining the algorithm used to implement the sorting of values.
 
 #### Instance Structure
 Unlike a class target, the target for an instance method is a specific instance
