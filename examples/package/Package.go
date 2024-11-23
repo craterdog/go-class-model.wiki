@@ -111,7 +111,7 @@ type ArrayClassLike[V any] interface {
 	Make(
 		intrinsic []V,
 	) ArrayLike[V]
-	MakeFromSize(
+	MakeWithSize(
 		size Size,
 	) ArrayLike[V]
 	MakeFromSequence(
@@ -298,9 +298,6 @@ must be supported by all sequences of key-value associations.
 type Associative[K comparable, V any] interface {
 	GetKeys() Sequential[K]
 	GetValue(
-		key K,
-	) V
-	RemoveValue(
 		key K,
 	) V
 	SetValue(

@@ -10,17 +10,11 @@
 ................................................................................
 */
 
-/*
-┌────────────────────────────────── WARNING ───────────────────────────────────┐
-│                 This class file was automatically generated.                 │
-│   Updates to any section other than the Private Methods may be overwritten.  │
-└──────────────────────────────────────────────────────────────────────────────┘
-*/
-
 package example
 
 import (
 	fmt "fmt"
+	uti "github.com/craterdog/go-missing-utilities/v2"
 	syn "sync"
 )
 
@@ -36,40 +30,42 @@ func Catalog[K comparable, V any]() CatalogClassLike[K, V] {
 
 func (c *catalogClass_[K, V]) Make() CatalogLike[K, V] {
 	var keys = map[K]AssociationLike[K, V]{}
-	var associations = []AssociationLike[K, V]{}
-	var catalog = &catalog_[K, V]{
-		keys,
-		associations,
+	var associations = Array[AssociationLike[K, V]]().MakeWithSize(16)
+	var instance = &catalog_[K, V]{
+		keys_:         keys,
+		associations_: associations,
 	}
-	return catalog
+	return instance
 }
 
 func (c *catalogClass_[K, V]) MakeFromArray(
 	associations []AssociationLike[K, V],
 ) CatalogLike[K, V] {
-	var catalog = c.Make()
+	var instance = c.Make()
 	for _, association := range associations {
-		catalog.AddAssociation(association)
+		var key = association.GetKey()
+		var value = association.GetValue()
+		instance.SetValue(key, value)
 	}
-	return catalog
+	return instance
 }
 
 func (c *catalogClass_[K, V]) MakeFromMap(
 	associations map[K]V,
 ) CatalogLike[K, V] {
-	var catalog = c.Make()
+	var instance = c.Make()
 	for key, value := range associations {
-		catalog.SetValue(key, value)
+		instance.SetValue(key, value)
 	}
-	return catalog
+	return instance
 }
 
 func (c *catalogClass_[K, V]) MakeFromSequence(
 	associations Sequential[AssociationLike[K, V]],
 ) CatalogLike[K, V] {
 	var array = associations.AsArray()
-	var catalog = c.MakeFromArray(array)
-	return catalog
+	var instance = c.MakeFromArray(array)
+	return instance
 }
 
 // Constant Methods
@@ -84,18 +80,29 @@ func (c *catalogClass_[K, V]) Extract(
 	catalog CatalogLike[K, V],
 	keys Sequential[K],
 ) CatalogLike[K, V] {
-	var result_ CatalogLike[K, V]
-	// TBD - Add the function implementation.
-	return result_
+	var extracted = c.Make()
+	var array = keys.AsArray()
+	for _, key := range array {
+		var value = catalog.GetValue(key)
+		if uti.IsDefined(value) {
+			extracted.SetValue(key, value)
+		}
+	}
+	return extracted
 }
 
 func (c *catalogClass_[K, V]) Merge(
 	first CatalogLike[K, V],
 	second CatalogLike[K, V],
 ) CatalogLike[K, V] {
-	var result_ CatalogLike[K, V]
-	// TBD - Add the function implementation.
-	return result_
+	var merged = c.MakeFromSequence(first)
+	var array = second.AsArray()
+	for _, association := range array {
+		var key = association.GetKey()
+		var value = association.GetValue()
+		merged.SetValue(key, value)
+	}
+	return merged
 }
 
 // INSTANCE INTERFACE
@@ -107,13 +114,13 @@ func (v *catalog_[K, V]) GetClass() CatalogClassLike[K, V] {
 }
 
 func (v *catalog_[K, V]) SortValues() {
-	// TBD - Add the method implementation.
+	v.associations_.SortValues()
 }
 
 func (v *catalog_[K, V]) SortValuesWithRanker(
 	ranker RankingFunction[AssociationLike[K, V]],
 ) {
-	// TBD - Add the method implementation.
+	v.associations_.SortValuesWithRanker(ranker)
 }
 
 // Attribute Methods
@@ -126,7 +133,7 @@ func (v *catalog_[K, V]) GetKeys() Sequential[K] {
 	var array = v.associations_.AsArray()
 	for index, association := range array {
 		var key = association.GetKey()
-		keys.SetValue(index, key)
+		keys.SetValue(Size(uint(index)), key)
 	}
 	return keys
 }
@@ -135,8 +142,8 @@ func (v *catalog_[K, V]) GetValue(
 	key K,
 ) V {
 	var value V // Set the return value to its zero value.
-	var association, exists = v.keys_[key]
-	if exists {
+	var association, keyExists = v.keys_[key]
+	if keyExists {
 		// Extract the value.
 		value = association.GetValue()
 	}
@@ -153,27 +160,28 @@ func (v *catalog_[K, V]) SetValue(
 		association.SetValue(value)
 	} else {
 		// Add the new association to the catalog.
-		var Association = Association[K, V]()
-		association = Association.Make(key, value)
+		var index = len(v.keys_)
+		var association = Association[K, V]().Make(key, value)
 		v.keys_[key] = association
-		v.associations_ = append(v.associations_, association)
+		v.associations_.SetValue(Size(uint(index)), association)
 	}
 }
 
 // Sequential[AssociationLike[K, V]] Methods
 
 func (v *catalog_[K, V]) IsEmpty() bool {
-	return len(v.associations_) == 0
+	return v.associations_.GetSize() == 0
 }
 
-func (v *catalog_[K, V]) GetSize() uint {
-	return uint(len(v.associations_))
+func (v *catalog_[K, V]) GetSize() Size {
+	return v.associations_.GetSize()
 }
 
 func (v *catalog_[K, V]) AsArray() []AssociationLike[K, V] {
-	var length = len(v.associations_)
+	var size = v.associations_.GetSize()
+	var length = int(size)
 	var array = make([]AssociationLike[K, V], length)
-	copy(array, v.associations_) // Make a copy of the private attribute.
+	copy(array, v.associations_.AsArray())
 	return array
 }
 
@@ -185,6 +193,8 @@ func (v *catalog_[K, V]) AsArray() []AssociationLike[K, V] {
 
 type catalog_[K comparable, V any] struct {
 	// Declare the instance attributes.
+	keys_         map[K]AssociationLike[K, V]
+	associations_ ArrayLike[AssociationLike[K, V]]
 }
 
 // Class Structure
@@ -215,7 +225,7 @@ func catalogReference[K comparable, V any]() *catalogClass_[K, V] {
 		// Add a new bound class type.
 		class = &catalogClass_[K, V]{
 			// Initialize the class constants.
-			// defaultRanker_: constantValue,
+			defaultRanker_: nil,
 		}
 		catalogMap_[name] = class
 	}

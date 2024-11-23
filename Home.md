@@ -1060,6 +1060,7 @@ supported by each instance of a concrete catalog-like class.
 type CatalogLike[K comparable, V any] interface {
 	// Principal Methods
 	GetClass() CatalogClassLike[K, V]
+	SortValues()
 	SortValuesWithRanker(
 		ranker RankingFunction[AssociationLike[K, V]],
 	)
@@ -1141,9 +1142,6 @@ must be supported by all sequences of key-value associations.
 type Associative[K comparable, V any] interface {
 	GetKeys() Sequential[K]
 	GetValue(
-		key K,
-	) V
-	RemoveValue(
 		key K,
 	) V
 	SetValue(

@@ -34,7 +34,7 @@ func (c *arrayClass_[V]) Make(
 	return instance
 }
 
-func (c *arrayClass_[V]) MakeFromSize(
+func (c *arrayClass_[V]) MakeWithSize(
 	size Size,
 ) ArrayLike[V] {
 	var array = make([]V, int(size)) // All values are initialized to "zero".
@@ -115,7 +115,7 @@ func (v array_[V]) GetValues(
 	last Size,
 ) Sequential[V] {
 	var array = v.GetIntrinsic()
-	array = array[first-1:last-1]
+	array = array[first-1 : last-1]
 	var values = array_[V](array)
 	return values
 }
