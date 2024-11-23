@@ -307,7 +307,8 @@ The Go class model project contains the two packages that are referenced by the
  * [/grammar/Package.go](https://raw.githubusercontent.com/craterdog/go-class-model/refs/heads/main/v5/grammar/Package.go) declares the agent classes allowing class models defined in a `Package.go` file to be parsed, validated and reformatted in a canonical way.
 
 Each `Package.go` file declares the classes that are exported by that package
-and may add some context when viewing the examples from the `Module.go` file.
+and may help add context for you when viewing the examples from the `Module.go`
+file.
 
 ### Module Names
 The module name will be the same as the name of the project in the source code
@@ -329,7 +330,7 @@ release is assigned a version string when it is released.  At any one time there
 may be multiple versions of a module available for use (i.e. "v2.0.0", "v2.3.1",
 "v3.1.0" etc.).
 
-⚠️  The rules for the
+The rules for the
 [versioning of Go modules](https://go.dev/ref/mod#major-version-suffixes)
 is—more than a little—confusing. The files for the "first" version of a module
 must be in the module's root directory. Those files will either be considered
@@ -344,13 +345,15 @@ the first time will see the _obsolete_ files first—which make no sense at all.
 This amount of clutter in the project root directory is not acceptable. The
 folks at Google™ must—at this point—be rather 😔 with themselves by this design.
 It would have made some sense if "v1" could have its own subdirectory and the
-"v0" files removed after "v1" was released but alas...
+"v0" files removed after "v1" was released but alas... Nevertheless, we must
+work around this problem.
 
-Nevertheless, we must work around this problem.  We have chosen to consider the
-first version (v1)—residing in the root directory of a module—experimental and
-_never_ release it.  Then—once the module is deemed ready for release—the code
-is moved into a new `v2/` directory and the module is released as version
-"v2.0.0".  This provides a consistent directory structure across all versions
+⚠️  We have chosen to consider the first version (v1)—residing in the root
+directory of a module—experimental and _never_ release it.  Then—once the module
+is deemed ready for release—the code is moved into a new `v2/` directory and the
+module is released as the first stable version "v2.0.0".
+
+This provides a us with a consistent directory structure across all versions
 and—at the same time—eliminates the clutter in the root directory.  So a typical
 project directory structure might look like this:
 ```
@@ -366,13 +369,14 @@ Nice and clean!
 
 ⚠️  Note that to be pragmatic, it really only makes sense to maintain two major
 versions of a module at any given time: the latest version—which is actively
-being worked on—and the previous version—which is in "bug fix only" mode.
+being worked on—and the previous version—which has been _deprecated_ and is in
+"bug fix only" mode.
 
 ### Module API
 As stated above, we capture the _application programming interface_ (API) for a 
 Go module in the `Module.go` file residing at the top level of a version
 directory within the Go module structure.  Extending our example project
-structure above:
+structure above we might see:
 ```
 go-example-module/
 	LICENSE
@@ -386,10 +390,10 @@ go-example-module/
 		Module_test.go
 		...
 ```
-The `Module.go` file contains only the promoted type declarations from the
-contained packages and universal constructor functions for the classes declared
-in those packages.  Here is a simple example of the structure of a `Module.go`
-file:
+The `Module.go` file contains the promoted type declarations from the contained
+packages, universal constructor functions for the classes declared in those
+packages, and any additional global functions that use the class declarations.
+Here is a simple example of the structure of a `Module.go` file:
 ```go
 /*
 ................................................................................
@@ -439,16 +443,15 @@ Notice that the `Module.go` file actually declares a top-level package called
 ### Package Promotions
 Importing multiple packages from the same module into a Go file often requires
 multiple import statements—each with the same module path but with different
-package names:
+package names, for example:
 ```go
 import (
 	ast "github.com/craterdog/go-class-model/v5/ast"
 	gra "github.com/craterdog/go-class-model/v5/grammar"
 )
 ```
-We can simplify this by "promoting" the commonly used type declarations and class
-constructors to the module-level.  Then a single import of the module path will
-suffice:
+We can simplify this by "promoting" the type declarations and class constructors
+to the module-level.  Then a single import of the module path will suffice:
 ```go
 import (
 	mod "github.com/craterdog/go-class-model/v5"
@@ -458,8 +461,8 @@ The next few sections describe how package promotion works.
 
 #### Type Aliases
 All (non-generic) type declarations from each of the packages contained in a
-module will be aliased in the `Module.go` file so that they are exported at the
-module-level.  Here is an example of dome type aliases promoted in a
+module can be aliased by the `Module.go` file so that they are exported at the
+module-level.  Here is an example of some type aliases promoted in our example
 `Module.go` file:
 ```go
 // TYPE ALIASES
@@ -496,13 +499,18 @@ type (
 ```
 These aliases reference their corresponding types in the `ast` and `grammar`
 packages for the module.  It is important to remember that a type alias is just
-a renaming of the package type.  It does _not_ declare a new type.  So the
-type alias can be used anywhere the aliased type could be used.
+a renaming of the package type.  It does _not_ declare a new type.  So the type
+alias can be used anywhere the aliased type could have been used.
 
-⚠️  Note that Go's type aliasing implementation does not handle _generic_ types
-correctly—as true name aliasing.  The Go development team has stated that they
-do not plan to fix this, so type promotion will not work with generic types and
-interfaces.  Also, type aliasing is only recommended by the Go development team
+⚠️  Note that Go's type aliasing implementation does not (yet) handle _generic_
+types as true _name_ aliasing.  The Go development team has
+[stated](https://go.dev/blog/alias-names) that this will be fully supported in
+Go 1.24 (around February 2025).  Until then, type promotion will not work with
+generic types and interfaces.  Once Go 1.24 is available (and working correctly)
+the code generation capabilities will be updated to include generic type aliases
+in the `Module.go` file.
+
+Also, type aliasing is only recommended by the Go development team
 when migrating code in a graceful manner and not as a general practice.
 However, declaring type aliases in our `Module.go` file—that can be used
 anywhere in our code where the aliased type can be used—is exactly what we want
@@ -513,10 +521,11 @@ The actual constructors for a concrete class defined in a module package are
 methods which operate on a concrete class object.  A single class may have
 multiple constructor methods—each of which takes a different list of arguments.
 
-We can make the concrete classes easier to instantiate by defining a single,
+⚠️  We can make the concrete classes easier to instantiate by defining a single,
 universal constructor function—for each concrete class—in the `Module.go` file.
 This universal constructor validates the arguments passed in before delegating
-the construction process to the actual concrete class defined in a package.
+the construction process to the actual concrete class constructor defined in a
+package.
 
 Here is a simple example using the type aliases declared above:
 ```go
@@ -575,7 +584,8 @@ func Token(arguments ...any) TokenLike {
 }
 ```
 This universal constructor pattern can handle any number of arguments passed in
-and is a function rather than a method which makes calling it simpler:
+and is a function rather than a method which makes calling it simpler, for
+example:
 ```go
 import (
 	mod "github.com/craterdog/go-class-model/v5"
@@ -592,7 +602,8 @@ import (
 ```
 ⚠️  Notice that since `type` is a Go keyword, we append an underscore to the
 parameter name.  We use this approach consistently for any identifiers that
-conflict with Go keywords.
+conflict with Go keywords.  The code generation capabilities handle this case
+for you automatically.
 
 #### Global Functions
 A `Module.go` file may also define some global functions that "up-level" some of
@@ -611,12 +622,12 @@ func ParseSource(source string) ModelLike {
 	return parser.ParseSource(source)
 }
 ```
-In each case, an instance of the class is created using the universal
+In each case, an _instance_ of the class is created using the universal
 constructor and then a method is called on that instance.
 
-Since global functions tend to be custom made for a specific purpose, they
-cannot—in general—be automatically generated.  Therefore, as part of the
-re-generation process any existing global function definitions are preserved.
+⚠️  Since global functions tend to be custom made for a specific purpose, they
+cannot be automatically generated.  Therefore, as part of the re-generation
+process any existing global function definitions are preserved.
 
 ## Packages
 A Go module contains one or more packages with each package residing in its
@@ -628,10 +639,9 @@ import (
 	gra "github.com/craterdog/go-class-model/v5/grammar"
 )
 ```
-In this example, the module name is
-"github.com/craterdog/go-class-model/v5" and the package name is "grammar".  The
-short-hand notation for referencing this package in the code is "gra", for
-example:
+In this example, the module name is "github.com/craterdog/go-class-model/v5" and
+the package name is "grammar".  The short-hand notation for referencing this
+package in the code is "gra", for example:
 ```go
 	var formatter = gra.Formatter().Make()
 ```
@@ -742,28 +752,28 @@ import (
 // ASPECT DECLARATIONS
 ...
 ```
-Within each minor section (...) of the `Package.go` file the type and interface
+Within each major section (...) of the `Package.go` file the type and interface
 declarations should be alphabetized to make them easier to find.  We will cover
-each of the minor sections—in great detail—in subsequent sections of this
+each of the major sections—in great detail—in subsequent sections of this
 document.
 
 Since the `Package.go` file declares the API for the package, when something
 changes in a `Package.go` file for one or more of the packages in a module—the
-version number of the module should be updated as follows:
+version number of the _module_ should be updated as follows:
  * _Major Version_ - When any of the existing exported declarations change or
    are removed, the major version should be incremented
-   (e.g. `v2.3.4` -> `v3.0.0`) since it is no longer backward compatible with
+   (e.g. `v2.3.4` -> `v3.0.0`) since it is no longer _backward compatible_ with
    previous versions.
  * _Minor Version_ - When any new declarations are added to a package, the
    minor version should be incremented (e.g. `v2.3.4` -> `v2.4.0`) to show that
-   there is new functionality in the module.
+   there is _new_ functionality in the module.
  * _Micro Version_ - When no changes were made to the `Package.go` file—only
    to the class implementations to fix bugs or make them more efficient—the
    micro version should be incremented (e.g. `v2.3.4` -> `v2.3.5`).
 
 ### Code Examples
 The rest of this document describes packages and classes in greater detail.
-We illustrate these concepts by showing code from our example package which
+We illustrate these concepts by showing code from an example package which
 consists of the following files:
  * [Package.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/Package.go) - The class model for the example package.
  * [angle.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/angle.go) - A concrete class that constrains the intrinsic Go `float64`
@@ -773,7 +783,7 @@ consists of the following files:
  * [association.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/association.go) - A generic concrete
    class that encapsulates a key-value pair as attributes.
  * [catalog.go](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/examples/package/catalog.go) - A generic concrete class
-   that encapsulates an _ordered_ Go map-like catalog of key-value pairs.
+   that encapsulates an _ordered_ map-like catalog of key-value pairs.
 
 Each of the bullets above is a link to the complete example code for the package
 or class.
