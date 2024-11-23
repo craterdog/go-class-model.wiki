@@ -1802,7 +1802,7 @@ angle.
 
 // Private Methods
 
-func (v angle_) normalizeValue(value float64) float64 {
+func (c *angleClass_) normalizeValue(value float64) float64 {
 	var tau = 2.0 * mat.Pi
 	if value <= -tau || value >= tau {
 		// Normalize the value to the range (-τ..τ).
@@ -1819,8 +1819,8 @@ func (v angle_) normalizeValue(value float64) float64 {
 	return value
 }
 ```
-This private instance method is used in the implementation of the `Angle`
-concrete class's `angle.AsNormalized()` aspect instance method.
+This private _class_ method is used in the implementation of the `Angle`
+concrete class's `angle.AsNormalized()` aspect _instance_ method.
 
 #### Instance Structure
 Unlike a class target, the target for an instance method is a specific instance

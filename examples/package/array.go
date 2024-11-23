@@ -48,9 +48,7 @@ func (c *arrayClass_[V]) MakeFromSequence(
 	var size = sequence.GetSize()
 	var array = make([]V, int(size))
 	var values = sequence.AsArray()
-	for index, value := range values {
-		array[index] = value
-	}
+	copy(array, values)
 	var instance = array_[V](array)
 	return instance
 }

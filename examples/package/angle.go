@@ -68,25 +68,19 @@ func (c *angleClass_) Tau() AngleLike {
 func (c *angleClass_) Sine(
 	angle AngleLike,
 ) float64 {
-	var result_ float64
 	return mat.Sin(angle.GetIntrinsic())
-	return result_
 }
 
 func (c *angleClass_) Cosine(
 	angle AngleLike,
 ) float64 {
-	var result_ float64
 	return mat.Cos(angle.GetIntrinsic())
-	return result_
 }
 
 func (c *angleClass_) Tangent(
 	angle AngleLike,
 ) float64 {
-	var result_ float64
 	return mat.Tan(angle.GetIntrinsic())
-	return result_
 }
 
 // INSTANCE INTERFACE
@@ -110,7 +104,7 @@ func (v angle_) IsZero() bool {
 // Angular Methods
 
 func (v angle_) AsNormalized() AngleLike {
-	var angle = v.normalizeValue(v.GetIntrinsic())
+	var angle = angleReference().normalizeValue(v.GetIntrinsic())
 	return angle_(angle)
 }
 
@@ -137,7 +131,7 @@ func (v angle_) InUnits(
 
 // Private Methods
 
-func (v angle_) normalizeValue(value float64) float64 {
+func (c *angleClass_) normalizeValue(value float64) float64 {
 	var tau = 2.0 * mat.Pi
 	if value <= -tau || value >= tau {
 		// Normalize the value to the range (-τ..τ).
