@@ -1487,7 +1487,9 @@ func (c *catalogClass_[K, V]) Extract(
 	var array = keys.AsArray()
 	for _, key := range array {
 		var value = catalog.GetValue(key)
-		extracted.SetValue(key, value)
+		if uti.IsDefined(value) {
+			extracted.SetValue(key, value)
+		}
 	}
 	return extracted
 }
@@ -1498,7 +1500,7 @@ func (c *catalogClass_[K, V]) Merge(
 ) CatalogLike[K, V] {
 	var merged = c.MakeFromSequence(first)
 	var array = second.AsArray()
-	for _, association := range second {
+	for _, association := range array {
 		var key = association.GetKey()
 		var value = association.GetValue()
 		merged.SetValue(key, value)
@@ -1734,7 +1736,7 @@ func (v *catalog_[K, V]) GetKeys() Sequential[K] {
 	var array = v.associations_.AsArray()
 	for index, association := range array {
 		var key = association.GetKey()
-		keys.SetValue(index, key)
+		keys.SetValue(Size(uint(index)), key)
 	}
 	return keys
 }
@@ -1743,8 +1745,8 @@ func (v *catalog_[K, V]) GetValue(
 	key K,
 ) V {
 	var value V // Set the return value to its zero value.
-	var association, exists = v.keys_[key]
-	if exists {
+	var association, keyExists = v.keys_[key]
+	if keyExists {
 		// Extract the value.
 		value = association.GetValue()
 	}
@@ -1761,10 +1763,10 @@ func (v *catalog_[K, V]) SetValue(
 		association.SetValue(value)
 	} else {
 		// Add the new association to the catalog.
-		var Association = Association[K, V]()
-		association = Association.Make(key, value)
+		var index = len(v.keys_)
+		var association = Association[K, V]().Make(key, value)
 		v.keys_[key] = association
-		v.associations_ = append(v.associations_, association)
+		v.associations_.SetValue(Size(uint(index)), association)
 	}
 }
 ```
