@@ -1828,7 +1828,26 @@ func (c *angleClass_) normalizeValue(value float64) float64 {
 }
 ```
 This private _class_ method is used in the implementation of the `Angle`
-concrete class's `angle.AsNormalized()` aspect _instance_ method.
+concrete class's `angle.AsNormalized()` aspect _instance_ method:
+```go
+func (v angle_) AsNormalized() AngleLike {
+	var angle = angleReference().normalizeValue(v.GetIntrinsic())
+	return angle_(angle)
+}
+```
+Since this is a _class_ method it could also be used in a class constructor
+method to normalize the intrinsic value passed in:
+```go
+func (c *angleClass_) Make(
+	intrinsic float64,
+) AngleLike {
+	intrinsic = c.normalizeValue(intrinsic)
+	var instance = angle_(intrinsic)
+	return instance
+}
+```
+Being able to call a class method from either type of method is a nice benefit
+of our class-based model.
 
 Our second example is one of the private _instance_ methods defined in the
 `Array[V]` class implementation:
@@ -1899,14 +1918,14 @@ Unlike a class method target, the target for an instance method is a specific
 instance value of a concrete class.
 
 There are two possible kinds of instance method targets:
-1. A private variable that is a constrained intrinsic Go data type (`int`,
+1. A protected variable that is a constrained intrinsic Go data type (`int`,
    `string`, `[]byte`, etc.).
-1. A reference to a private Go `struct` containing the managed attributes for
+1. A reference to a protected Go `struct` containing the managed attributes for
    the instance value.
 
 Here is an example of the first kind of instance value target.  It is the
-private intrinsic type declaration that is used for each instance of our `Angle`
-concrete class:
+protected intrinsic type declaration that is used for each instance of our
+`Angle` concrete class:
 ```go
 // Instance Structure
 
@@ -1917,7 +1936,7 @@ class by adding instance methods that implement an instance interface while
 preserving its intrinsic Go data type compatibility with the built-in operations
 for the Go language.
 
-Now an example of the second kind of instance target.  A private Go `struct`
+Now an example of the second kind of instance target.  A protected Go `struct`
 type declaration is used to create each instance of our `Association[K, V]`
 concrete class:
 ```go
@@ -1929,6 +1948,9 @@ type association_[K comparable, V any] struct {
 	value_ V
 }
 ```
+The instance attributes are declared as part of this structure.  As always, the
+generic types `K` and `V` must be bound to actual types each time the instance
+structure type is used.
 
 #### Class Structure
 Regardless of whether a class type is intrinsic or structured, its class method
@@ -1960,10 +1982,10 @@ In either case, the class structure is just defined as a Go `struct` with some
 optional class constants declared.
 
 #### Class Reference
-We have seen earlier in this document that the implementation of the`GetClass()`
-instance method always delegates to a protected function that returns a
-reference to the class for that instance.  Now it is time to take a look at the
-possible implementations of that function.
+We have seen [earlier](#principal-methods) in this document that the
+implementation of the`GetClass()` instance method always delegates to a
+protected function that returns a reference to the class for that instance.  Now
+it is time to take a look at the possible implementations of that function.
 
 The first example is from our `Angle` class:
 ```go
@@ -2018,7 +2040,7 @@ func associationReference[K comparable, V any]() *associationClass_[K, V] {
 }
 ```
 ⚠️  Notice that this code is considerably more complex than the `Angle` example.
-The creation and initialization of the reference to the private structure must
+The creation and initialization of the reference to the protected structure must
 happen in the protected class function rather than in the reference declaration.
 This is due to the fact that the parameter types for `K` and `V` are not known
 until the class reference function is called.
