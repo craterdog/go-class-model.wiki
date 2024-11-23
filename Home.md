@@ -17,14 +17,14 @@ This document:
 This document defines the coding conventions and idioms that are used in all
 _Crater Dog Technologies™_ (aka "craterdog") Go modules.  It also describes how
 to use a code generation tool to generate the concrete class implementations for
-each abstract class declared in the `Package.go` file for the Go package
-providing the classes.
+each abstract class declared in a `Package.go` file for the Go package providing
+the classes.
 
 ⚠️  This alert symbol is used throughout the document to highlight novel concepts
 and to point out places where our coding conventions differ from the conventions
 recommended by the Go development team.  A reader who is very familiar with the
-Go language may want to just skim the parts of the document that are _not_
-highlighted in this manner.
+Go language may want to focus their attention on the sections highlighted in
+this manner.
 
 The Go programming language is fairly simple and runs efficiently on most
 platforms. But it is a low-level language like C—so we define an additional,
@@ -40,7 +40,7 @@ maintain good Go code:
    associated with a single aspect of one or more classes.
  * Each _concrete class_ file defines the implementation of every method
    declared in the class's associated class and instance declarations—which may
-   include the methods declared in multiple aspect declarations.
+   include additional methods declared in various aspect declarations.
 
 ⚠️  Usually, a declaration describes one or more aspects of an abstract type.
 Therefore, we use an _adjective_ phrase to name each (interface) declaration
@@ -75,11 +75,12 @@ Each class constructor method for a concrete class should return an
 _interface_ rather than a reference to the concrete class structure.  The
 interface—which contains _all_ the required methods—is then used to call methods
 on a specific instances of the concrete class.  Class constructors are declared
-in the class interface for a class.
+in the class interface for each class.
 
 This class-based model is used extensively throughout each section of this
 coding conventions document.  The "sidebar" in the upper right corner [↗️](Home)
-of your screen gives you access to the major sections of the document.
+of your screen outlines the structure of the class-based model and gives you
+access to the major sections of the document.
 
 ### Words to Live By
 To set the stage, we share some maxims that we think are valuable when it comes
@@ -119,8 +120,9 @@ interface.
 
 <sup>*</sup> _Note that a method that returns the value of a constant is given
 the name of the constant—which is a noun phrase rather than a verb phrase.
-Also, some functions like `Average`, `Xor`, etc., that return the result of a
-calculation are given the name of the calculation—which is also a noun phrase._
+Also, some class functions like `Average`, `Xor`, etc., that return the result
+of a calculation are given the name of the calculation—which is also a noun
+phrase._
 
 When designing your code:
 
@@ -137,7 +139,7 @@ represent the mailing address as part of a customer class.  All mailing addresse
 are strings but not all strings are mailing addresses.
 
 Another famous example comes from the collection classes provided in the original
-version of the Java programming language.  They claimed that a _stack_ was a
+version of the Java programming language.  It claimed that a _stack_ was a
 _vector_ even though the two concepts have completely different interfaces and
 are really two different levels of abstraction.
 
@@ -160,14 +162,14 @@ break.
 
 Obviously, at some point things need to depend on intrinsic Go data types.  But
 these do qualify as abstract declarations since the Go language specification
-nails down their exact semantics and is—generally—not allowed to change those
+nails down their exact semantics and is—in general—not allowed to change those
 semantics.
 
 To some extent, the Go language also helps enforce this maxim by not allowing
-_circular_ dependencies between packages and interfaces.  It is still all too
-easy to declare an abstraction that depends on a concrete class, though.  So we
-must be very diligent in carefully checking our package abstractions for any
-dependencies on concrete classes.
+_circular_ dependencies between packages.  It is still all too easy to declare
+an abstraction that depends on a concrete class, though.  So we must be very
+diligent in carefully checking our package abstractions for any dependencies on
+concrete classes.
 
 Finally:
 
@@ -199,8 +201,9 @@ _instances_ of the class are all objects of that type.  A _method_ is a
 function that operates on _either_ a class, or a single instance of a class.
 Both classes and instances of classes are accessed by reference through abstract
 interfaces.  These interfaces are declared in a `Package.go` file located in
-the package directory for the classes and are exported by that package.  A Go
-module consists of a set of packages each with its own directory.  We add a
+the package directory for the classes and are exported by that package.
+
+A Go module consists of a set of packages each with its own directory.  We add a
 `Module.go` file to the root directory which "promotes" the package-level
 exports to the module-level.
 
@@ -265,22 +268,22 @@ capitalized so that they appear first in a directory listings.
 the development process—in compliance with our class-based model coding
 standards.  The high-level process is as follows:
 1. Generate a new empty Go module with initial version `v2` and a specified
-    list of package names.
+   list of package names.
 1. Edit the `Package.go` file in each package directory to add in the
-    following:
+   following:
    * type declarations
    * functional declarations
    * class declarations
    * instance declarations
    * aspect declaration
 1. Generate the `Module.go` file in the `v2/` directory based on the
-    `Package.go` files in the subdirectories.
+   `Package.go` files in the subdirectories.
 1. Add any global functions that use the declarations in the packages to the
-    newly generated `Module.go` file.
+   newly generated `Module.go` file.
 1. Generate the concrete class files within each package directory based on
-    the corresponding `Package.go` file.
-1. Add in the private method implementations needed to implement the public
-    methods exported by each class.
+   the corresponding `Package.go` file.
+1. Add in the method implementations needed to implement the public methods
+   exported by each class.
 
 For a detailed look at the code generation capabilities click
 [here](https://github.com/craterdog/go-generation-tools/wiki).
@@ -291,18 +294,20 @@ class-based approach—starting with the Go modules themselves.
 ## Modules
 A module is the most coarse grained concept in Go. It is maintained as a unit
 in a source code repository like https://github.com/craterdog/go-class-model.
-In fact, this link refers to the source code repository for the Go class model
-project itself.  We will use code from the
+
+In fact, the above link refers to the source code repository for the Go class
+model project itself.  We will use code from the
 [/Module.go](https://raw.githubusercontent.com/craterdog/go-class-model/refs/heads/main/v5/Module.go)
 file for this repository as examples while discussing how Go modules fit into
 our Go class model approach.
 
-The Go class model project contains the following two packages:
+The Go class model project contains the two packages that are referenced by the
+`Module.go` file:
  * [/ast/Package.go](https://raw.githubusercontent.com/craterdog/go-class-model/refs/heads/main/v5/ast/Package.go) declares the structural classes representing the _abstract syntax tree_ (AST) for class models defined in a `Package.go` file.
  * [/grammar/Package.go](https://raw.githubusercontent.com/craterdog/go-class-model/refs/heads/main/v5/grammar/Package.go) declares the agent classes allowing class models defined in a `Package.go` file to be parsed, validated and reformatted in a canonical way.
 
-The declarations in these two `Package.go` files may add context when viewing
-the examples from the `Module.go` file.
+Each `Package.go` file declares the classes that are exported by that package
+and may add some context when viewing the examples from the `Module.go` file.
 
 ### Module Names
 The module name will be the same as the name of the project in the source code
