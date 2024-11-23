@@ -1,14 +1,15 @@
 <img src="https://craterdog.com/images/CraterDog.png" width="50%">
 
 ## TL;DR
- * Suggests [coding conventions](#words-to-live-by) for secure, consistent,
-   maintainable Go code.
- * Defines a [class-based approach](#class-based-approach) residing on top of
-   the Go programming language.
- * Provides [code examples](#code-examples) that demonstrate this class-based
-   approach.
- * Supplies a [code generator](#development-process) that can generate the
-   concrete class files for a package based on an abstract `Package.go` file.
+This document:
+ * suggests [coding conventions](#words-to-live-by) for secure, consistent,
+   maintainable Go code;
+ * defines a [class-based approach](#class-based-approach) residing on top of
+   the Go programming language;
+ * provides [code examples](#code-examples) that demonstrate this class-based
+   approach;
+ * and recommends a template-driven [code generator](#code-generation) that
+   generates concrete class files which follow these coding conventions.
 
 ![Go Module](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/GoModule.jpg)
 
@@ -259,7 +260,7 @@ class defined in the package.
 The names of the model and package files—and associated unit test files—are
 capitalized so that they appear first in a directory listings.
 
-### Development Process
+### Code Generation
 ⚠️  As mentioned above, most of these files can be automatically generated—during
 the development process—in compliance with our class-based model coding
 standards.  The high-level process is as follows:
