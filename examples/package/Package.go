@@ -45,7 +45,8 @@ The value `0` is used to represent infinity.
 type Ordinal uint64
 
 /*
-Rank is a constrained type representing the possible rankings for two values.
+Rank is a constrained type representing the possible relative ranking of two
+values.
 */
 type Rank uint8
 
@@ -168,6 +169,9 @@ type CatalogClassLike[V any] interface {
 	MakeFromSequence(
 		associations Sequential[AssociationLike[Identifier, V]],
 	) CatalogLike[V]
+
+	// Constant Methods
+	Ranker() RankingFunction[AssociationLike[Identifier, V]]
 
 	// Function Methods
 	Extract(

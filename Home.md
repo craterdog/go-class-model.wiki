@@ -853,13 +853,14 @@ expression constraint on the `Identifier` type.  To do this we need to declare a
 _class_ that constrains the intrinsic Go data type.
 
 #### Functional Declarations
-As stated above, the _signature_ of a function may also be used as a type in a
-package declaration.  This makes it easy to pass different implementations of a
-function as an argument to another function.  And just like all Go types are
-named using a _noun_ phrase, functional type declaration names end with the word
-"Function" to turn them into a noun phrase.  Here is an example of a functional
-type declaration used by our `Array[V]` and `Catalog[V]` class examples:
+The _signature_ of a function may also be used as a type—called a "functional
+type"—in a package declaration.  This makes it easy to pass different
+implementations of a function as an argument to another function.  And just like
+all Go types are named using a _noun_ phrase, functional type declaration names
+end with the word "Function" to turn them into a noun phrase.
 
+Here is an example of a functional type declaration used by our `Array[V]` class
+example:
 ```go
 // FUNCTIONAL DECLARATIONS
 
@@ -872,10 +873,10 @@ type RankingFunction[V any] func(
 	second V,
 ) Rank
 ```
-This functional signature type returns a result with the enumerated type `Rank`
-declared earlier.  It is another example of how generics can be integrated into
-a type declaration.  Note that each time we use this type in another type
-declaration we must _bind_ an actual type to the generic type `V`.
+This functional type returns a result with the enumerated type `Rank` declared
+earlier.  It is another example of how generics can be integrated into a type
+declaration.  Note that each time we use this type in another type declaration
+we must _bind_ an actual type to the generic type `V`.
 
 ### Interface Types
 In addition to the _basic_ types declared in the `Package.go` file, we can
@@ -1459,17 +1460,18 @@ If you are curious about the `tau` constant, click
 
 The previous example is not very interesting since the two class constants are
 really just constrained `float64` intrinsic Go data values which could be
-modelled as Go `const` values.  The next example from our `Array[V]` class
+modelled as Go `const` values.  The next example from our `Catalog[V]` class
 demonstrates a non-intrinsic class constant:
 ```go
 // Constant Methods
 
-func (c *arrayClass_[V]) DefaultRanker() RankingFunction[V] {
-	return c.defaultRanker_
+func (c *catalogClass_[V]) Ranker() RankingFunction[AssociationLike[Identifier, V]] {
+	return c.ranker_
 }
 ```
-The `DefaultRanker()` class constant method returns a reference to a function
-(aka a "functional") which cannot be declared as a Go `const`.
+The `Ranker()` class constant method returns a reference to the function (aka a
+"functional type") that is used for sorting, which cannot be declared as a Go
+`const`.
 
 #### Function Methods
 Often we need a library of functions that operate on one or more instances of

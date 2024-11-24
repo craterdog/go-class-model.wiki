@@ -70,6 +70,10 @@ func (c *catalogClass_[V]) MakeFromSequence(
 
 // Constant Methods
 
+func (c *catalogClass_[V]) Ranker() RankingFunction[AssociationLike[Identifier, V]] {
+	return c.ranker_
+}
+
 // Function Methods
 
 func (c *catalogClass_[V]) Extract(
