@@ -1164,7 +1164,7 @@ Thus far, we have only discussed the package abstractions—what classes look li
 from the outside.  Now it is time to look at implementing these classes.  The
 class model—declared in the package interfaces—is implemented by concrete
 classes.  A concrete class defines the full implementation of each function,
-structure and method on a structure that is required to fulfill the class and
+structure, and method on a structure that is required to fulfill the class and
 instance interfaces declared for the class in the `Package.go` file.
 
 ### Class Names
@@ -1250,8 +1250,9 @@ import (
 public documentation should already have been defined in the `Package.go` file
 for the class.  The only additional documentation needed in a class file—besides
 the legal notice—is any information about the implementation of a specific
-method or structure that the developer needs to know about or remember.
-However, it is best to write "self-documenting" code as much as possible.
+method or structure that the developer needs to know about or keep in mind when
+maintaining the code.  That said, it is best to write "self-documenting" code as
+much as possible.
 
 ### Class Interface
 The methods declared in a class interface are implemented as class methods by a
@@ -1259,11 +1260,11 @@ concrete class.  As such, they operate on the class _itself_, rather than on
 instances of the class.
 
 #### Access Function
-A public access function is used by other Go modules that depend on a class to
-gain access to the class.  The class itself is defined using a _private_
-structure containing any class constants and associated with each class method.
-A reference to the structure is returned by the access function—as a class
-interface.
+⚠️  A public access function is used by other Go modules that depend on a class
+to gain access to the class.  The class itself is defined using a "protected"
+(_package private_) structure containing any class constants and is associated
+with each class method.  A reference to the protected structure is returned by
+the access function—as a class interface.
 
 Here is an example of the access function for our example `Angle` class:
 ```go
@@ -1275,17 +1276,17 @@ func Angle() AngleClassLike {
 	return angleReference()
 }
 ```
-⚠️  In this example `angleReference()` is a private function that returns a
-reference of type `*angleClass_` to the private class structure.  But since the
-access function returns it as an `AngleClassLike` class interface, the private
-structure—which implements the class interface—is protected while allowing
-access to the public constructors, constants and functions for the class.  And,
-since the interface to the private structure is read-only, there are no issues
-with multi-threaded applications.
+⚠️  In this example `angleReference()` is a protected function that returns a
+reference of type `*angleClass_` to the protected class structure.  But since
+the access function returns it as an `AngleClassLike` class interface, the
+protected structure—which implements the class interface—is protected while
+allowing access to the public constructors, constants and functions for the
+class.  And, since the interface to the protected structure is read-only, there
+are no issues with multi-threaded applications.
 
-The reason for using a private `angleReference()` function to return a reference
-to the class is that the implementations for generic and non-generic classes
-differ significantly—as we will see [later](#private-interface) in this
+The reason for using a protected `angleReference()` function to return a
+reference to the class is that the implementations for generic and non-generic
+classes differ significantly—as we will see [later](#private-interface) in this
 document.
 
 Even though the underlying implementations are different, the access function
@@ -1656,10 +1657,10 @@ class, it should be implemented as a class function rather than an instance
 method.
 
 #### Attribute Methods
-Methods are used to protect the private attributes declared by a concrete class.
-They are grouped together in their own section in the concrete definition.  The
-following example shows the attribute method implementations for the
-`Association[K, V]` class:
+The attribute methods are used to protect the private attributes declared by a
+concrete class.  They are grouped together in their own section in the concrete
+class definition.  The following example shows the attribute method
+implementations for the `Association[K, V]` class:
 ```go
 // Attribute Methods
 
@@ -1692,14 +1693,18 @@ set the attributes on an instance value.
 
 The name of a getter instance method always begins with either a to-be verb like
 "Is" (for boolean attributes) or the word "Get" followed by the attribute name.
-The name of a setter instance method always begins with the word "Set" followed
-by the attribute name.
 
-⚠️  Note that just because a concrete class has a getter method for an attribute
-doesn't mean that it should also have a setter method for the same attribute.
-Some attributes are designed to be _read–only_. A much less common scenario is
-for an attribute—like a passphrase—to be _update–only_. In this rare case, there
-is only a setter method and no getter method for the attribute.
+The name of a setter instance method always begins with the word "Set" followed
+by the attribute name.  In the example, the `SetValue(value V)` setter method
+validates the `value` argument passed into the method before using it to set the
+associated private attribute.  This is the recommended practice for all setter
+methods.
+
+⚠️  Note that just because a concrete class has a _getter_ method for an
+attribute doesn't mean that it should also have a _setter_ method for the same
+attribute.  Some attributes are designed to be _read–only_.  A much less common
+scenario is for an attribute—like a passphrase—to be _update–only_. In this rare
+case, there is only a setter method and no getter method for that attribute.
 
 #### Aspect Methods
 A concrete class that implements a specific aspect interface must provide an
