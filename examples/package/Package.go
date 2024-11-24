@@ -126,6 +126,12 @@ type ArrayClassLike[V any] interface {
 	MakeFromSequence(
 		values Sequential[V],
 	) ArrayLike[V]
+
+	// Function Methods
+	Merge(
+		first ArrayLike[V],
+		second ArrayLike[V],
+	) ArrayLike[V]
 }
 
 /*

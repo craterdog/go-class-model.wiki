@@ -57,7 +57,7 @@ func (c *arrayClass_[V]) MakeFromSequence(
 
 // Function Methods
 
-func (c *arrayClass_[V]) MergeArrays(
+func (c *arrayClass_[V]) Merge(
 	first ArrayLike[V],
 	second ArrayLike[V],
 ) ArrayLike[V] {

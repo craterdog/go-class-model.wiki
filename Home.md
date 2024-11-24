@@ -2,13 +2,13 @@
 
 ## TL;DR
 This document:
- * suggests [coding conventions](#words-to-live-by) for secure, consistent,
+ * Suggests [coding conventions](#words-to-live-by) for secure, consistent,
    maintainable Go code;
- * defines a [class-based approach](#class-based-approach) residing on top of
+ * Defines a [class-based approach](#class-based-approach) residing on top of
    the Go programming language;
- * provides [code examples](#code-examples) that demonstrate this class-based
+ * Provides [code examples](#code-examples) that demonstrate this class-based
    approach;
- * and recommends a template-driven [code generator](#code-generation) that
+ * And recommends a template-driven [code generator](#code-generation) that
    generates concrete class files which follow these coding conventions.
 
 ![Go Module](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/GoModule.jpg)
@@ -110,8 +110,8 @@ We need to be able to make a reference to _any_ type of value immutable.
 ⚠️  Fortunately, there is a proven work-around for this problem.  We can do the
 following:
 1. Define a private class variable that holds the desired constant value.
-1. Define a public class method that returns a reference to the value via a
-   read-only abstract interface.
+1. Then define a public class method that returns a reference to the value via
+   a read-only abstract interface.
 
 Calling a method to retrieve a constant is therefore safe and secure—but still
 very efficient—since the compiler should optimize the code by directly
@@ -1121,7 +1121,7 @@ that must be supported by each instance of a sequential concrete class.
 */
 type Sequential[V any] interface {
 	IsEmpty() bool
-	GetSize() Size
+	GetSize() Ordinal
 	AsArray() []V
 }
 ```
@@ -1397,7 +1397,7 @@ func (c *associationClass_[K, V]) Make(
 	return instance
 }
 ```
-⚠️  After each argument to the constructor has been validated, an instance of a
+⚠️  After each argument to the constructor has been validated, an instance of the
 structure is created and its private attributes are initialized using those
 arguments.  Notice that the attribute values are initialized using named
 arguments so that the order does not matter and any attributes that should
@@ -1475,37 +1475,20 @@ associations.  This type of constant cannot be declared as a Go `const`.
 Often we need a library of functions that operate on one or more instances of
 a class.  These functions should, therefore, be scoped to the class rather than
 to the package.  To achieve this, these class functions are implemented as
-methods on the class.  Here is an example of the class functions for our example
-`Catalog[V]` class:
+methods on the class.  Here is an example of the class function defined for our
+example `Array[V]` class:
 ```go
 // Function Methods
 
-func (c *catalogClass_[V]) Extract(
-	catalog CatalogLike[V],
-	keys Sequential[Identifier],
-) CatalogLike[V] {
-	var extracted = c.Make()
-	var array = keys.AsArray()
-	for _, key := range array {
-		var value = catalog.GetValue(key)
-		if uti.IsDefined(value) {
-			extracted.SetValue(key, value)
-		}
-	}
-	return extracted
-}
-
-func (c *catalogClass_[V]) Merge(
-	first CatalogLike[V],
-	second CatalogLike[V],
-) CatalogLike[V] {
-	var merged = c.MakeFromSequence(first)
-	var array = second.AsArray()
-	for _, association := range array {
-		var key = association.GetKey()
-		var value = association.GetValue()
-		merged.SetValue(key, value)
-	}
+func (c *arrayClass_[V]) Merge(
+	first ArrayLike[V],
+	second ArrayLike[V],
+) ArrayLike[V] {
+	var array = append(
+		first.GetIntrinsic(),
+		second.GetIntrinsic()...,
+	)
+	var merged = array_[V](array)
 	return merged
 }
 ```
@@ -1516,35 +1499,31 @@ instances of the class.  In general, a function method should not modify the
 instance arguments it is passed and should instead return something new based on
 the state of those arguments.
 
-Any code module that is dependent upon the `Catalog[V]` class would utilize
-these class functions by doing something like this:
+Any code module that is dependent upon the `Array[V]` class would utilize
+this class function by doing something like this:
 ```go
 	// Call the class access function.
-	var Catalog = Catalog[string, int]()
+	var Array = Array[string]()
 
-	// Create a couple catalogs and a key list.
-	var first = Catalog.MakeFromMap(
-		map[string]int{
-			"alpha": 1,
-			"beta":  2,
-			"gamma": 3,
+	// Create a couple arrays.
+	var first = Array.MakeFromArray(
+		[]string{
+			"alpha",
+			"beta",
 		},
 	)
-	var second = Catalog.MakeFromMap(
-		map[string]int{
-			"alpha": 1,
-			"delta": 4,
-			"gamma": 3,
+	var second = Array.MakeFromArray(
+		[]string{
+			"gamma",
+			"delta",
 		},
 	)
-	var keys = first.GetKeys()
 
-	// Call the class functions using the catalog class.
-	var merged = Catalog.Merge(first, second)
-	var extracted = Catalog.Extract(merged, keys)
+	// Call the class function using the array class.
+	var merged = Array.Merge(first, second)
 ```
-Notice that the `MakeFromMap()` constructor can be passed an intrinsic Go `map`
-value.
+Notice that the `MakeFromArray()` constructor can be passed a literal intrinsic
+Go `[]string` value.
 
 ### Instance Interface
 Now it is time to look at the instances of a concrete class—as opposed to the
@@ -1592,25 +1571,23 @@ func (v angle_) IsZero() bool {
 ⚠️  The signature of each instance method for an intrinsic class will have the
 form shown above.  To make it easy to spot the instance value target in each
 instance method implementation we use the single character variable "v" (for
-"value") for the name of the instance value target.
-
-Since—in this case—the instance value target is an intrinsic Go data type it is
-passed by value (no "*") into an instance method.
+"value") for the name of the instance value target.  Since—in this case—the
+instance value target is an intrinsic Go data type it is passed by value (no
+"*") into an instance method.
 
 The `GetClass()` instance method is required by all concrete class
 implementations and simply returns the result of a call to the protected class
 reference function.
 
 Since the `Angle` class is implemented by constraining an intrinsic Go data
-type, the `GetIntrinsic()` method is also required.  It casts the instance value
-itself to the intrinsic Go data type and returns it.
+type, the `GetIntrinsic()` method is also required.  It performs a type
+conversion on the instance value to the intrinsic Go data type and returns it.
 
 The `IsZero()` method is an example of a _question_ method.  A question method
-determines whether or not something is true about the state of the instance
-value.  Question methods generally—though not always—begin with a "to-be" verb
-(i.e.  "Is", "Am", "Are", "Was", "Were", "Been", "Being") followed by the
-condition that is being checked.  Here are some other examples of question
-method names:
+determines whether or not something is true about the state of the instance.
+Question methods generally—though not always—begin with a "to-be" verb (i.e. 
+"Is", "Am", "Are", "Was", "Were", "Been", "Being") followed by the condition
+that is being checked.  Here are some other examples of question method names:
 
  * `list.IsEmpty() bool`
  * `tasks.AreReady() bool`
@@ -1641,14 +1618,15 @@ func (v array_[V]) SortValuesWithRanker(
 }
 ```
 We again see in the example the `GetClass()` and `GetIntrinsic()` principal
-methods required by constrained classes.
+methods required by constrained classes.  But in this case the return type for
+each method includes generics.
 
 The `SortValuesWithRanker` method signature depends on the `RankingFunction`
 functional type declared earlier in the
 [functional declarations](#functional-declarations) section of this document.
-This method is an example of an _action_ method.  Each action methods perform
+This method is an example of an _action_ method.  Each action method performs
 some action on the target instance value.  In this case, the action is delegated
-to a private action method which uses the ranker function to do the actual
+to a private action method which uses the ranker function while doing the actual
 sorting.
 
 All action methods should be named with a _verb_ phrase denoting the action
@@ -1696,20 +1674,19 @@ declared earlier in this document in the instance interface section.  Getter and
 setter methods allow a code module that uses a concrete class to retrieve and
 set the attributes on an instance value.
 
-The name of a getter instance method always begins with either a to-be verb like
-"Is" (for boolean attributes) or the word "Get" followed by the attribute name.
+The name of a getter instance method always begins with the word "Get" followed
+by the attribute name.  The name of a setter instance method always begins with
+the word "Set" followed by the attribute name.
 
-The name of a setter instance method always begins with the word "Set" followed
-by the attribute name.  In the example, the `SetValue(value V)` setter method
-validates the `value` argument passed into the method before using it to set the
-associated private attribute.  This is the recommended practice for all setter
-methods.
+In the example, notice that the `SetValue(value V)` setter method validates the
+`value` argument passed into the method before using it to set the associated
+private attribute.  This is the recommended practice for all setter methods.
 
-⚠️  Note that just because a concrete class has a _getter_ method for an
-attribute doesn't mean that it should also have a _setter_ method for the same
-attribute.  Some attributes are designed to be _read–only_.  A much less common
-scenario is for an attribute—like a passphrase—to be _update–only_. In this rare
-case, there is only a setter method and no getter method for that attribute.
+⚠️  Just because a concrete class has a _getter_ method for an attribute doesn't
+mean that it should also have a _setter_ method for the same attribute.  Some
+attributes are designed to be _read–only_.  A much less common scenario is for
+an attribute—like a passphrase—to be _update–only_. In this rare case, there is
+only a setter method and no getter method for that attribute.
 
 #### Aspect Methods
 A concrete class that implements a specific aspect interface must provide an
@@ -1728,9 +1705,9 @@ func (v array_[V]) IsEmpty() bool {
 	return len(array) == 0
 }
 
-func (v array_[V]) GetSize() Size {
+func (v array_[V]) GetSize() Ordinal {
 	var array = v.GetIntrinsic()
-	var size = Size(len(array))
+	var size = Ordinal(len(array))
 	return size
 }
 
@@ -1755,7 +1732,7 @@ func (v *catalog_[V]) GetKeys() Sequential[Identifier] {
 	var array = v.associations_.AsArray()
 	for index, association := range array {
 		var key = association.GetKey()
-		keys.SetValue(Size(uint(index)), key)
+		keys.SetValue(Ordinal(uint(index)), key)
 	}
 	return keys
 }
@@ -1785,7 +1762,7 @@ func (v *catalog_[V]) SetValue(
 		var index = len(v.keys_)
 		var association = Association[Identifier, V]().Make(key, value)
 		v.keys_[key] = association
-		v.associations_.SetValue(Size(uint(index)), association)
+		v.associations_.SetValue(Ordinal(uint(index)), association)
 	}
 }
 ```
@@ -1803,7 +1780,7 @@ other classes in the same package—but should, in general, not be accessed that
 way.
 
 #### Private Methods
-Methods, on the other hand, can be made private—for all intents and purposes.
+Methods, on the other hand, can—for all intents and purposes—be made private.
 We can define both private class and private instance methods that are used
 by other methods in our concrete class definition.  We place these in their own
 subsection of our class file to make it easier to preserve them when a class is
@@ -1929,9 +1906,9 @@ Unlike a class method target, the target for an instance method is a specific
 instance of a concrete class.
 
 There are two possible kinds of instance method targets:
-1. a protected variable that is a constrained intrinsic Go data type (`int`,
+ * A protected variable that is a constrained intrinsic Go data type (`int`,
    `string`, `[]byte`, etc.);
-1. or a reference to a protected Go `struct` containing the managed attributes
+ * Or a reference to a protected Go `struct` containing the managed attributes
    for the instance value.
 
 Here is an example of the first kind of instance value target.  It is the
@@ -1987,8 +1964,8 @@ type catalogClass_[V any] struct {
 	ranker_ RankingFunction[AssociationLike[Identifier, V]]
 }
 ```
-In either case, the class structure is just defined as a Go `struct` with some
-optional class constants declared.
+In either case, the class structure is just defined as a Go `struct` with any
+class constants declared.
 
 #### Class Reference
 We have seen [earlier](#principal-methods) in this document that the
@@ -2069,7 +2046,7 @@ happen in the protected class function rather than in the reference declaration.
 This is due to the fact that the parameter type for `V` is not known until the
 class reference function is called.
 
-A protected Go `map` variable is used to map the specific bound class names
+⚠️  A protected Go `map` variable is used to map the specific bound class names
 to the single references for each bound class.  Since this `map` is a global
 variable that gets updated with new mappings over time, it must be protected by
 a _mutex_ to avoid multi-threading issues.  If not, the following error will
