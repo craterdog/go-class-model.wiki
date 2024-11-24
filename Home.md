@@ -286,7 +286,7 @@ standards.  The high-level process is as follows:
    exported by each class.
 
 For a detailed look at the code generation capabilities click
-[here](https://github.com/craterdog/go-generation-tools/wiki).
+[here](https://github.com/craterdog/go-development-tools/wiki).
 
 We now take a look—in much more detail—at each concept that makes up our
 class-based approach—starting with the Go modules themselves.
@@ -879,7 +879,7 @@ declaration.  Note that each time we use this type in another type declaration
 we must _bind_ an actual type to the generic type `V`.
 
 ### Interface Types
-In addition to the _basic_ types declared in the `Package.go` file, we can
+In addition to the _basic_ types declared in the `Package.go` file, we can also
 abstract out a package's class-based design into a set of class, instance and
 aspect _interface_ declarations.  We are then free to the develop concrete
 classes that implement these interfaces.
@@ -891,7 +891,7 @@ each interface describes only one aspect of a class each interface is named
 using an _adjective_ phrase.
 
 #### Class Declarations
-The Go language does not provide a scoping mechanism at the type—or even the
+⚠️  The Go language does not provide a scoping mechanism at the type—or even the
 file—level.  We fill this gap by creating an abstract class interface for each
 class that declares the _constructors_, _constants_ and _functions_ that must be
 supported by each concrete class that implements the class interface.  Here is
@@ -930,7 +930,7 @@ type AngleClassLike interface {
 }
 ```
 ⚠️  Note that a class interface name ends in "ClassLike" to turn the name into an
-adjective phrase.  This convention makes it easy to identify as a class
+_adjective_ phrase.  This convention makes it easy to identify as a _class_
 interface rather than an instance interface for a class.
 
 Also note that all three method types (i.e. constructors, constants, and
@@ -938,11 +938,11 @@ functions) are declared as methods on the class itself—not on instances of the
 class.  Class methods are similar to the concept of _static_ methods in other,
 object-oriented, languages.
 
-Each constructor name begins with the word "Make" to make it a _verb_ phrase.
+Each constructor name begins with the word "Make" to represent a _verb_ phrase.
 And, since constants are "things", they are named using the name of the constant
 which is a _noun_ phrases.  Each function may be either a noun phrase or a verb
-phrase depending on what it does and what it returns.  This example shows both
-types of naming—a verb for the action and nouns for the mathematical concepts.
+phrase depending on what it does and what it returns.  The functions in this
+example are each named as nouns for the mathematical concepts they represent.
 
 ⚠️  Notice that the method signatures in the `AngleClassLike` interface all refer
 to the angle instances using the abstract `AngleLike` interface rather than on a
@@ -965,22 +965,22 @@ implements the `AngleClassLike` class interface:
 	var sineOfAngle = Angle.Sine(angle)
 	var cosineOfPi = Angle.Cosine(pi)
 
-	// Call some instance methods.
+	// Call some instance methods on the angle.
 	var normalized = angle.AsNormalized()
 	var degrees = angle.InUnits(Degrees)
 	var radians = angle.InUnits(Radians)
 ```
-This example takes advantage of the `Units` enumerated type declared in the
-[types](#type-declarations) section of this document.  The example also shows
-instance methods being called.  For the `Angle` class these methods are
-specified in the `Angular` aspect interface explained later in this document.
+This example takes advantage of a `Units` enumerated type declared in the
+`Package.go` file.  The example also shows instance methods being called.  For
+the `Angle` class these methods are specified in the `Angular` aspect interface
+explained later in this document.
 
 #### Instance Declarations
-An instance interface declares the _complete_ set of methods that may be
-called on an instance of a concrete class.  This may include the methods
-declared in one or more aspect interfaces.  For example, our concrete `Angle`
-class must support the `Angular` aspect interface as specified in the
-`AngleLike` instance interface:
+An instance interface declares the _complete_ set of methods that may be called
+on an instance of a concrete class.  This may include the methods declared in
+one or more aspect interfaces.  For example, our concrete `Angle` class must
+support the `Angular` aspect interface as specified in the `AngleLike` instance
+interface:
 ```go
 // INSTANCE DECLARATIONS
 
@@ -1000,30 +1000,29 @@ type AngleLike interface {
 }
 ```
 ⚠️  Note that—unlike a class interface—an instance interface name ends in just
-"Like" to turn the name into an adjective phrase.  Again this makes it easy to
+"Like" to turn the name into an _adjective_ phrase.  Again this makes it easy to
 distinguish a class interface from an instance interface.
 
-This example shows the declaration of the standard `GetClass()` method that
-is required by every class implementing our class-based approach.  It returns an
+This example shows the declaration of the standard `GetClass()` method that is
+required by every class implementing our class-based approach.  It returns an
 _abstract_ reference to the class from which this instance was created.  This
-allows a program that is passed an instance of a class to access the instance's
-abstract class methods—including the constructors, constants and functions for
-the class.
+allows a program that is passed an instance of a class to easily access the
+instance's abstract class methods—including the constructors, constants and
+functions for the class without requiring reflection.
 
 The `Angle` class is a class that _constrains_ the intrinsic `float64` Go data
-type.  It therefore also declares a `GetIntrinsic()` method that returns the
+type.  It, therefore, also declares a `GetIntrinsic()` method that returns the
 intrinsic value for an instance of the class.
 
-⚠️  Notice that the `Angle` class also implements the `Angular` aspect interface.
+⚠️  Notice that the `Angle` class implements the `Angular` aspect interface.
 This declares that all concrete classes that implement it must define all
-methods found in the `Angular` aspect interface.  Aspect interfaces will be
-discussed in the [next](#aspect-declarations) section of this document.
+methods found in the `Angular` aspect interface as well.  Aspect interfaces will
+be discussed in the [next](#aspect-declarations) section of this document.
 
 Let's take a look at an instance declaration that uses the Go `struct` type to
 encapsulate _multiple_ attributes.  An instance interface for a purely
-structural class primarily contains mostly attribute access methods.  Here is a
-declaration showing the instance interface declared for our example
-`Association[K, V]` class:
+structural class declares mostly attribute access methods.  Here is an example
+showing the instance interface declared for our `Association[K, V]` class:
 ```go
 // INSTANCE DECLARATIONS
 
@@ -1068,9 +1067,6 @@ type CatalogLike[V any] interface {
 	// Principal Methods
 	GetClass() CatalogClassLike[V]
 	SortValues()
-	SortValuesWithRanker(
-		ranker RankingFunction[AssociationLike[Identifier, V]],
-	)
 
 	// Aspect Interfaces
 	Associative[Identifier, V]
@@ -1078,13 +1074,9 @@ type CatalogLike[V any] interface {
 }
 ```
 In this example the `Sequential[V]` aspect interface is bound to the
-`AssociationLike[K, V]` instance interface as its value for type `V`.  This
-means that this instance interface works for any sequence of association-like
-values.
-
-The `SortValuesWithRanker` method signature depends on the `RankingFunction`
-functional type declared earlier in the
-[functional declarations](#functional-declarations) section of this document.
+`AssociationLike[Identifier, V]` instance interface as its value for type `V`.
+This means that this instance interface works for any sequence of
+association-like values with a key type of `Identifer`.
 
 ⚠️  Observe that if a new method is added to the `CatalogLike[V]` instance
 interface, or any of its aspect interfaces, the compiler will generate an error
@@ -1612,14 +1604,14 @@ determines whether or not something is true about the state of the instance
 value.  Question methods generally—though not always—begin with a "to-be" verb
 (i.e.  "Is", "Am", "Are", "Was", "Were", "Been", "Being") followed by the
 condition that is being checked.  Here are some other examples of question
-methods:
+method names:
 
- * `IsEmpty() bool`
- * `AreReady() bool`
- * `WasCancelled() bool`
- * `BeingProcessed() bool`
- * `HasFailed() bool`
- * `MatchesText(text string) bool`
+ * `list.IsEmpty() bool`
+ * `tasks.AreReady() bool`
+ * `process.WasCancelled() bool`
+ * `error.BeingHandled() bool`
+ * `task.HasFailed() bool`
+ * `regexp.MatchesText(text string) bool`
 
 The next example shows the principal instance methods for the concrete class
 implementation of the `Array[V]` class:
@@ -1636,11 +1628,6 @@ func (v array_[V]) GetIntrinsic() []V {
 	return []V(v)
 }
 
-func (v array_[V]) SortValues() {
-	var ranker = arrayReference[V]().defaultRanker_
-	v.sortValues([]V(v), ranker)
-}
-
 func (v array_[V]) SortValuesWithRanker(
 	ranker RankingFunction[V],
 ) {
@@ -1648,20 +1635,25 @@ func (v array_[V]) SortValuesWithRanker(
 }
 ```
 We again see in the example the `GetClass()` and `GetIntrinsic()` principal
-methods required by constrained classes.  The `SortValues()` method is an example
-of an _action_ method.  In this case, the action is delegated to another
-principal action method which uses the default ranker function for the array.
-Each action methods perform some action on the target instance value.
+methods required by constrained classes.
+
+The `SortValuesWithRanker` method signature depends on the `RankingFunction`
+functional type declared earlier in the
+[functional declarations](#functional-declarations) section of this document.
+This method is an example of an _action_ method.  Each action methods perform
+some action on the target instance value.  In this case, the action is delegated
+to a private action method which uses the ranker function to do the actual
+sorting.
 
 All action methods should be named with a _verb_ phrase denoting the action
-being performed.  Here are some additional examples of action methods:
+being performed.  Here are some additional examples of action method names:
  * `catalog.SetValue(key K, value V)`
  * `stack.RemoveTop() V`
  * `scanner.EmitToken(tokenType TokenType)`
 
-⚠️  If the action that is performed involves more than one instance of the
-concrete class, it should be implemented as a class function rather than an
-instance method.
+⚠️  If the action being performed involves more than one instance of the concrete
+class, it should be implemented as a class function rather than an instance
+method.
 
 #### Attribute Methods
 Methods are used to protect the private attributes declared by a concrete class.
