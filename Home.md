@@ -1264,7 +1264,11 @@ instances of the class.
 to gain access to the class.  The class itself is defined using a "protected"
 (_package private_) structure containing any class constants and is associated
 with each class method.  A reference to the protected structure is returned by
-the access function—as a class interface.
+the access function—using the public class interface.
+
+All "protected" class definitions are kept in a separate
+[protected interface](#protected-interface) section of the class file discussed
+later in this document.
 
 Here is an example of the access function for our example `Angle` class:
 ```go
@@ -1286,11 +1290,12 @@ are no issues with multi-threaded applications.
 
 The reason for using a protected `angleReference()` function to return a
 reference to the class is that the implementations for generic and non-generic
-classes differ significantly—as we will see [later](#private-interface) in this
-document.
+classes differ significantly—as we will see [later](#protected-interface) in
+this document.  This moves those differences into the protected interface
+section of the document.
 
 Even though the underlying implementations are different, the access function
-for a generics based class like our `Association[K, V]` class looks similar:
+for a generics based class like our `Catalog[V]` class looks similar:
 ```go
 // CLASS INTERFACE
 
@@ -1300,7 +1305,7 @@ func Catalog[V any]() CatalogClassLike[V] {
 	return catalogReference[V]()
 }
 ```
-In this case the type of the returned reference is `*catalogClass_[K, V]`.
+In this case the type of the returned reference is `*catalogClass_[V]`.
 Notice that the generic arguments are passed on to the private function call.
 
 We will now look at each of the different kinds of class methods that operate on
@@ -1452,9 +1457,9 @@ If you are curious about the `tau` constant, click
 [here](https://tauday.com/tau-manifesto).
 
 ⚠️  The previous example is not very interesting since the two class constants
-are really just constrained `float64` intrinsic Go data values which could be
-modelled as Go `const` values.  But the next example from our `Catalog[V]` class
-demonstrates a non-intrinsic class constant:
+are really just constrained `float64` intrinsic Go data values which could have
+been modelled as Go `const` values.  But the next example from our `Catalog[V]`
+class demonstrates a non-intrinsic class constant:
 ```go
 // Constant Methods
 
@@ -1739,13 +1744,14 @@ The name of a transformer method always begins with "As" followed by the desired
 type name.
 
 The next example shows how the `Catalog[V]` concrete class implements the
-`Associative[K, V]` aspect interface:
+`Associative[K, V]` aspect interface with the generic `K` type bound to the
+`Identifier` type:
 ```go
-// Associative[K, V] Methods
+// Associative[Identifier, V] Methods
 
-func (v *catalog_[K, V]) GetKeys() Sequential[K] {
+func (v *catalog_[V]) GetKeys() Sequential[Identifier] {
 	var size = v.associations_.GetSize()
-	var keys = Array[K]().MakeWithSize(size)
+	var keys = Array[Identifier]().MakeWithSize(size)
 	var array = v.associations_.AsArray()
 	for index, association := range array {
 		var key = association.GetKey()
@@ -1754,8 +1760,8 @@ func (v *catalog_[K, V]) GetKeys() Sequential[K] {
 	return keys
 }
 
-func (v *catalog_[K, V]) GetValue(
-	key K,
+func (v *catalog_[V]) GetValue(
+	key Identifier,
 ) V {
 	var value V // Set the return value to its zero value.
 	var association, keyExists = v.keys_[key]
@@ -1766,8 +1772,8 @@ func (v *catalog_[K, V]) GetValue(
 	return value
 }
 
-func (v *catalog_[K, V]) SetValue(
-	key K,
+func (v *catalog_[V]) SetValue(
+	key Identifier,
 	value V,
 ) {
 	var association, keyExists = v.keys_[key]
@@ -1777,15 +1783,15 @@ func (v *catalog_[K, V]) SetValue(
 	} else {
 		// Add the new association to the catalog.
 		var index = len(v.keys_)
-		var association = Association[K, V]().Make(key, value)
+		var association = Association[Identifier, V]().Make(key, value)
 		v.keys_[key] = association
 		v.associations_.SetValue(Size(uint(index)), association)
 	}
 }
 ```
-⚠️  Note that the `SetValue(key K, value V)` method is not actually a "setter"
-method since it is updating one of the key-value pairs managed by the catalog
-rather than setting one of its attributes.
+⚠️  Note that the `SetValue(key Identifier, value V)` method is not actually
+a "setter" method since it is updating one of the key-value pairs managed by
+the catalog rather than setting one of its attributes.
 
 ### Protected Interface
 ⚠️  The Go language does not provide a mechanism for limiting the scope of a
@@ -1942,7 +1948,7 @@ preserving its intrinsic Go data type compatibility with the built-in operations
 for the Go language.
 
 Now an example of the second kind of instance target.  A protected Go `struct`
-type declaration is used to create each instance of our `Association[K, V]`
+type declaration is used to define each instance of our `Association[K, V]`
 concrete class:
 ```go
 // Instance Structure
