@@ -789,23 +789,11 @@ Each of the bullets above is a link to the complete example code for the package
 or class.
 
 ### Basic Types
-The Go language allows us to _constrain_ its basic types to make them more
-specific to an application need.  For example, the intrinsic `string` type might
-be constrained to declare a `Filename` type that enforces naming constraints
-using a regular expression:
-```go
-type Filename string
-```
-This approach works with function signatures as well as intrinsic Go data types:
-```go
-type RankingFunction[V any] func(
-	first V,
-	second V,
-) Rank
-```
-The second type example includes _generics_ in the function signature and also
-returns an _enumerated_ type.  All three types are often desirable when
-declaring abstract interfaces.  We will now cover them in more detail.
+The Go language allows us to _constrain_ its intrinsic types to make them more
+specific to an application needs.  The constrained types may include _generics_
+as well.  A Go variable that has a constrained type can only be assigned a value
+with the same constrained type.  However, a constrained type may be converted to
+its intrinsic type and vice versa.
 
 #### Type Declarations
 An intrinsic Go data type (`int`, `[]byte`, `string`, etc.) may be constrained
@@ -816,7 +804,8 @@ interfaces.  Here are a couple quick examples:
 
 /*
 Identifier is a constrained type representing a generic identifier that can be
-used to label things.  An Identifier cannot contain any whitespace.
+used to label things.  An Identifier cannot contain any whitespace and should
+match the following regular expression: [a-zA-Z][a-zA-Z0-9]*
 */
 type Identifier string
 
@@ -836,7 +825,7 @@ the base data type can be used in Go code.  For example:
 ```
 A constrained type may also be used as an _enumerated type_.  The constrained type
 specifies the type of each value in the enumerated type.  Our example `Array`
-class depends on an enumerated type `Rank`:
+class depends on an enumerated type `Rank` for sorting its values:
 ```go
 // TYPE DECLARATIONS
 
@@ -859,8 +848,9 @@ starting with `0`.
 
 ⚠️  Note that since constrained types are still intrinsic Go data types—we cannot
 define a constructor for them that constrains the possible values for these
-types.  To do this we need to declare a _class_ that constrains one of the
-intrinsic Go data types.
+types.  For example, there is no way to automatically enforce the regular
+expression constraint on the `Identifier` type.  To do this we need to declare a
+_class_ that constrains the intrinsic Go data type.
 
 #### Functional Declarations
 As stated above, the _signature_ of a function may also be used as a type in a
@@ -868,7 +858,7 @@ package declaration.  This makes it easy to pass different implementations of a
 function as an argument to another function.  And just like all Go types are
 named using a _noun_ phrase, functional type declaration names end with the word
 "Function" to turn them into a noun phrase.  Here is an example of a functional
-type declaration used by our `Array[V]` and `Catalog[K, V]` class examples:
+type declaration used by our `Array[V]` and `Catalog[V]` class examples:
 
 ```go
 // FUNCTIONAL DECLARATIONS
@@ -1064,26 +1054,26 @@ actual types when this instance interface is used.
 
 And finally, an instance interface may be made up of multiple aspect interfaces
 along with the methods that declare its principal interface, for example our
-`Catalog[K, V]` class has the following instance interface:
+`Catalog[V]` class has the following instance interface:
 ```go
 // INSTANCE DECLARATIONS
 
 /*
-CatalogLike[K comparable, V any] is an instance interface that declares the
+CatalogLike[V any] is an instance interface that declares the
 complete set of instance attributes, abstractions and methods that must be
 supported by each instance of a concrete catalog-like class.
 */
-type CatalogLike[K comparable, V any] interface {
+type CatalogLike[V any] interface {
 	// Principal Methods
-	GetClass() CatalogClassLike[K, V]
+	GetClass() CatalogClassLike[V]
 	SortValues()
 	SortValuesWithRanker(
-		ranker RankingFunction[AssociationLike[K, V]],
+		ranker RankingFunction[AssociationLike[Identifier, V]],
 	)
 
 	// Aspect Interfaces
-	Associative[K, V]
-	Sequential[AssociationLike[K, V]]
+	Associative[Identifier, V]
+	Sequential[AssociationLike[Identifier, V]]
 }
 ```
 In this example the `Sequential[V]` aspect interface is bound to the
@@ -1095,9 +1085,9 @@ The `SortValuesWithRanker` method signature depends on the `RankingFunction`
 functional type declared earlier in the
 [functional declarations](#functional-declarations) section of this document.
 
-⚠️  Observe that if a new method is added to the `CatalogLike[K, V]` instance
+⚠️  Observe that if a new method is added to the `CatalogLike[V]` instance
 interface, or any of its aspect interfaces, the compiler will generate an error
-when compiling any `CatalogLike[K, V]` concrete class that fails to implement
+when compiling any `Catalog[V]` concrete class that fails to implement
 the new method.  This is a pretty useful technique!
 
 #### Aspect Declarations
@@ -1128,7 +1118,7 @@ class's full instance interface.  And, as required, this aspect interface
 depends exclusively upon abstract interfaces and intrinsic Go data types.
 
 Here is a slightly more complex example aspect interface from our
-`Catalog[K, V]` instance interface example:
+`Catalog[V]` instance interface example:
 ```go
 // ASPECT DECLARATIONS
 
@@ -1138,7 +1128,7 @@ that must be supported by each instance of a sequential concrete class.
 */
 type Sequential[V any] interface {
 	IsEmpty() bool
-	GetSize() uint
+	GetSize() Size
 	AsArray() []V
 }
 ```
@@ -1146,7 +1136,7 @@ This example shows how generics can be integrated into an interface declaration.
 As with all generic types, each time we use this aspect interface we must bind
 an actual type to the generic type `V`.
 
-And one more example of a generic aspect interface from our `Catalog[K, V]`
+And one more example of a generic aspect interface from our `Catalog[V]`
 example:
 ```go
 // ASPECT DECLARATIONS
@@ -1312,8 +1302,8 @@ for a generics based class like our `Association[K, V]` class looks similar:
 
 // Access Function
 
-func Catalog[K comparable, V any]() CatalogClassLike[K, V] {
-	return catalogReference[K, V]()
+func Catalog[V any]() CatalogClassLike[V] {
+	return catalogReference[V]()
 }
 ```
 In this case the type of the returned reference is `*catalogClass_[K, V]`.
@@ -1486,14 +1476,14 @@ Often we need a library of functions that operate on one or more instances of
 a class.  These functions should, therefore, be scoped to the class rather than
 to the package.  To achieve this, these class functions are implemented as
 methods on the class.  Here is an example of the class functions for our example
-`Catalog[K, V]` class:
+`Catalog[V]` class:
 ```go
 // Function Methods
 
-func (c *catalogClass_[K, V]) Extract(
-	catalog CatalogLike[K, V],
-	keys Sequential[K],
-) CatalogLike[K, V] {
+func (c *catalogClass_[V]) Extract(
+	catalog CatalogLike[V],
+	keys Sequential[Identifier],
+) CatalogLike[V] {
 	var extracted = c.Make()
 	var array = keys.AsArray()
 	for _, key := range array {
@@ -1505,10 +1495,10 @@ func (c *catalogClass_[K, V]) Extract(
 	return extracted
 }
 
-func (c *catalogClass_[K, V]) Merge(
-	first CatalogLike[K, V],
-	second CatalogLike[K, V],
-) CatalogLike[K, V] {
+func (c *catalogClass_[V]) Merge(
+	first CatalogLike[V],
+	second CatalogLike[V],
+) CatalogLike[V] {
 	var merged = c.MakeFromSequence(first)
 	var array = second.AsArray()
 	for _, association := range array {
@@ -1526,7 +1516,7 @@ instances of the class.  In general, a function method should not modify the
 instance arguments it is passed and should instead return something new based on
 the state of those arguments.
 
-Any code module that is dependent upon the `Catalog[K, V]` class would utilize
+Any code module that is dependent upon the `Catalog[V]` class would utilize
 these class functions by doing something like this:
 ```go
 	// Call the class access function.
@@ -1749,7 +1739,7 @@ method transforms the state of an instance value into a different type of value.
 The name of a transformer method always begins with "As" followed by the desired
 type name.
 
-The next example shows how the `Catalog[K, V]` concrete class implements the
+The next example shows how the `Catalog[V]` concrete class implements the
 `Associative[K, V]` aspect interface:
 ```go
 // Associative[K, V] Methods

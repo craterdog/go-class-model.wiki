@@ -35,7 +35,7 @@ func (c *arrayClass_[V]) Make(
 }
 
 func (c *arrayClass_[V]) MakeWithSize(
-	size Size,
+	size Ordinal,
 ) ArrayLike[V] {
 	var array = make([]V, int(size)) // All values are initialized to "zero".
 	var instance = array_[V](array)
@@ -54,10 +54,6 @@ func (c *arrayClass_[V]) MakeFromSequence(
 }
 
 // Constant Methods
-
-func (c *arrayClass_[V]) DefaultRanker() RankingFunction[V] {
-	return c.defaultRanker_
-}
 
 // Function Methods
 
@@ -85,11 +81,6 @@ func (v array_[V]) GetIntrinsic() []V {
 	return []V(v)
 }
 
-func (v array_[V]) SortValues() {
-	var ranker = arrayReference[V]().defaultRanker_
-	v.sortValues([]V(v), ranker)
-}
-
 func (v array_[V]) SortValuesWithRanker(
 	ranker RankingFunction[V],
 ) {
@@ -101,7 +92,7 @@ func (v array_[V]) SortValuesWithRanker(
 // Accessible[V] Methods
 
 func (v array_[V]) GetValue(
-	index Size,
+	index Ordinal,
 ) V {
 	var array = v.GetIntrinsic()
 	var value = array[index-1]
@@ -109,8 +100,8 @@ func (v array_[V]) GetValue(
 }
 
 func (v array_[V]) GetValues(
-	first Size,
-	last Size,
+	first Ordinal,
+	last Ordinal,
 ) Sequential[V] {
 	var array = v.GetIntrinsic()
 	array = array[first-1 : last-1]
@@ -125,9 +116,9 @@ func (v array_[V]) IsEmpty() bool {
 	return len(array) == 0
 }
 
-func (v array_[V]) GetSize() Size {
+func (v array_[V]) GetSize() Ordinal {
 	var array = v.GetIntrinsic()
-	var size = Size(len(array))
+	var size = Ordinal(len(array))
 	return size
 }
 
@@ -138,7 +129,7 @@ func (v array_[V]) AsArray() []V {
 // Updatable[V] Methods
 
 func (v array_[V]) SetValue(
-	index Size,
+	index Ordinal,
 	value V,
 ) {
 	var array = v.GetIntrinsic()
@@ -146,7 +137,7 @@ func (v array_[V]) SetValue(
 }
 
 func (v array_[V]) SetValues(
-	index Size,
+	index Ordinal,
 	values Sequential[V],
 ) {
 	var array = v.GetIntrinsic()
@@ -261,7 +252,6 @@ type array_[V any] []V
 
 type arrayClass_[V any] struct {
 	// Declare the class constants.
-	defaultRanker_ RankingFunction[V]
 }
 
 // Class Reference
@@ -285,18 +275,6 @@ func arrayReference[V any]() *arrayClass_[V] {
 		// Add a new bound class type.
 		class = &arrayClass_[V]{
 			// Initialize the class constants.
-			defaultRanker_: func(first V, second V) Rank {
-				var firstString = fmt.Sprintf("%v", first)
-				var secondString = fmt.Sprintf("%v", second)
-				switch {
-				case firstString < secondString:
-					return LesserRank
-				case firstString > secondString:
-					return GreaterRank
-				default:
-					return EqualRank
-				}
-			},
 		}
 		arrayMap_[name] = class
 	}

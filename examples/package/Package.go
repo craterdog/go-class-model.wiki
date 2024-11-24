@@ -32,9 +32,17 @@ import ()
 // TYPE DECLARATIONS
 
 /*
-Size is a constrained type representing the size of a collection or index.
+Identifier is a constrained type representing a generic identifier that can be
+used to label things.  An Identifier cannot contain any whitespace and should
+match the following regular expression: [a-zA-Z][a-zA-Z0-9]*
 */
-type Size uint
+type Identifier string
+
+/*
+Ordinal is a constrained type representing an ordinal number in the range [1..∞).
+The value `0` is used to represent infinity.
+*/
+type Ordinal uint64
 
 /*
 Rank is a constrained type representing the possible rankings for two values.
@@ -112,14 +120,11 @@ type ArrayClassLike[V any] interface {
 		intrinsic []V,
 	) ArrayLike[V]
 	MakeWithSize(
-		size Size,
+		size Ordinal,
 	) ArrayLike[V]
 	MakeFromSequence(
 		values Sequential[V],
 	) ArrayLike[V]
-
-	// Constant Methods
-	DefaultRanker() RankingFunction[V]
 }
 
 /*
@@ -136,9 +141,9 @@ type AssociationClassLike[K comparable, V any] interface {
 }
 
 /*
-CatalogClassLike[K comparable, V any] is a class interface that declares the
-complete set of class constants, constructors and functions that must be
-supported by each concrete catalog-like class.
+CatalogClassLike[V any] is a class interface that declares the complete set of
+class constants, constructors and functions that must be supported by each
+concrete catalog-like class.
 
 The following functions are supported:
 
@@ -151,31 +156,28 @@ the specified catalogs in the order that they appear in each catalog.  If a
 key is present in both catalogs, the value of the key from the second
 catalog takes precedence.
 */
-type CatalogClassLike[K comparable, V any] interface {
+type CatalogClassLike[V any] interface {
 	// Constructor Methods
-	Make() CatalogLike[K, V]
+	Make() CatalogLike[V]
 	MakeFromArray(
-		associations []AssociationLike[K, V],
-	) CatalogLike[K, V]
+		associations []AssociationLike[Identifier, V],
+	) CatalogLike[V]
 	MakeFromMap(
-		associations map[K]V,
-	) CatalogLike[K, V]
+		associations map[Identifier]V,
+	) CatalogLike[V]
 	MakeFromSequence(
-		associations Sequential[AssociationLike[K, V]],
-	) CatalogLike[K, V]
-
-	// Constant Methods
-	DefaultRanker() RankingFunction[AssociationLike[K, V]]
+		associations Sequential[AssociationLike[Identifier, V]],
+	) CatalogLike[V]
 
 	// Function Methods
 	Extract(
-		catalog CatalogLike[K, V],
-		keys Sequential[K],
-	) CatalogLike[K, V]
+		catalog CatalogLike[V],
+		keys Sequential[Identifier],
+	) CatalogLike[V]
 	Merge(
-		first CatalogLike[K, V],
-		second CatalogLike[K, V],
-	) CatalogLike[K, V]
+		first CatalogLike[V],
+		second CatalogLike[V],
+	) CatalogLike[V]
 }
 
 // INSTANCE DECLARATIONS
@@ -209,7 +211,6 @@ type ArrayLike[V any] interface {
 	// Principal Methods
 	GetClass() ArrayClassLike[V]
 	GetIntrinsic() []V
-	SortValues()
 	SortValuesWithRanker(
 		ranker RankingFunction[V],
 	)
@@ -238,21 +239,18 @@ type AssociationLike[K comparable, V any] interface {
 }
 
 /*
-CatalogLike[K comparable, V any] is an instance interface that declares the
-complete set of instance attributes, abstractions and methods that must be
-supported by each instance of a concrete catalog-like class.
+CatalogLike[V any] is an instance interface that declares the complete set of
+instance attributes, abstractions and methods that must be supported by each
+instance of a concrete catalog-like class.
 */
-type CatalogLike[K comparable, V any] interface {
+type CatalogLike[V any] interface {
 	// Principal Methods
-	GetClass() CatalogClassLike[K, V]
+	GetClass() CatalogClassLike[V]
 	SortValues()
-	SortValuesWithRanker(
-		ranker RankingFunction[AssociationLike[K, V]],
-	)
 
 	// Aspect Interfaces
-	Associative[K, V]
-	Sequential[AssociationLike[K, V]]
+	Associative[Identifier, V]
+	Sequential[AssociationLike[Identifier, V]]
 }
 
 // ASPECT DECLARATIONS
@@ -272,11 +270,11 @@ Because the indices are ordinal the range of allowed indices for a collection is
 */
 type Accessible[V any] interface {
 	GetValue(
-		index Size,
+		index Ordinal,
 	) V
 	GetValues(
-		first Size,
-		last Size,
+		first Ordinal,
+		last Ordinal,
 	) Sequential[V]
 }
 
@@ -322,7 +320,7 @@ that must be supported by each instance of a sequential concrete class.
 */
 type Sequential[V any] interface {
 	IsEmpty() bool
-	GetSize() Size
+	GetSize() Ordinal
 	AsArray() []V
 }
 
@@ -333,11 +331,11 @@ the same indexing scheme as the Accessible[V any] interface.
 */
 type Updatable[V any] interface {
 	SetValue(
-		index Size,
+		index Ordinal,
 		value V,
 	)
 	SetValues(
-		index Size,
+		index Ordinal,
 		values Sequential[V],
 	)
 }
