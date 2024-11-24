@@ -149,9 +149,9 @@ func (v array_[V]) SetValues(
 // Private Methods
 
 // NOTE:
-// The sortValues method along with the mergeArrays method sort the values in
-// the specified Go array in place using an iterative merge sort along with the
-// specified ranking function.  The algorithm is documented here:
+// The sortValues() method along with the mergeArrays() method sort the values
+// in the specified Go array in place using an iterative merge sort along with
+// the specified ranking function.  The algorithm is documented here:
 //   - https://en.wikipedia.org/wiki/Merge_sort#Bottom-up_implementation
 //
 // This iterative approach saves on memory allocation by swapping between

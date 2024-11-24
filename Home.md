@@ -1306,7 +1306,7 @@ func Catalog[V any]() CatalogClassLike[V] {
 }
 ```
 In this case the type of the returned reference is `*catalogClass_[V]`.
-Notice that the generic arguments are passed on to the private function call.
+Notice that the generic arguments are passed on to the protected function call.
 
 We will now look at each of the different kinds of class methods that operate on
 the class target.
@@ -1354,7 +1354,7 @@ name of the class target.  Also, since the class target is a Go structure it is
 passed by reference "*" into each class method.
 
 The first constructor in the example casts the `intrinsic` argument to the
-private `angle_` class type which extends the intrinsic `float64` Go data type.
+protected `angle_` class type which extends the intrinsic `float64` Go data type.
 We will go into more detail on the implementation of intrinsic classes later in
 the document.
 
@@ -1428,9 +1428,9 @@ these patterns.
 #### Constant Methods
 Since the class constants declared in the class structure are private, we need a
 way for dependent code modules to access these constant values without being
-able to modify them.  We declare a public class method on the private class
-structure for each class constant.  The `Angle` class declares two of these as
-follows:
+able to modify them.  We declare a public class method on the protected class
+structure for each private class constant.  The `Angle` class declares two of
+these as follows:
 ```go
 // Constant Methods
 
@@ -1511,7 +1511,7 @@ func (c *catalogClass_[V]) Merge(
 ```
 ⚠️  It is important to remember that—even though _instances_ of the concrete
 class are passed as arguments to the function methods—the function methods
-themselves target the private _class_ structure rather than the specific
+themselves target the protected _class_ structure rather than the specific
 instances of the class.  In general, a function method should not modify the
 instance arguments it is passed and should instead return something new based on
 the state of those arguments.
@@ -1598,7 +1598,7 @@ Since—in this case—the instance value target is an intrinsic Go data type it
 passed by value (no "*") into an instance method.
 
 The `GetClass()` instance method is required by all concrete class
-implementations and simply returns the result of a call to the private class
+implementations and simply returns the result of a call to the protected class
 reference function.
 
 Since the `Angle` class is implemented by constraining an intrinsic Go data
@@ -1662,9 +1662,9 @@ class, it should be implemented as a class function rather than an instance
 method.
 
 #### Attribute Methods
-The attribute methods are used to protect the private attributes declared by a
-concrete class.  They are grouped together in their own section in the concrete
-class definition.  The following example shows the attribute method
+The public attribute methods are used to protect the private attributes declared
+by a concrete class.  They are grouped together in their own section in the
+concrete class definition.  The following example shows the attribute method
 implementations for the `Association[K, V]` class:
 ```go
 // Attribute Methods
@@ -1797,13 +1797,13 @@ the catalog rather than setting one of its attributes.
 ⚠️  The Go language does not provide a mechanism for limiting the scope of a
 declaration to a specific file—only to the package directory containing the
 file.  This means that we cannot have any declarations that are _private_ to a
-class.  The most we can say is that an declarations beginning with a lowercase
+class.  The most we can say is that any declarations beginning with a lowercase
 letter are _protected_ declarations.  These declarations are actually visible to
 other classes in the same package—but should, in general, not be accessed that
 way.
 
 #### Private Methods
-Methods, on the other hand, can be made private for all intents and purposes.
+Methods, on the other hand, can be made private—for all intents and purposes.
 We can define both private class and private instance methods that are used
 by other methods in our concrete class definition.  We place these in their own
 subsection of our class file to make it easier to preserve them when a class is
@@ -1847,7 +1847,7 @@ func (v angle_) AsNormalized() AngleLike {
 }
 ```
 Since this is a _class_ method it could also be used in a class constructor
-method to normalize the intrinsic value passed in:
+method to normalize the intrinsic value passed in before setting it:
 ```go
 func (c *angleClass_) Make(
 	intrinsic float64,
@@ -1868,9 +1868,9 @@ Our second example is one of the private _instance_ methods defined in the
 // Private Methods
 
 // NOTE:
-// The sortValues method along with the mergeArrays method sort the values in
-// the specified Go array in place using an iterative merge sort along with the
-// specified ranking function.  The algorithm is documented here:
+// The sortValues() method along with the mergeArrays() method sort the values
+// in the specified Go array in place using an iterative merge sort along with
+// the specified ranking function.  The algorithm is documented here:
 //   - https://en.wikipedia.org/wiki/Merge_sort#Bottom-up_implementation
 //
 // This iterative approach saves on memory allocation by swapping between
@@ -1922,17 +1922,17 @@ func (v array_[V]) sortValues(
 }
 ```
 This example shows how to include a comment targeting fellow developers
-explaining the algorithm used to implement the sorting of values.
+explaining the algorithm used to implement the sorting of the values.
 
 #### Instance Structure
 Unlike a class method target, the target for an instance method is a specific
-instance value of a concrete class.
+instance of a concrete class.
 
 There are two possible kinds of instance method targets:
-1. A protected variable that is a constrained intrinsic Go data type (`int`,
-   `string`, `[]byte`, etc.).
-1. A reference to a protected Go `struct` containing the managed attributes for
-   the instance value.
+1. a protected variable that is a constrained intrinsic Go data type (`int`,
+   `string`, `[]byte`, etc.);
+1. or a reference to a protected Go `struct` containing the managed attributes
+   for the instance value.
 
 Here is an example of the first kind of instance value target.  It is the
 protected intrinsic type declaration that is used for each instance of our
@@ -1947,9 +1947,9 @@ class by adding instance methods that implement an instance interface while
 preserving its intrinsic Go data type compatibility with the built-in operations
 for the Go language.
 
-Now an example of the second kind of instance target.  A protected Go `struct`
-type declaration is used to define each instance of our `Association[K, V]`
-concrete class:
+Now we show an example of the second kind of instance target.  A protected Go
+`struct` type declaration is used to define each instance of our
+`Association[K, V]` concrete class:
 ```go
 // Instance Structure
 
@@ -1980,13 +1980,11 @@ type angleClass_ struct {
 }
 ```
 
-The `Array[V]` class example—on the other hand—does use generics:
+The `Catalog[V]` class example—on the other hand—does use generics:
 ```go
-// Class Structure
-
-type arrayClass_[V any] struct {
+type catalogClass_[V any] struct {
 	// Declare the class constants.
-	defaultRanker_ RankingFunction[V]
+	ranker_ RankingFunction[AssociationLike[Identifier, V]]
 }
 ```
 In either case, the class structure is just defined as a Go `struct` with some
@@ -2012,39 +2010,54 @@ var angleReference_ = &angleClass_{
 	tau_: angle_(2.0 * mat.Pi),
 }
 ```
-The `angleReference()` function simply returns a reference to a shared class
-structure containing the initialized class constants.
+The `angleReference()` function simply returns a reference to a protected,
+shared class structure containing the initialized class constants.
 
 But what about a class that uses generics?  There needs to be a different shared
 class structure for _each_ possible binding of actual types to the generic types
 for the class.  The second example shows how we accomplish this for the
-`Association[K, V]` class structure:
+`Catalog[V]` class structure:
 ```go
 // Class Reference
 
-var associationMap_ = map[string]any{}
-var associationMutex_ syn.Mutex
+var catalogMap_ = map[string]any{}
+var catalogMutex_ syn.Mutex
 
-func associationReference[K comparable, V any]() *associationClass_[K, V] {
+func catalogReference[V any]() *catalogClass_[V] {
 	// Generate the name of the bound class type.
-	var class *associationClass_[K, V]
+	var class *catalogClass_[V]
 	var name = fmt.Sprintf("%T", class)
 
 	// Check for an existing bound class type.
-	associationMutex_.Lock()
-	var value = associationMap_[name]
+	catalogMutex_.Lock()
+	var value = catalogMap_[name]
 	switch actual := value.(type) {
-	case *associationClass_[K, V]:
+	case *catalogClass_[V]:
 		// This bound class type already exists.
 		class = actual
 	default:
 		// Add a new bound class type.
-		class = &associationClass_[K, V]{
+		class = &catalogClass_[V]{
 			// Initialize the class constants.
+			ranker_: func(
+				first AssociationLike[Identifier, V],
+				second AssociationLike[Identifier, V],
+			) Rank {
+				var firstIdentifier = first.GetKey()
+				var secondIdentifier = second.GetKey()
+				switch {
+				case firstIdentifier < secondIdentifier:
+					return LesserRank
+				case firstIdentifier > secondIdentifier:
+					return GreaterRank
+				default:
+					return EqualRank
+				}
+			},
 		}
-		associationMap_[name] = class
+		catalogMap_[name] = class
 	}
-	associationMutex_.Unlock()
+	catalogMutex_.Unlock()
 
 	// Return a reference to the bound class type.
 	return class
@@ -2053,8 +2066,8 @@ func associationReference[K comparable, V any]() *associationClass_[K, V] {
 ⚠️  Notice that this code is considerably more complex than the `Angle` example.
 The creation and initialization of the reference to the protected structure must
 happen in the protected class function rather than in the reference declaration.
-This is due to the fact that the parameter types for `K` and `V` are not known
-until the class reference function is called.
+This is due to the fact that the parameter type for `V` is not known until the
+class reference function is called.
 
 A protected Go `map` variable is used to map the specific bound class names
 to the single references for each bound class.  Since this `map` is a global
@@ -2063,21 +2076,20 @@ a _mutex_ to avoid multi-threading issues.  If not, the following error will
 occur periodically: `fatal error: concurrent map read and map write`
 
 The class reference function completely hides this complexity from any module
-that is using it.  For example, to use the `Association[K, V]` class function to
-return a reference to a specific type of association class—say for `string` keys
-and `int` values—and use it to create and modify an association, we do the
-following:
+that is using it.  For example, to use the `Catalog[V]` class function to return
+a reference to a specific type of catalog class—say for `int` values—and use it
+to create and modify a catalog, we do the following:
 ```go
-	// Retrieve a specific association class.
-	var Association = Association[string, int]()
+	// Retrieve a specific catalog class.
+	var Catalog = Catalog[int]()
 
-	// Create a new association.
+	// Create a new catalog.
+	var catalog = Catalog.Make()
+
+	// Add a new key-value pair to the catalog.
 	var key string = "answer"
 	var value int = 42
-	var association = Association.Make(key, value)
-
-	// Change the value of the association.
-	association.SetValue(25)
+	catalog.SetValue(key, value)
 ```
 
 ## Summary
