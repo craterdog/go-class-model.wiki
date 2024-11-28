@@ -1914,7 +1914,7 @@ func (v array_[V]) mergeArrays(
 	merged []V,
 	ranker RankingFunction[V],
 ) {
-...
+	...
 }
 ```
 This example shows how to include a comment targeting fellow developers
