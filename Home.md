@@ -454,7 +454,7 @@ We can simplify this by "promoting" the type declarations and class constructors
 to the module-level.  Then a single import of the module path will suffice:
 ```go
 import (
-	mod "github.com/craterdog/go-class-model/v5"
+	cla "github.com/craterdog/go-class-model/v5"
 )
 ```
 The next few sections describe how package promotion works.
@@ -555,8 +555,8 @@ func Token(arguments ...any) TokenLike {
 	}
 	var length = len(argumentTypes)
 	if length > 0 {
-		// Remove the trailing comma.
-		argumentTypes = argumentTypes[:length-1]
+		// Remove the trailing comma and space.
+		argumentTypes = argumentTypes[:length-2]
 	}
 
 	// Call the corresponding constructor.
@@ -588,7 +588,7 @@ and is a function rather than a method which makes calling it simpler, for
 example:
 ```go
 import (
-	mod "github.com/craterdog/go-class-model/v5"
+	cla "github.com/craterdog/go-class-model/v5"
 )
 
 	// Define the arguments.
@@ -598,7 +598,7 @@ import (
 	var value = "/* Hello World! */"
 
 	// Call the constructor.
-	var token = mod.Token(line, position, type_, value)
+	var token = cla.Token(line, position, type_, value)
 ```
 ⚠️  Notice that since `type` is a Go keyword, we append an underscore to the
 parameter name.  We use this approach consistently for any identifiers that
@@ -612,12 +612,16 @@ our example `Module.go` file:
 ```go
 // GLOBAL FUNCTIONS
 
-func FormatModel(model ModelLike) string {
+func FormatModel(
+	model ModelLike,
+) string {
 	var formatter = Formatter()
 	return formatter.FormatModel(model)
 }
 
-func ParseSource(source string) ModelLike {
+func ParseSource(
+	source string,
+) ModelLike {
 	var parser = Parser()
 	return parser.ParseSource(source)
 }
@@ -673,7 +677,7 @@ Here is an example:
 ```go
 import (
 	fmt "fmt"
-	col "github.com/craterdog/go-collection-framework/v4/collection"
+	col "github.com/craterdog/go-collection-framework/v4"
 	mod "github.com/craterdog/go-class-model/v5"
 	osx "os"
 	str "strings"
@@ -709,6 +713,10 @@ its _application programming interface_ (API).  For example:
 */
 
 /*
+┌────────────────────────────────── WARNING ───────────────────────────────────┐
+│              This "Package.go" file was automatically generated.             │
+│                     Any updates to it may be overwritten.                    │
+└──────────────────────────────────────────────────────────────────────────────┘
 Package "grammar" provides the following grammar classes that operate on the
 abstract syntax tree (AST) for this module:
   - Token captures the attributes associated with a parsed token.
@@ -726,7 +734,7 @@ This package follows the Crater Dog Technologies™ Go Coding Conventions locate
 here:
   - https://github.com/craterdog/go-class-model/wiki
 
-Additional concrete implementations of the classes defined by this package can
+Additional concrete implementations of the classes declared by this package can
 be developed and used seamlessly since the interface declarations only depend on
 other interfaces and intrinsic types—and the class implementations only depend
 on interfaces, not on each other.
@@ -734,6 +742,7 @@ on interfaces, not on each other.
 package grammar
 
 import (
+	ast "github.com/craterdog/go-class-model/v5/ast"
 	...
 )
 
@@ -831,7 +840,7 @@ class depends on an enumerated type `Rank` for sorting its values:
 
 /*
 Rank is a constrained type representing the possible relative ranking of two
-values:
+values.
 */
 type Rank uint8
 
@@ -900,9 +909,9 @@ what the class interface for our `Angle` class looks like:
 // CLASS DECLARATIONS
 
 /*
-AngleClassLike is a class interface that declares the set of class constants,
-constructors and functions that must be supported by each angle-like concrete
-class.
+AngleClassLike is a class interface that declares the complete set of class
+constructors, constants and functions that must be supported by each concrete
+angle-like class.
 */
 type AngleClassLike interface {
 	// Constructor Methods
@@ -985,9 +994,9 @@ interface:
 // INSTANCE DECLARATIONS
 
 /*
-AngleLike is an instance interface that declares the complete set of attributes,
-abstractions and methods that must be supported by each instance of a concrete
-angle-like class.
+AngleLike is an instance interface that declares the complete set of
+principal, attribute and aspect methods that must be supported by each
+instance of a concrete angle-like class.
 */
 type AngleLike interface {
 	// Principal Methods
@@ -1028,8 +1037,8 @@ showing the instance interface declared for our `Association[K, V]` class:
 
 /*
 AssociationLike[K comparable, V any] is an instance interface that declares the
-complete set of instance attributes, abstractions and methods that must be
-supported by each instance of a concrete association-like class.
+complete set of principal, attribute and aspect methods that must be supported
+by each instance of a concrete association-like class.
 */
 type AssociationLike[K comparable, V any] interface {
 	// Principal Methods
@@ -1059,9 +1068,9 @@ along with the methods that declare its principal interface, for example our
 // INSTANCE DECLARATIONS
 
 /*
-CatalogLike[V any] is an instance interface that declares the
-complete set of instance attributes, abstractions and methods that must be
-supported by each instance of a concrete catalog-like class.
+CatalogLike[V any] is an instance interface that declares the complete set of
+principal, attribute and aspect methods that must be supported by each
+instance of a concrete catalog-like class.
 */
 type CatalogLike[V any] interface {
 	// Principal Methods
@@ -1116,8 +1125,9 @@ Here is a slightly more complex example aspect interface from our
 // ASPECT DECLARATIONS
 
 /*
-Sequential[V any] is an aspect interface that declares a set of method signatures
-that must be supported by each instance of a sequential concrete class.
+Sequential[V any] is an aspect interface that declares a set of method
+signatures that must be supported by each instance of a sequential concrete
+class.
 */
 type Sequential[V any] interface {
 	IsEmpty() bool
@@ -1732,7 +1742,7 @@ func (v *catalog_[V]) GetKeys() Sequential[Identifier] {
 	var array = v.associations_.AsArray()
 	for index, association := range array {
 		var key = association.GetKey()
-		keys.SetValue(Ordinal(uint(index)), key)
+		keys.SetValue(Ordinal(uint64(index)), key)
 	}
 	return keys
 }
@@ -1762,7 +1772,7 @@ func (v *catalog_[V]) SetValue(
 		var index = len(v.keys_)
 		var association = Association[Identifier, V]().Make(key, value)
 		v.keys_[key] = association
-		v.associations_.SetValue(Ordinal(uint(index)), association)
+		v.associations_.SetValue(Ordinal(uint64(index)), association)
 	}
 }
 ```
@@ -1897,6 +1907,15 @@ func (v array_[V]) sortValues(
 	// Synchronize the two Go arrays.
 	copy(values, buffer) // Both Go arrays are now sorted.
 }
+
+func (v array_[V]) mergeArrays(
+	left []V,
+	right []V,
+	merged []V,
+	ranker RankingFunction[V],
+) {
+...
+}
 ```
 This example shows how to include a comment targeting fellow developers
 explaining the algorithm used to implement the sorting of the values.
@@ -1959,6 +1978,8 @@ type angleClass_ struct {
 
 The `Catalog[V]` class example—on the other hand—does use generics:
 ```go
+// Class Structure
+
 type catalogClass_[V any] struct {
 	// Declare the class constants.
 	ranker_ RankingFunction[AssociationLike[Identifier, V]]

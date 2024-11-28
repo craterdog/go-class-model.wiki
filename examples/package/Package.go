@@ -14,7 +14,7 @@
 Package "example" provides...
 
 For detailed documentation on this package refer to the wiki:
-  - https://github.com/craterdog/go-syntax-notation/wiki
+  - https://github.com/craterdog/go-package-example/wiki
 
 This package follows the Crater Dog Technologies™ Go Coding Conventions located
 here:
@@ -81,9 +81,9 @@ type RankingFunction[V any] func(
 // CLASS DECLARATIONS
 
 /*
-AngleClassLike is a class interface that declares the set of class constants,
-constructors and functions that must be supported by each angle-like concrete
-class.
+AngleClassLike is a class interface that declares the complete set of class
+constructors, constants and functions that must be supported by each concrete
+angle-like class.
 */
 type AngleClassLike interface {
 	// Constructor Methods
@@ -112,7 +112,7 @@ type AngleClassLike interface {
 
 /*
 ArrayClassLike[V any] is a class interface that declares the complete set of
-class constants, constructors and functions that must be supported by each
+class constructors, constants and functions that must be supported by each
 concrete array-like class.
 */
 type ArrayClassLike[V any] interface {
@@ -136,7 +136,7 @@ type ArrayClassLike[V any] interface {
 
 /*
 AssociationClassLike[K comparable, V any] is a class interface that declares
-the complete set of class constants, constructors and functions that must be
+the complete set of class constructors, constants and functions that must be
 supported by each concrete association-like class.
 */
 type AssociationClassLike[K comparable, V any] interface {
@@ -149,7 +149,7 @@ type AssociationClassLike[K comparable, V any] interface {
 
 /*
 CatalogClassLike[V any] is a class interface that declares the complete set of
-class constants, constructors and functions that must be supported by each
+class constructors, constants and functions that must be supported by each
 concrete catalog-like class.
 
 The following functions are supported:
@@ -193,9 +193,9 @@ type CatalogClassLike[V any] interface {
 // INSTANCE DECLARATIONS
 
 /*
-AngleLike is an instance interface that declares the complete set of attributes,
-abstractions and methods that must be supported by each instance of a concrete
-angle-like class.
+AngleLike is an instance interface that declares the complete set of
+principal, attribute and aspect methods that must be supported by each
+instance of a concrete angle-like class.
 */
 type AngleLike interface {
 	// Principal Methods
@@ -209,7 +209,7 @@ type AngleLike interface {
 
 /*
 ArrayLike[V any] is an instance interface that declares the complete set of
-instance attributes, abstractions and methods that must be supported by each
+principal, attribute and aspect methods that must be supported by each
 instance of a concrete array-like class.
 
 An array-like class maintains a fixed length indexed sequence of values.  Each
@@ -233,8 +233,8 @@ type ArrayLike[V any] interface {
 
 /*
 AssociationLike[K comparable, V any] is an instance interface that declares the
-complete set of instance attributes, abstractions and methods that must be
-supported by each instance of a concrete association-like class.
+complete set of principal, attribute and aspect methods that must be supported
+by each instance of a concrete association-like class.
 */
 type AssociationLike[K comparable, V any] interface {
 	// Principal Methods
@@ -250,7 +250,7 @@ type AssociationLike[K comparable, V any] interface {
 
 /*
 CatalogLike[V any] is an instance interface that declares the complete set of
-instance attributes, abstractions and methods that must be supported by each
+principal, attribute and aspect methods that must be supported by each
 instance of a concrete catalog-like class.
 */
 type CatalogLike[V any] interface {
@@ -266,17 +266,17 @@ type CatalogLike[V any] interface {
 // ASPECT DECLARATIONS
 
 /*
-Accessible[V any] is an aspect interface that declares a set of method signatures
-that must be supported by each instance of an accessible concrete class.  The
-values in an accessible class are accessed using indices. The indices of an
-accessible class are ORDINAL rather than ZERO based—which never really made
-sense except for pointer offsets:
+Accessible[V any] is an aspect interface that declares a set of method
+signatures that must be supported by each instance of an accessible concrete
+class.  The values in an accessible class are accessed using indices. The
+indices of an accessible class are ORDINAL rather than ZERO based—which never
+really made sense except for pointer offsets:
 
 |      1           2           3             N      |
 |  [value 1] . [value 2] . [value 3] ... [value N]  |
 
-Because the indices are ordinal the range of allowed indices for a collection is
-[1..N] instead of [0..N-1].
+Because the indices are ordinal the range of allowed indices for a collection
+is [1..N] instead of [0..N-1].
 */
 type Accessible[V any] interface {
 	GetValue(
@@ -325,8 +325,9 @@ type Continuous interface {
 }
 
 /*
-Sequential[V any] is an aspect interface that declares a set of method signatures
-that must be supported by each instance of a sequential concrete class.
+Sequential[V any] is an aspect interface that declares a set of method
+signatures that must be supported by each instance of a sequential concrete
+class.
 */
 type Sequential[V any] interface {
 	IsEmpty() bool
@@ -335,9 +336,9 @@ type Sequential[V any] interface {
 }
 
 /*
-Updatable[V any] is an aspect interface that declares a set of method signatures
-that must be supported by each instance of an updatable concrete class.  It uses
-the same indexing scheme as the Accessible[V any] interface.
+Updatable[V any] is an aspect interface that declares a set of method
+signatures that must be supported by each instance of an updatable concrete
+class.  It uses the same indexing scheme as the Accessible[V any] interface.
 */
 type Updatable[V any] interface {
 	SetValue(
