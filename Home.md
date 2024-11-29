@@ -290,7 +290,7 @@ For a detailed look at the code generation capabilities click
 [here](https://github.com/craterdog/go-development-tools/wiki).
 
 We now take a look—in much more detail—at each concept that makes up our
-class-based approach—starting with the Go modules themselves.
+class-based approach starting with the Go modules themselves.
 
 ## Modules
 A module is the most coarse grained concept in Go. It is maintained as a unit
