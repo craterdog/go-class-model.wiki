@@ -278,11 +278,12 @@ standards.  The high-level process is as follows:
    * aspect declaration
 1. Generate the `Module.go` file in the `v2/` directory based on the
    `Package.go` files in the subdirectories.
-1. Add any global functions that use the declarations in the packages to the
-   newly generated `Module.go` file.
-1. Generate the concrete class files within each package directory based on
-   the corresponding `Package.go` file.
-1. Add in the method implementations needed to implement the public methods
+1. Add a description of the module—and any global functions that use the
+   declarations in the packages—to the newly generated `Module.go` file.
+1. Generate templates for the concrete class files within each package directory
+   based on the corresponding `Package.go` file.
+1. Add in any class constant and instance attribute initializations required,
+   and the method implementations needed to implement the public methods
    exported by each class.
 
 For a detailed look at the code generation capabilities click
