@@ -15,10 +15,10 @@ This document:
 
 ## Overview
 This document defines the coding conventions and idioms that are used in all
-_Crater Dog Technologies™_ (aka "craterdog") Go modules.  It also describes how
-to use a code generation tool to generate the concrete class implementations for
-each abstract class declared in a `Package.go` file for the Go package providing
-the classes.
+_Crater Dog Technologies™_ (aka "craterdog") `github` projects.  It also
+describes how to use a code generation tool to generate the concrete class
+implementations for each abstract class declared in a `Package.go` file for the
+Go package providing the classes.
 
 ⚠️  This alert symbol is used throughout the document to highlight novel concepts
 and to point out places where our coding conventions differ from the conventions
