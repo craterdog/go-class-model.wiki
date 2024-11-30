@@ -456,7 +456,7 @@ We can simplify this by "promoting" the type declarations and class constructors
 to the module-level.  Then a single import of the module path will suffice:
 ```go
 import (
-	cla "github.com/craterdog/go-class-model/v5"
+	mod "github.com/craterdog/go-class-model/v5"
 )
 ```
 The next few sections describe how package promotion works.
@@ -590,7 +590,7 @@ and is a function rather than a method which makes calling it simpler, for
 example:
 ```go
 import (
-	cla "github.com/craterdog/go-class-model/v5"
+	mod "github.com/craterdog/go-class-model/v5"
 )
 
 	// Define the arguments.
