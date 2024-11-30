@@ -25,7 +25,7 @@ exports to the module-level.
 ### Coding Conventions
 The `Module.go` file, `Package.go` files, and each of the concrete class
 implementation files follow the _Crater Dog Technologies™_ (aka "craterdog")
-coding conventions documented [here](Conventions).  The classes defined in this
+coding conventions documented [here](Coding-Conventions).  The classes defined in this
 `github` [project](https://github.com/craterdog/go-class-model) can be used to
 _parse_, _validate_ and _format_ your `Package.go` files to ensure that they
 conform to the coding conventions.
