@@ -77,4 +77,4 @@ if err != nil {
 ```
 
 The "sidebar" in the upper right corner [↗️](Home) of your screen provides quick
-access to these topics.
+access to these topics including an example `Package.go` file.
