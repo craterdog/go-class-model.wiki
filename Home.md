@@ -38,5 +38,43 @@ up the development process.  For a detailed look at the code generation
 capabilities click
 [here](https://github.com/craterdog/go-development-tools/wiki).
 
+### Getting Started
+Before you can take advantage of the code generation you will need to define the
+`Package.go` files containing the class model for your project.  Once you have
+defined these files, this `github` project can be used to parse, validate and
+format your `Package.go` files each located in their own package directory under
+the root directory.
+```go
+import (
+	cla "github.com/craterdog/go-class-model/v5"
+	osx "os"
+)
+
+// Read in the class model.
+var packageName = "example"
+var modelFile = "./" + packageName + "/Package.go"
+var bytes, err = osx.ReadFile(modelFile)
+if err != nil {
+	panic(err)
+}
+var source = string(bytes)
+
+// Parse the class model into its abstract syntax tree (AST).
+var model = cla.ParseSource(source)
+
+// Validate the class model.
+cla.ValidateModel(model)
+
+// Format the class model.
+source = cla.FormatModel(model)
+
+// Write back out the canonically class model.
+bytes = []byte(source)
+err = osx.WriteFile(modelFile, bytes, 0644)
+if err != nil {
+	panic(err)
+}
+```
+
 The "sidebar" in the upper right corner [↗️](Home) of your screen provides quick
 access to these topics.
