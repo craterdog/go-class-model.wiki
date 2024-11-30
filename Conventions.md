@@ -27,10 +27,9 @@ Go language may want to focus their attention on the sections highlighted in
 this manner.
 
 The Go programming language is fairly simple and runs efficiently on most
-platforms. But it is a low-level language like C—so we define an additional,
-higher-level, class-based model on top of the basic Go _type_, _interface_,
-_method_ and _function_ language constructs to make it easier to write and
-maintain good Go code:
+platforms.  But it is a low-level language like C—so we define a higher-level,
+class-based model on top of the basic Go `type`, `struct`, `interface`, and
+`func` language constructs to make it easier to write and maintain good Go code:
  * A _class declaration_ declares the set of methods that allow access to all
    class-level constructors, constants and functions so that there wont be any
    name collisions between classes declared within the same package.
