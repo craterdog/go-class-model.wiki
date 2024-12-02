@@ -78,3 +78,14 @@ if err != nil {
 
 The "sidebar" in the upper right corner [↗️](Home) of your screen provides quick
 access to these topics including an example `Package.go` file.
+
+### Under the Hood
+The package structure for this `github` project is as follows:
+![Package Structure](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/Packages.jpg)
+
+The class model for the `grammar` package is:
+![Grammar Package](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/Grammar.jpg)
+
+And the universal constructors and global functions for the `module` package are:
+![Module Package](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/Module.jpg)
+
