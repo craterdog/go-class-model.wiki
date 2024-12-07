@@ -210,7 +210,7 @@ exports to the module-level.
 a typical Go module as follows:
  * `/Module.go`
    * type aliases
-   * universal constructors
+   * default constructors
    * global functions
  * `/<package>/Package.go`
    * type declarations
@@ -391,7 +391,7 @@ go-example-module/
 		...
 ```
 The `Module.go` file contains the promoted type declarations from the contained
-packages, universal constructor functions for the classes declared in those
+packages, default constructor functions for the classes declared in those
 packages, and any additional global functions that use the class declarations.
 Here is a simple example of the structure of a `Module.go` file:
 ```go
@@ -415,7 +415,7 @@ Here is a simple example of the structure of a `Module.go` file:
 └──────────────────────────────────────────────────────────────────────────────┘
 
 Package "module" declares type aliases for the commonly used types declared in
-the packages contained in this module.  It also provides a universal constructor
+the packages contained in this module.  It also provides a default constructor
 for each commonly used class that is exported by the module.  Each constructor
 delegates the actual construction process to its corresponding concrete class
 declared in the corresponding package contained within this module.
@@ -433,7 +433,7 @@ import (
 // TYPE ALIASES
 ...
 
-// UNIVERSAL CONSTRUCTORS
+// DEFAULT CONSTRUCTORS
 ...
 
 // GLOBAL FUNCTIONS
@@ -518,76 +518,39 @@ However, declaring type aliases in our `Module.go` file—that can be used
 anywhere in our code where the aliased type can be used—is exactly what we want
 when we are "promoting" a package-level type to a module-level type.
 
-#### Universal Constructors
+#### Default Constructors
 The actual constructors for a concrete class defined in a module package are
 methods which operate on a concrete class object.  A single class may have
 multiple constructor methods—each of which takes a different list of arguments.
 
 ⚠️  We can make the concrete classes easier to instantiate by defining a single,
-universal constructor function—for each concrete class—in the `Module.go` file.
-This universal constructor validates the arguments passed in before delegating
-the construction process to the actual concrete class constructor defined in a
-package.
+default constructor function—for each concrete class—in the `Module.go` file.
+This default constructor delegates the construction process to the actual
+concrete class default constructor defined in a package.
 
 Here is a simple example using the type aliases declared above:
 ```go
-// UNIVERSAL CONSTRUCTORS
+// DEFAULT CONSTRUCTORS
 
 // Grammar
 
-func Token(arguments ...any) TokenLike {
-	// Analyze the arguments.
-	var argumentTypes string
-	for _, argument := range arguments {
-		switch actual := argument.(type) {
-		case uint:
-			argumentTypes += "uint, "
-		case TokenType:
-			argumentTypes += "TokenType, "
-		case string:
-			argumentTypes += "string, "
-		default:
-			var message = fmt.Sprintf(
-				"An unexpected argument type was passed into the Token constructor: %v of type %T",
-				argument,
-				actual,
-			)
-			panic(message)
-		}
-	}
-	var length = len(argumentTypes)
-	if length > 0 {
-		// Remove the trailing comma and space.
-		argumentTypes = argumentTypes[:length-2]
-	}
-
-	// Call the corresponding constructor.
-	var instance_ TokenLike
-	switch argumentTypes {
-	case "uint, uint, TokenType, string":
-		var line = arguments[0].(uint)
-		var position = arguments[1].(uint)
-		var type_ = arguments[2].(TokenType)
-		var value = arguments[3].(string)
-		instance_ = gra.Token().Make(
-			line,
-			position,
-			type_,
-			value,
-		)
-	default:
-		var message = fmt.Sprintf(
-			"No Token constructor matching the arguments was found: %v\n",
-			arguments,
-		)
-		panic(message)
-	}
-	return instance_
+func Token(
+	line uint,
+	position uint,
+	type_ TokenType,
+	value string,
+) TokenLike {
+	return gra.TokenClass().Make(
+		line,
+		position,
+		type_,
+		value,
+	)
 }
 ```
-This universal constructor pattern can handle any number of arguments passed in
-and is a function rather than a method which makes calling it simpler, for
-example:
+This default constructor pattern handles the correct number of arguments being
+passed in and is a function rather than a method which makes calling it simpler,
+for example:
 ```go
 import (
 	mod "github.com/craterdog/go-class-model/v5"
@@ -600,7 +563,7 @@ import (
 	var value = "/* Hello World! */"
 
 	// Call the constructor.
-	var token = cla.Token(line, position, type_, value)
+	var token = mod.Token(line, position, type_, value)
 ```
 ⚠️  Notice that since `type` is a Go keyword, we append an underscore to the
 parameter name.  We use this approach consistently for any identifiers that
@@ -628,7 +591,7 @@ func ParseSource(
 	return parser.ParseSource(source)
 }
 ```
-In each case, an _instance_ of the class is created using the universal
+In each case, an _instance_ of the class is created using the default
 constructor and then a method is called on that instance.
 
 ⚠️  Since global functions tend to be custom made for a specific purpose, they
@@ -1186,7 +1149,7 @@ must begin with an _uppercase_ letter.  Each concrete class implementation
 should reside in its own file within the package directory with the same name as
 the class, but starting with a _lowercase_ letter.
 
-⚠️  Since a universal constructor for each class is promoted to the module-level,
+⚠️  Since a default constructor for each class is promoted to the module-level,
 you should never have the same class name in two different packages _within_
 the same module.  It is fine to have the same class name across _different_
 modules, however.
@@ -1288,19 +1251,19 @@ Here is an example of the access function for our example `Angle` class:
 
 // Access Function
 
-func Angle() AngleClassLike {
-	return angleReference()
+func AngleClass() AngleClassLike {
+	return angleClassReference()
 }
 ```
-⚠️  In this example `angleReference()` is a protected function that returns a
-reference of type `*angleClass_` to the protected class structure.  But since
+⚠️  In this example `angleClassReference()` is a protected function that returns
+a reference of type `*angleClass_` to the protected class structure.  But since
 the access function returns it as an `AngleClassLike` class interface, the
 protected structure—which implements the class interface—is protected while
 allowing access to the public constructors, constants and functions for the
 class.  And, since the interface to the protected structure is read-only, there
 are no issues with multi-threaded applications.
 
-The reason for using a protected `angleReference()` function to return a
+The reason for using a protected `angleClassReference()` function to return a
 reference to the class is that the implementations for generic and non-generic
 classes differ significantly—as we will see [later](#protected-interface) in
 this document.  This moves those differences into the protected interface
@@ -1313,8 +1276,8 @@ for a generics based class like our `Catalog[V]` class looks similar:
 
 // Access Function
 
-func Catalog[V any]() CatalogClassLike[V] {
-	return catalogReference[V]()
+func CatalogClass[V any]() CatalogClassLike[V] {
+	return catalogClassReference[V]()
 }
 ```
 In this case the type of the returned reference is `*catalogClass_[V]`.
@@ -1569,7 +1532,7 @@ concrete class implementation:
 // Principal Methods
 
 func (v angle_) GetClass() AngleClassLike {
-	return angleReference()
+	return angleClassReference()
 }
 
 func (v angle_) GetIntrinsic() float64 {
@@ -1831,7 +1794,7 @@ This private _class_ method is used in the implementation of the `Angle`
 concrete class's `angle.AsNormalized()` aspect _instance_ method:
 ```go
 func (v angle_) AsNormalized() AngleLike {
-	var angle = angleReference().normalizeValue(v.GetIntrinsic())
+	var angle = angleClassReference().normalizeValue(v.GetIntrinsic())
 	return angle_(angle)
 }
 ```
@@ -2000,17 +1963,17 @@ The first example is from our `Angle` class:
 ```go
 // Class Reference
 
-func angleReference() *angleClass_ {
-	return angleReference_
+func angleClassReference() *angleClass_ {
+	return angleClassReference_
 }
 
-var angleReference_ = &angleClass_{
+var angleClassReference_ = &angleClass_{
 	// Initialize the class constants.
 	pi_:  angle_(mat.Pi),
 	tau_: angle_(2.0 * mat.Pi),
 }
 ```
-The `angleReference()` function simply returns a reference to a protected,
+The `angleClassReference()` function simply returns a reference to a protected,
 shared class structure containing the initialized class constants.
 
 But what about a class that uses generics?  There needs to be a different shared
@@ -2103,7 +2066,7 @@ The resulting concepts from the class-based model are neatly grouped into three
 exported namespaces:
  * [Modules](#modules)
    * [Type Aliases](#type-aliases)
-   * [Universal Constructors](#universal-constructors)
+   * [Default Constructors](#default-constructors)
    * [Global Functions](#global-functions)
  * [Packages](#packages)
    * [Type Declarations](#type-declarations)
