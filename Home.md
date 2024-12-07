@@ -46,34 +46,27 @@ format your `Package.go` files each located in their own package directory under
 the root directory.
 ```go
 import (
-	cla "github.com/craterdog/go-class-model/v5"
+	mod "github.com/craterdog/go-class-model/v5"
+	uti "github.com/craterdog/go-missing-utilities/v2"
 	osx "os"
 )
 
 // Read in the class model.
 var packageName = "example"
 var modelFile = "./" + packageName + "/Package.go"
-var bytes, err = osx.ReadFile(modelFile)
-if err != nil {
-	panic(err)
-}
-var source = string(bytes)
+var source = uti.ReadFile(modelFile)
 
 // Parse the class model into its abstract syntax tree (AST).
-var model = cla.ParseSource(source)
+var model = mod.ParseSource(source)
 
 // Validate the class model.
-cla.ValidateModel(model)
+mod.ValidateModel(model)
 
 // Format the class model.
-source = cla.FormatModel(model)
+source = mod.FormatModel(model)
 
 // Write back out the canonically class model.
-bytes = []byte(source)
-err = osx.WriteFile(modelFile, bytes, 0644)
-if err != nil {
-	panic(err)
-}
+uti.WriteFile(modelFile, source)
 ```
 
 The "sidebar" in the upper right corner [↗️](Home) of your screen provides quick
@@ -86,6 +79,6 @@ The package structure for this `github` project is as follows:
 The class model for the `grammar` package is:
 ![Grammar Package](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/Grammar.jpg)
 
-And the universal constructors and global functions for the `module` package are:
+And the default constructors and global functions for the `module` package are:
 ![Module Package](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/Module.jpg)
 
