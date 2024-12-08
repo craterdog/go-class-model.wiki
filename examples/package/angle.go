@@ -21,8 +21,8 @@ import (
 
 // Access Function
 
-func Angle() AngleClassLike {
-	return angleReference()
+func AngleClass() AngleClassLike {
+	return angleClassReference()
 }
 
 // Constructor Methods
@@ -88,7 +88,7 @@ func (c *angleClass_) Tangent(
 // Principal Methods
 
 func (v angle_) GetClass() AngleClassLike {
-	return angleReference()
+	return angleClassReference()
 }
 
 func (v angle_) GetIntrinsic() float64 {
@@ -104,7 +104,8 @@ func (v angle_) IsZero() bool {
 // Angular Methods
 
 func (v angle_) AsNormalized() AngleLike {
-	var angle = angleReference().normalizeValue(v.GetIntrinsic())
+	var Angle = angleClassReference()
+	var angle = Angle.normalizeValue(v.GetIntrinsic())
 	return angle_(angle)
 }
 
@@ -112,7 +113,8 @@ func (v angle_) InUnits(
 	units Units,
 ) float64 {
 	var total float64
-	var base = Angle().Tau().GetIntrinsic()
+	var Angle = AngleClass()
+	var base = Angle.Tau().GetIntrinsic()
 	switch units {
 	case Degrees:
 		total = 360.0
@@ -162,11 +164,11 @@ type angleClass_ struct {
 
 // Class Reference
 
-func angleReference() *angleClass_ {
-	return angleReference_
+func angleClassReference() *angleClass_ {
+	return angleClassReference_
 }
 
-var angleReference_ = &angleClass_{
+var angleClassReference_ = &angleClass_{
 	// Initialize the class constants.
 	pi_:  angle_(mat.Pi),
 	tau_: angle_(2.0 * mat.Pi),

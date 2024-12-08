@@ -21,8 +21,8 @@ import (
 
 // Access Function
 
-func Array[V any]() ArrayClassLike[V] {
-	return arrayReference[V]()
+func ArrayClass[V any]() ArrayClassLike[V] {
+	return arrayClassReference[V]()
 }
 
 // Constructor Methods
@@ -74,7 +74,7 @@ func (c *arrayClass_[V]) Merge(
 // Principal Methods
 
 func (v array_[V]) GetClass() ArrayClassLike[V] {
-	return arrayReference[V]()
+	return arrayClassReference[V]()
 }
 
 func (v array_[V]) GetIntrinsic() []V {
@@ -259,7 +259,7 @@ type arrayClass_[V any] struct {
 var arrayMap_ = map[string]any{}
 var arrayMutex_ syn.Mutex
 
-func arrayReference[V any]() *arrayClass_[V] {
+func arrayClassReference[V any]() *arrayClass_[V] {
 	// Generate the name of the bound class type.
 	var class *arrayClass_[V]
 	var name = fmt.Sprintf("%T", class)

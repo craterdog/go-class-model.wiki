@@ -22,15 +22,16 @@ import (
 
 // Access Function
 
-func Catalog[V any]() CatalogClassLike[V] {
-	return catalogReference[V]()
+func CatalogClass[V any]() CatalogClassLike[V] {
+	return catalogClassReference[V]()
 }
 
 // Constructor Methods
 
 func (c *catalogClass_[V]) Make() CatalogLike[V] {
+	var Array = ArrayClass[AssociationLike[Identifier, V]]()
 	var keys = map[Identifier]AssociationLike[Identifier, V]{}
-	var associations = Array[AssociationLike[Identifier, V]]().MakeWithSize(16)
+	var associations = Array.MakeWithSize(16)
 	var instance = &catalog_[V]{
 		keys_:         keys,
 		associations_: associations,
@@ -110,11 +111,12 @@ func (c *catalogClass_[V]) Merge(
 // Principal Methods
 
 func (v *catalog_[V]) GetClass() CatalogClassLike[V] {
-	return catalogReference[V]()
+	return catalogClassReference[V]()
 }
 
 func (v *catalog_[V]) SortValues() {
-	var ranker = catalogReference[V]().ranker_
+	var Catalog = catalogClassReference[V]()
+	var ranker = Catalog.ranker_
 	v.associations_.SortValuesWithRanker(ranker)
 }
 
@@ -123,8 +125,9 @@ func (v *catalog_[V]) SortValues() {
 // Associative[Identifier, V] Methods
 
 func (v *catalog_[V]) GetKeys() Sequential[Identifier] {
+	var Array = ArrayClass[Identifier]()
 	var size = v.associations_.GetSize()
-	var keys = Array[Identifier]().MakeWithSize(size)
+	var keys = Array.MakeWithSize(size)
 	var array = v.associations_.AsArray()
 	for index, association := range array {
 		var key = association.GetKey()
@@ -155,8 +158,9 @@ func (v *catalog_[V]) SetValue(
 		association.SetValue(value)
 	} else {
 		// Add the new association to the catalog.
+		var Association = AssociationClass[Identifier, V]()
 		var index = len(v.keys_)
-		var association = Association[Identifier, V]().Make(key, value)
+		var association = Association.Make(key, value)
 		v.keys_[key] = association
 		v.associations_.SetValue(Ordinal(uint64(index)), association)
 	}
@@ -204,7 +208,7 @@ type catalogClass_[V any] struct {
 var catalogMap_ = map[string]any{}
 var catalogMutex_ syn.Mutex
 
-func catalogReference[V any]() *catalogClass_[V] {
+func catalogClassReference[V any]() *catalogClass_[V] {
 	// Generate the name of the bound class type.
 	var class *catalogClass_[V]
 	var name = fmt.Sprintf("%T", class)

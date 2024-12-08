@@ -1797,7 +1797,8 @@ This private _class_ method is used in the implementation of the `Angle`
 concrete class's `angle.AsNormalized()` aspect _instance_ method:
 ```go
 func (v angle_) AsNormalized() AngleLike {
-	var angle = angleClassReference().normalizeValue(v.GetIntrinsic())
+	var Angle = angleClassReference()
+	var angle = Angle.normalizeValue(v.GetIntrinsic())
 	return angle_(angle)
 }
 ```
