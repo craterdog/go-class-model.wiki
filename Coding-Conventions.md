@@ -559,7 +559,7 @@ import (
 	// Define the arguments.
 	var line uint = 17
 	var position uint = 23
-	var type_ = CommentToken
+	var type_ = mod.CommentToken
 	var value = "/* Hello World! */"
 
 	// Call the constructor.
@@ -612,7 +612,7 @@ In this example, the module name is "github.com/craterdog/go-class-model/v5" and
 the package name is "grammar".  The short-hand notation for referencing this
 package in the code is "gra", for example:
 ```go
-	var formatter = gra.Formatter().Make()
+	var formatter = gra.FormatterClass().Make()
 ```
 In this example, we use the shorthand "gra." prefix to reference the class
 access function for the formatter class and then call the default constructor
@@ -682,6 +682,7 @@ its _application programming interface_ (API).  For example:
 │              This "Package.go" file was automatically generated.             │
 │                     Any updates to it may be overwritten.                    │
 └──────────────────────────────────────────────────────────────────────────────┘
+
 Package "grammar" provides the following grammar classes that operate on the
 abstract syntax tree (AST) for this module:
   - Token captures the attributes associated with a parsed token.
@@ -927,7 +928,7 @@ The following code demonstrates the use of the `Angle` concrete class which
 implements the `AngleClassLike` class interface:
 ```go
 	// Retrieve the angle class using a class access function.
-	var Angle = Angle()
+	var Angle = AngleClass()
 
 	// Retrieve a class constant using a class method.
 	var pi = Angle.Pi()
@@ -1342,7 +1343,7 @@ A code module that depends on the `Angle` class can construct new instances as
 follows:
 ```go
 	// Retrieve the angle class reference.
-	var Angle = Angle()
+	var Angle = AngleClass()
 
 	// Construct new instances of angles.
 	var angle = Angle.Make(5.12)
@@ -1421,7 +1422,7 @@ Any Go code module that is dependent upon the `Angle` class will access its
 constants like this:
 ```go
 	// Call the class access function.
-	var Angle = Angle()
+	var Angle = AngleClass()
 
 	// Access the class constant values.
 	var pi  = Angle.Pi()
@@ -1478,7 +1479,7 @@ Any code module that is dependent upon the `Array[V]` class would utilize
 this class function by doing something like this:
 ```go
 	// Call the class access function.
-	var Array = Array[string]()
+	var Array = ArrayClass[string]()
 
 	// Create a couple arrays.
 	var first = Array.MakeFromArray(
@@ -1579,7 +1580,7 @@ implementation of the `Array[V]` class:
 // Principal Methods
 
 func (v array_[V]) GetClass() ArrayClassLike[V] {
-	return arrayReference[V]()
+	return arrayClassReference[V]()
 }
 
 func (v array_[V]) GetIntrinsic() []V {
@@ -1702,8 +1703,9 @@ The next example shows how the `Catalog[V]` concrete class implements the
 // Associative[Identifier, V] Methods
 
 func (v *catalog_[V]) GetKeys() Sequential[Identifier] {
+	var Array = ArrayClass[Identifier]()
 	var size = v.associations_.GetSize()
-	var keys = Array[Identifier]().MakeWithSize(size)
+	var keys = Array.MakeWithSize(size)
 	var array = v.associations_.AsArray()
 	for index, association := range array {
 		var key = association.GetKey()
@@ -1734,9 +1736,10 @@ func (v *catalog_[V]) SetValue(
 		association.SetValue(value)
 	} else {
 		// Add the new association to the catalog.
-		var index = len(v.keys_)
-		var association = Association[Identifier, V]().Make(key, value)
+		var Association = AssociationClass[Identifier, V]()
+		association = Association.Make(key, value)
 		v.keys_[key] = association
+		var index = len(v.keys_)
 		v.associations_.SetValue(Ordinal(uint64(index)), association)
 	}
 }
@@ -1798,8 +1801,8 @@ func (v angle_) AsNormalized() AngleLike {
 	return angle_(angle)
 }
 ```
-Since this is a _class_ method it could also be used in a class constructor
-method to normalize the intrinsic value passed in before setting it:
+Since `normalizeValue()` is a _class_ method it could also be used in a class
+constructor method to normalize the intrinsic value passed in before setting it:
 ```go
 func (c *angleClass_) Make(
 	intrinsic float64,
@@ -1986,7 +1989,7 @@ for the class.  The second example shows how we accomplish this for the
 var catalogMap_ = map[string]any{}
 var catalogMutex_ syn.Mutex
 
-func catalogReference[V any]() *catalogClass_[V] {
+func catalogClassReference[V any]() *catalogClass_[V] {
 	// Generate the name of the bound class type.
 	var class *catalogClass_[V]
 	var name = fmt.Sprintf("%T", class)
@@ -2044,7 +2047,7 @@ a reference to a specific type of catalog class—say for `int` values—and use
 to create and modify a catalog, we do the following:
 ```go
 	// Retrieve a specific catalog class.
-	var Catalog = Catalog[int]()
+	var Catalog = CatalogClass[int]()
 
 	// Create a new catalog.
 	var catalog = Catalog.Make()
