@@ -1,7 +1,7 @@
 <img src="https://craterdog.com/images/CraterDog.png" width="50%">
 
 ## Overview
-This `github` project defines—and helps enforce—[coding conventions](Coding-Conventions)
+This `github` project defines—and helps enforce—[Coding Conventions](Coding-Conventions)
 that are used in all _Crater Dog Technologies™_ (aka "craterdog") Go modules.
 The Go programming language is fairly simple and runs efficiently on most
 platforms.  But it is a low-level language like C—so we define a higher-level,
