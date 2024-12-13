@@ -129,6 +129,15 @@ func (v angle_) InUnits(
 	return angle
 }
 
+func (v angle_) GetParts() (
+	x float64,
+	y float64,
+) {
+	x = mat.Cos(v.GetIntrinsic())
+	y = mat.Sin(v.GetIntrinsic())
+	return
+}
+
 // PROTECTED INTERFACE
 
 // Private Methods

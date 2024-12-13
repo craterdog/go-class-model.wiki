@@ -786,7 +786,7 @@ type Identifier string
 
 /*
 Ordinal is a constrained type representing an ordinal number in the range [1..∞).
-The value `0` is used to represent infinity.
+The value 0 is used to represent infinity.
 */
 type Ordinal uint64
 ```
@@ -944,6 +944,7 @@ implements the `AngleClassLike` class interface:
 	var normalized = angle.AsNormalized()
 	var degrees = angle.InUnits(Degrees)
 	var radians = angle.InUnits(Radians)
+	var x, y = angle.GetParts()
 ```
 This example takes advantage of a `Units` enumerated type declared in the
 `Package.go` file.  The example also shows instance methods being called.  For
@@ -1079,11 +1080,16 @@ type Angular interface {
 	InUnits(
 		units Units,
 	) float64
+	GetParts() (
+		x float64,
+		y float64,
+	)
 }
 ```
 The interface declares only a subset of the instance methods required by the
 class's full instance interface.  And, as required, this aspect interface
 depends exclusively upon abstract interfaces and intrinsic Go data types.
+Note the form of the multi-value result for the `GetParts()` method declaration.
 
 Here is a slightly more complex example aspect interface from our
 `Catalog[V]` instance interface example:
@@ -1671,7 +1677,52 @@ group these aspect method implementations together with a separate section for
 each aspect.  The section name for each aspect is the aspect name and the aspect
 sections should be alphabetized to make it easier to find a specific section.
 
-Our first example shows how the `Array[V]` concrete class implements the
+Our first example shows how the `Angle` concrete class implements the `Angular`
+aspect interface:
+```go
+// Angular Methods
+
+func (v angle_) AsNormalized() AngleLike {
+	var Angle = angleClassReference()
+	var angle = Angle.normalizeValue(v.GetIntrinsic())
+	return angle_(angle)
+}
+
+func (v angle_) InUnits(
+	units Units,
+) float64 {
+	var total float64
+	var Angle = AngleClass()
+	var base = Angle.Tau().GetIntrinsic()
+	switch units {
+	case Degrees:
+		total = 360.0
+	case Radians:
+		total = base
+	case Gradians:
+		total = 400.0
+	default:
+		panic("Unknown units for an angle.")
+	}
+	var angle = total * v.GetIntrinsic() / base
+	return angle
+}
+
+func (v angle_) GetParts() (
+	x float64,
+	y float64,
+) {
+	x = mat.Cos(v.GetIntrinsic())
+	y = mat.Sin(v.GetIntrinsic())
+	return
+}
+```
+⚠️  Notice that the `AsNormalized()` method implementation uses a private
+`normalizeValue(value float64)` method which we will see later in this document.
+Also, since the `GetParts()` method has named multi-value results, those results
+are declared implicitly and can be returned automatically.
+
+Our next example shows how the `Array[V]` concrete class implements the
 `Sequential[V]` aspect interface:
 ```go
 // Sequential[V] Methods
@@ -1696,7 +1747,7 @@ method transforms the state of an instance value into a different type of value.
 The name of a transformer method always begins with "As" followed by the desired
 type name.
 
-The next example shows how the `Catalog[V]` concrete class implements the
+The last example shows how the `Catalog[V]` concrete class implements the
 `Associative[K, V]` aspect interface with the generic `K` type bound to the
 `Identifier` type:
 ```go
