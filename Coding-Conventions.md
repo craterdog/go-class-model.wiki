@@ -210,7 +210,7 @@ exports to the module-level.
 a typical Go module as follows:
  * `/Module.go`
    * type aliases
-   * default constructors
+   * class constructors
    * global functions
  * `/<package>/Package.go`
    * type declarations
@@ -391,7 +391,7 @@ go-example-module/
 		...
 ```
 The `Module.go` file contains the promoted type declarations from the contained
-packages, default constructor functions for the classes declared in those
+packages, class constructor functions for the classes declared in those
 packages, and any additional global functions that use the class declarations.
 Here is a simple example of the structure of a `Module.go` file:
 ```go
@@ -415,10 +415,10 @@ Here is a simple example of the structure of a `Module.go` file:
 └──────────────────────────────────────────────────────────────────────────────┘
 
 Package "module" declares type aliases for the commonly used types declared in
-the packages contained in this module.  It also provides a default constructor
-for each commonly used class that is exported by the module.  Each constructor
-delegates the actual construction process to its corresponding concrete class
-declared in the corresponding package contained within this module.
+the packages contained in this module.  It also provides constructors for each
+commonly used class that is exported by the module.  Each constructor delegates
+the actual construction process to its corresponding concrete class declared in
+the corresponding package contained within this module.
 
 For detailed documentation on this entire module refer to the wiki:
   - https://github.com/craterdog/go-class-model/wiki
@@ -433,7 +433,7 @@ import (
 // TYPE ALIASES
 ...
 
-// DEFAULT CONSTRUCTORS
+// CLASS CONSTRUCTORS
 ...
 
 // GLOBAL FUNCTIONS
@@ -469,7 +469,7 @@ module-level.  Here is an example of some type aliases promoted in our example
 ```go
 // TYPE ALIASES
 
-// Ast
+// ast
 
 type (
 	AbstractionLike          = ast.AbstractionLike
@@ -478,7 +478,7 @@ type (
 	...
 )
 
-// Grammar
+// grammar
 
 type (
 	TokenType = gra.TokenType
@@ -518,29 +518,30 @@ However, declaring type aliases in our `Module.go` file—that can be used
 anywhere in our code where the aliased type can be used—is exactly what we want
 when we are "promoting" a package-level type to a module-level type.
 
-#### Default Constructors
+#### Class Constructors
 The actual constructors for a concrete class defined in a module package are
 methods which operate on a concrete class object.  A single class may have
 multiple constructor methods—each of which takes a different list of arguments.
 
-⚠️  We can make the concrete classes easier to instantiate by defining a single,
-default constructor function—for each concrete class—in the `Module.go` file.
-This default constructor delegates the construction process to the actual
-concrete class default constructor defined in a package.
+⚠️  We can make the concrete classes easier to instantiate by defining a
+module-level constructor function—for each concrete class constructor—in the
+`Module.go` file.  Each constructor function delegates the construction process
+to the actual concrete class constructor defined in a package.
 
-Here is a simple example using the type aliases declared above:
+Here is a simple example of a class constructor function using the type aliases
+declared above:
 ```go
-// DEFAULT CONSTRUCTORS
+// CLASS CONSTRUCTORS
 
-// Grammar
+// grammar/Token
 
 func Token(
 	line uint,
 	position uint,
 	type_ TokenType,
 	value string,
-) TokenLike {
-	return gra.TokenClass().Make(
+) gra.TokenLike {
+	return gra.TokenClass().Token(
 		line,
 		position,
 		type_,
@@ -548,7 +549,7 @@ func Token(
 	)
 }
 ```
-This default constructor pattern handles the correct number of arguments being
+This class constructor pattern handles the correct number of arguments being
 passed in and is a function rather than a method which makes calling it simpler,
 for example:
 ```go
@@ -591,8 +592,8 @@ func ParseSource(
 	return parser.ParseSource(source)
 }
 ```
-In each case, an _instance_ of the class is created using the default
-constructor and then a method is called on that instance.
+In each case, an _instance_ of the class is created using the class constructor
+and then a method is called on that instance.
 
 ⚠️  Since global functions tend to be custom made for a specific purpose, they
 cannot be automatically generated.  Therefore, as part of the re-generation
@@ -612,10 +613,10 @@ In this example, the module name is "github.com/craterdog/go-class-model/v5" and
 the package name is "grammar".  The short-hand notation for referencing this
 package in the code is "gra", for example:
 ```go
-	var formatter = gra.FormatterClass().Make()
+	var formatter = gra.FormatterClass().Formatter()
 ```
 In this example, we use the shorthand "gra." prefix to reference the class
-access function for the formatter class and then call the default constructor
+access function for the formatter class and then call the class constructor
 method on the class.  More about these concepts coming up in the next few
 sections.
 
@@ -642,7 +643,7 @@ Here is an example:
 ```go
 import (
 	fmt "fmt"
-	col "github.com/craterdog/go-collection-framework/v4"
+	col "github.com/craterdog/go-collection-framework/v5"
 	mod "github.com/craterdog/go-class-model/v5"
 	osx "os"
 	str "strings"
@@ -785,18 +786,24 @@ match the following regular expression: [a-zA-Z][a-zA-Z0-9]*
 type Identifier string
 
 /*
-Ordinal is a constrained type representing an ordinal number in the range [1..∞).
-The value 0 is used to represent infinity.
+Ordinal is a constrained type representing an ordinal number in the range
+[1..∞).  The value 0 is used to represent infinity.
 */
 type Ordinal uint64
 ```
 The constrained types are still intrinsic Go data types and can be used anywhere
 the base data type can be used in Go code.  For example:
 ```go
+	// Try out identifiers.
 	var identifier Identifier = "Gopher"
 	var language = identifier[0:2]
+
+	// Try out ordinals.
 	var ordinal Ordinal = 5
 	var six = ordinal + 1
+
+	fmt.Printf("%v %v %v\n", language, identifier, six)
+	// Go Gopher 6
 ```
 A constrained type may also be used as an _enumerated type_.  The constrained type
 specifies the type of each value in the enumerated type.  Our example `Array`
@@ -881,10 +888,10 @@ angle-like class.
 */
 type AngleClassLike interface {
 	// Constructor Methods
-	Make(
+	Angle(
 		intrinsic float64,
 	) AngleLike
-	MakeFromString(
+	AngleFromString(
 		value string,
 	) AngleLike
 
@@ -913,43 +920,46 @@ functions) are declared as methods on the class itself—not on instances of the
 class.  Class methods are similar to the concept of _static_ methods in other,
 object-oriented, languages.
 
-Each constructor name begins with the word "Make" to represent a _verb_ phrase.
-And, since constants are "things", they are named using the name of the constant
-which is a _noun_ phrases.  Each function may be either a noun phrase or a verb
-phrase depending on what it does and what it returns.  The functions in this
-example are each named as nouns for the mathematical concepts they represent.
+Each constructor name begins with its class name since that is what it is
+constructing.  The class name may be followed by qualifiers that provide
+additional context about the arguments that are passed into the constructor.
+
+And, since constants are "things" as well, they are named using the name of the
+constant which is a _noun_ phrases.  Each function may be either a noun phrase
+or a verb phrase depending on what it does and what it returns.  The functions
+in this example are each named as nouns for the mathematical concepts they
+represent.
 
 ⚠️  Notice that the method signatures in the `AngleClassLike` interface all refer
 to the angle instances using the abstract `AngleLike` interface rather than on a
 concrete `Angle` class implementation.  This keeps the interface abstract as
 required by our maxims.
 
-The following code demonstrates the use of the `Angle` concrete class which
-implements the `AngleClassLike` class interface:
+The following code demonstrates the use of the class methods for the `Angle`
+concrete class which implements the `AngleClassLike` class interface:
 ```go
-	// Retrieve the angle class using a class access function.
-	var Angle = AngleClass()
+	// Retrieve the angle class using the class access function.
+	var angleClass = exa.AngleClass()
 
-	// Retrieve a class constant using a class method.
-	var pi = Angle.Pi()
+	// Retrieve the class constants using the class constant methods.
+	var pi = angleClass.Pi()
+	var tau = angleClass.Tau()
 
-	// Call a class constructor using a class method.
-	var angle = Angle.Make(-1.23)
+	// Call the class function methods.
+	var cosineOfTau = angleClass.Cosine(tau)
+	var piOverTwo = angleClass.Angle(pi.GetIntrinsic() / 2.0)
+	var sineOfPiOverTwo = angleClass.Sine(piOverTwo)
+	var piOverThree = angleClass.Angle(pi.GetIntrinsic() / 3.0)
+	var tangentOfPiOverThree = angleClass.Tangent(piOverThree)
+	fmt.Printf(
+		"cosine of tau: %f, sine of pi/2: %f, tangent of pi/3: %f\n",
+		cosineOfTau,
+		sineOfPiOverTwo,
+		tangentOfPiOverThree,
+	)
 
-	// Call some class functions.
-	var sineOfAngle = Angle.Sine(angle)
-	var cosineOfPi = Angle.Cosine(pi)
-
-	// Call some instance methods on the angle.
-	var normalized = angle.AsNormalized()
-	var degrees = angle.InUnits(Degrees)
-	var radians = angle.InUnits(Radians)
-	var x, y = angle.GetParts()
+	// cosine of tau: 1.000000, sine of pi/2: 1.000000, tangent of pi/3: 1.732051
 ```
-This example takes advantage of a `Units` enumerated type declared in the
-`Package.go` file.  The example also shows instance methods being called.  For
-the `Angle` class these methods are specified in the `Angular` aspect interface
-explained later in this document.
 
 #### Instance Declarations
 An instance interface declares the _complete_ set of methods that may be called
@@ -995,6 +1005,33 @@ This declares that all concrete classes that implement it must define all
 methods found in the `Angular` aspect interface as well.  Aspect interfaces will
 be discussed in the [next](#aspect-declarations) section of this document.
 
+The following code demonstrates the use of the instance methods for the `Angle`
+concrete class which also implements the `AngleLike` class interface:
+```go
+	// Retrieve the angle class using the class access function.
+	var angleClass = exa.AngleClass()
+
+	// Retrieve a class constant using a class method.
+	var pi = angleClass.Pi()
+
+	// Call the principal instance methods on the constant.
+	var class = pi.GetClass()
+	var intrinsic = pi.GetIntrinsic()
+	var isZero = pi.IsZero()
+	fmt.Printf(
+		"class: %T, instrinsic: %f, is zero: %v\n",
+		class,
+		intrinsic,
+		isZero,
+	)
+
+	// class: *example.angleClass_, instrinsic: 3.141593, is zero: false
+```
+⚠️  Notice that the actual type returned by the `GetClass()` method is the
+concrete type `*example.angleClass_` rather than the abstract interface
+`AngleClassLike`.  As mentioned earlier, Go interfaces are implicit and
+determined by the methods a class implements rather than declared explicitly.
+
 Let's take a look at an instance declaration that uses the Go `struct` type to
 encapsulate _multiple_ attributes.  An instance interface for a purely
 structural class declares mostly attribute access methods.  Here is an example
@@ -1022,11 +1059,12 @@ type AssociationLike[K comparable, V any] interface {
 This structural instance declaration also includes generics.  It declares the
 required `GetClass()` method but since it manages multiple attributes there is
 no `GetIntrinsic()` method declared.  Instead, there are "getter" and "setter"
-attribute methods declared to manage the attributes for each instance of the
-`Association[K, V]` class.  In this case, the `key` attribute of the association
-is read-only while the `value` attribute is updatable.  Remember that the `key`
-and `value` attributes have generic types `K` and `V` which must be bound to
-actual types when this instance interface is used.
+attribute methods declared to manage the access to the attributes for each
+instance of the `Association[K, V]` class.  In this case, the `key` attribute
+of the association is read-only while the `value` attribute is updatable.
+
+Remember that the `key` and `value` attributes have generic types `K` and `V`
+which must be bound to actual types when this instance interface is used.
 
 And finally, an instance interface may be made up of multiple aspect interfaces
 along with the methods that declare its principal interface, for example our
@@ -1090,6 +1128,34 @@ The interface declares only a subset of the instance methods required by the
 class's full instance interface.  And, as required, this aspect interface
 depends exclusively upon abstract interfaces and intrinsic Go data types.
 Note the form of the multi-value result for the `GetParts()` method declaration.
+
+Since the `Angle` concrete class implements the `Angular` aspect interface we
+can make calls on that instance interface as follows:
+```go
+	// Retrieve the angle class using the class access function.
+	var angleClass = exa.AngleClass()
+
+	// Create an instance of an angle using a class constructor method.
+	var angle = angleClass.Angle(-1.23)
+
+	// Call some instance methods on the angle.
+	var normalized = angle.AsNormalized()
+	var degrees = angle.InUnits(exa.Degrees)
+	var radians = angle.InUnits(exa.Radians)
+	var x, y = angle.GetParts()
+	fmt.Printf(
+		"normalized: %f, degrees: %f, radians: %f, x: %f, y: %f\n",
+		normalized,
+		degrees,
+		radians,
+		x,
+		y,
+	)
+
+	// normalized: 4.712389, degrees: -90.000000, radians: -1.570796, x: 0.000000, y: -1.000000
+```
+This example takes advantage of a `Units` enumerated type declared in the
+`Package.go` file.
 
 Here is a slightly more complex example aspect interface from our
 `Catalog[V]` instance interface example:
@@ -1156,7 +1222,7 @@ must begin with an _uppercase_ letter.  Each concrete class implementation
 should reside in its own file within the package directory with the same name as
 the class, but starting with a _lowercase_ letter.
 
-⚠️  Since a default constructor for each class is promoted to the module-level,
+⚠️  Since the class constructors for each class are promoted to the module-level,
 you should never have the same class name in two different packages _within_
 the same module.  It is fine to have the same class name across _different_
 modules, however.
@@ -1207,10 +1273,10 @@ import (
 // Attribute Methods
 ...
 
-// AnAspect Methods
+// An Aspects Methods
 ...
 
-// AnotherAspect Methods
+// Another Aspects Methods
 ...
 
 // PROTECTED INTERFACE
@@ -1228,7 +1294,7 @@ import (
 ...
 
 ```
-⚠️  Notice that there is minimal documentation in a concrete class file.  All
+⚠️  Notice that there is _minimal_ documentation in a concrete class file.  All
 public documentation should already have been defined in the `Package.go` file
 for the class.  The only additional documentation needed in a class file—besides
 the legal notice—is any information about the implementation of a specific
@@ -1301,22 +1367,22 @@ constructor methods:
 ```go
 // Constructor Methods
 
-func (c *angleClass_) Make(
+func (c *angleClass_) Angle(
 	intrinsic float64,
 ) AngleLike {
-	var instance = angle_(intrinsic)
-	return instance
+	var angle = angle_(intrinsic)
+	return angle
 }
 
-func (c *angleClass_) MakeFromString(
+func (c *angleClass_) AngleFromString(
 	value string,
 ) AngleLike {
-	var instance AngleLike
+	var angle AngleLike
 	switch value {
 	case "pi", "π":
-		instance = c.pi_
+		angle = c.pi_
 	case "tau", "τ":
-		instance = c.tau_
+		angle = c.tau_
 	default:
 		var message = fmt.Sprintf(
 			"Attempted to construct an angle from an invalid string: %v",
@@ -1324,7 +1390,7 @@ func (c *angleClass_) MakeFromString(
 		)
 		panic(message)
 	}
-	return instance
+	return angle
 }
 ```
 ⚠️  Every method requires a _target_ on which to operate.  The target for a class
@@ -1345,23 +1411,12 @@ corresponding `string` value.  Each class constant is implemented as a private
 attribute on the class structure and is therefore accessible to any class method
 via its `(c *angleClass_)` target.
 
-A code module that depends on the `Angle` class can construct new instances as
-follows:
-```go
-	// Retrieve the angle class reference.
-	var Angle = AngleClass()
-
-	// Construct new instances of angles.
-	var angle = Angle.Make(5.12)
-	var delta = Angle.MakeFromString("π")
-```
-
 Since our example `Association[K, V]` class is based on a Go structure instead
 of an intrinsic Go data type, the constructor method is a little more complex:
 ```go
 // Constructor Methods
 
-func (c *associationClass_[K, V]) Make(
+func (c *associationClass_[K, V]) Association(
 	key K,
 	value V,
 ) AssociationLike[K, V] {
@@ -1371,12 +1426,12 @@ func (c *associationClass_[K, V]) Make(
 	if uti.IsUndefined(value) {
 		panic("The \"value\" attribute is required by this class.")
 	}
-	var instance = &association_[K, V]{
+	var association = &association_[K, V]{
 		// Initialize the instance attributes.
 		key_:   key,
 		value_: value,
 	}
-	return instance
+	return association
 }
 ```
 ⚠️  After each argument to the constructor has been validated, an instance of the
@@ -1387,21 +1442,21 @@ default to their "zero" values can be skipped.
 
 ⚠️  A quick note on the naming of constructor methods.  The name should follow
 one of the following patterns:
- * _Make(arguments)_ - The arguments are the required attributes.
-   * `Make()`
-   * `Make(key K, value V)`
- * _MakeWithCapability(arguments)_ - The arguments include an optional
+ * _<Class>(<arguments>)_ - The arguments are the required attributes.
+   * `Formatter()`
+   * `Association(key K, value V)`
+ * _<Class>WithCapability(<arguments>)_ - The arguments include an optional
     capability.
-   * `MakeWithLimit(depth uint)`
-   * `MakeWithSorter(sorter SorterLike[V])`
- * _MakeFromArguments(arguments)_ - The arguments can be transformed into
+   * `ArrayWithSize(size Size)`
+   * `SorterWithRanker(ranker RankingFunction[V])`
+ * _<Class>FromArguments(<arguments>)_ - The arguments can be transformed into
     the attributes.
-   * `MakeFromString(value string)`
-   * `MakeFromSequence(sequence Sequential[V])`
- * _MakeFromArgumentsWithCapability(arguments)_ - This combines the previous
+   * `AngleFromString(value string)`
+   * `CatalogFromSequence(associations Sequential[AssociationLike[Identifier, V]])`
+ * _<Class>FromArgumentsWithCapability(<arguments>)_ - This combines the previous
     two patterns.
-   * `MakeFromArrayWithLimit(array []V, depth uint)`
-   * `MakeFromSequenceWithSorter(sequence Sequential[V], sorter SorterLike[V])`
+   * `QueueFromArrayWithCapacity(array []V, capacity Size)`
+   * `SetFromSequenceWithRanker(sequence Sequential[V], ranker RankingFunction[V])`
 
 Following these naming guidelines makes the constructors easy to understand and
 remember.  It should be fairly rare that a constructor does not fall into one of
@@ -1424,17 +1479,6 @@ func (c *angleClass_) Tau() AngleLike {
 	return c.tau_
 }
 ```
-Any Go code module that is dependent upon the `Angle` class will access its
-constants like this:
-```go
-	// Call the class access function.
-	var Angle = AngleClass()
-
-	// Access the class constant values.
-	var pi  = Angle.Pi()
-	var tau = Angle.Tau()
-```
-
 If you are curious about the `tau` constant, click
 [here](https://tauday.com/tau-manifesto).
 
@@ -1449,8 +1493,8 @@ func (c *catalogClass_[V]) Ranker() RankingFunction[AssociationLike[Identifier, 
 	return c.ranker_
 }
 ```
-The `Ranker()` class constant method returns a reference to the function (aka a
-"functional type") that is used for sorting its underlying array of
+The `Ranker()` class constant method returns a reference to the function (aka
+the "functional type") that is used for sorting its underlying array of
 associations.  This type of constant cannot be declared as a Go `const`.
 
 #### Function Methods
@@ -1484,28 +1528,31 @@ the state of those arguments.
 Any code module that is dependent upon the `Array[V]` class would utilize
 this class function by doing something like this:
 ```go
-	// Call the class access function.
-	var Array = ArrayClass[string]()
+	// Retrieve the array class using the class access function.
+	var arrayClass = exa.ArrayClass[string]()
 
-	// Create a couple arrays.
-	var first = Array.MakeFromArray(
+	// Create a couple instances of arrays using a class constructor method.
+	var first = arrayClass.Array(
 		[]string{
 			"alpha",
 			"beta",
 		},
 	)
-	var second = Array.MakeFromArray(
+	var second = arrayClass.Array(
 		[]string{
 			"gamma",
 			"delta",
 		},
 	)
 
-	// Call the class function using the array class.
-	var merged = Array.Merge(first, second)
+	// Call the class function method to merge the two arrays into a third array.
+	var merged = arrayClass.Merge(first, second)
+	fmt.Printf("merged: %q\n", merged)
+
+	// merged: ["alpha" "beta" "gamma" "delta"]
 ```
-Notice that the `MakeFromArray()` constructor can be passed a literal intrinsic
-Go `[]string` value.
+Notice that the order of the values in the two arrays is preserved in the
+resultant array.
 
 ### Instance Interface
 Now it is time to look at the instances of a concrete class—as opposed to the
@@ -1754,15 +1801,16 @@ The last example shows how the `Catalog[V]` concrete class implements the
 // Associative[Identifier, V] Methods
 
 func (v *catalog_[V]) GetKeys() Sequential[Identifier] {
-	var Array = ArrayClass[Identifier]()
-	var size = v.associations_.GetSize()
-	var keys = Array.MakeWithSize(size)
-	var array = v.associations_.AsArray()
-	for index, association := range array {
-		var key = association.GetKey()
-		keys.SetValue(Ordinal(uint64(index)), key)
+	var size = len(v.keys_)
+	var keys = make([]Identifier, size)
+	var index int
+	for key, _ := range v.keys_ {
+		keys[index] = key
+		index++
 	}
-	return keys
+	var arrayClass = ArrayClass[Identifier]()
+	var array = arrayClass.Array(keys)
+	return array
 }
 
 func (v *catalog_[V]) GetValue(
@@ -1787,11 +1835,14 @@ func (v *catalog_[V]) SetValue(
 		association.SetValue(value)
 	} else {
 		// Add the new association to the catalog.
-		var Association = AssociationClass[Identifier, V]()
-		association = Association.Make(key, value)
+		var associationClass = AssociationClass[Identifier, V]()
+		var association = associationClass.Association(key, value)
 		v.keys_[key] = association
-		var index = len(v.keys_)
-		v.associations_.SetValue(Ordinal(uint64(index)), association)
+		var size = len(v.keys_)
+		var associations = make([]AssociationLike[Identifier, V], size)
+		copy(associations, v.associations_)
+		associations[size-1] = association
+		v.associations_ = associations
 	}
 }
 ```
@@ -1856,12 +1907,12 @@ func (v angle_) AsNormalized() AngleLike {
 Since `normalizeValue()` is a _class_ method it could also be used in a class
 constructor method to normalize the intrinsic value passed in before setting it:
 ```go
-func (c *angleClass_) Make(
+func (c *angleClass_) Angle(
 	intrinsic float64,
 ) AngleLike {
-	intrinsic = c.normalizeValue(intrinsic)
-	var instance = angle_(intrinsic)
-	return instance
+	intrinsic = c.normalizeValue(intrinsic) // <--- this could be inserted
+	var angle = angle_(intrinsic)
+	return angle
 }
 ```
 Being able to call a class method from either type of method is a nice benefit
@@ -2094,21 +2145,15 @@ a _mutex_ to avoid multi-threading issues.  If not, the following error will
 occur periodically: `fatal error: concurrent map read and map write`
 
 The class reference function completely hides this complexity from any module
-that is using it.  For example, to use the `Catalog[V]` class function to return
-a reference to a specific type of catalog class—say for `int` values—and use it
-to create and modify a catalog, we do the following:
+that is using it.  For example, to use both the `Angle` concrete class and the
+`Catalog[V]` concrete class we do the following:
 ```go
-	// Retrieve a specific catalog class.
-	var Catalog = CatalogClass[int]()
-
-	// Create a new catalog.
-	var catalog = Catalog.Make()
-
-	// Add a new key-value pair to the catalog.
-	var key string = "answer"
-	var value int = 42
-	catalog.SetValue(key, value)
+	// Retrieve references to the concrete classes.
+	var angleClass = exa.AngleClass()
+	var catalogClass = exa.CatalogClass[int]()
 ```
+The only difference in these calls is that for the catalog we must specify its
+actual value type.
 
 ## Summary
 We have reached the end of our Go class-based development journey.  To the
@@ -2121,7 +2166,7 @@ The resulting concepts from the class-based model are neatly grouped into three
 exported namespaces:
  * [Modules](#modules)
    * [Type Aliases](#type-aliases)
-   * [Default Constructors](#default-constructors)
+   * [Class Constructors](#class-constructors)
    * [Global Functions](#global-functions)
  * [Packages](#packages)
    * [Type Declarations](#type-declarations)

@@ -35,7 +35,7 @@ func AssociationClass[K comparable, V any]() AssociationClassLike[K, V] {
 
 // Constructor Methods
 
-func (c *associationClass_[K, V]) Make(
+func (c *associationClass_[K, V]) Association(
 	key K,
 	value V,
 ) AssociationLike[K, V] {
@@ -45,12 +45,12 @@ func (c *associationClass_[K, V]) Make(
 	if uti.IsUndefined(value) {
 		panic("The \"value\" attribute is required by this class.")
 	}
-	var instance = &association_[K, V]{
+	var association = &association_[K, V]{
 		// Initialize the instance attributes.
 		key_:   key,
 		value_: value,
 	}
-	return instance
+	return association
 }
 
 // Constant Methods

@@ -27,22 +27,22 @@ func AngleClass() AngleClassLike {
 
 // Constructor Methods
 
-func (c *angleClass_) Make(
+func (c *angleClass_) Angle(
 	intrinsic float64,
 ) AngleLike {
-	var instance = angle_(intrinsic)
-	return instance
+	var angle = angle_(intrinsic)
+	return angle
 }
 
-func (c *angleClass_) MakeFromString(
+func (c *angleClass_) AngleFromString(
 	value string,
 ) AngleLike {
-	var instance AngleLike
+	var angle AngleLike
 	switch value {
 	case "pi", "π":
-		instance = c.pi_
+		angle = c.pi_
 	case "tau", "τ":
-		instance = c.tau_
+		angle = c.tau_
 	default:
 		var message = fmt.Sprintf(
 			"Attempted to construct an angle from an invalid string: %v",
@@ -50,7 +50,7 @@ func (c *angleClass_) MakeFromString(
 		)
 		panic(message)
 	}
-	return instance
+	return angle
 }
 
 // Constant Methods

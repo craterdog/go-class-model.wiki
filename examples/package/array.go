@@ -27,30 +27,30 @@ func ArrayClass[V any]() ArrayClassLike[V] {
 
 // Constructor Methods
 
-func (c *arrayClass_[V]) Make(
+func (c *arrayClass_[V]) Array(
 	intrinsic []V,
 ) ArrayLike[V] {
-	var instance = array_[V](intrinsic)
-	return instance
+	var array = array_[V](intrinsic)
+	return array
 }
 
-func (c *arrayClass_[V]) MakeWithSize(
+func (c *arrayClass_[V]) ArrayWithSize(
 	size Ordinal,
 ) ArrayLike[V] {
-	var array = make([]V, int(size)) // All values are initialized to "zero".
-	var instance = array_[V](array)
-	return instance
+	var goArray = make([]V, int(size)) // All values are initialized to "zero".
+	var array = array_[V](goArray)
+	return array
 }
 
-func (c *arrayClass_[V]) MakeFromSequence(
+func (c *arrayClass_[V]) ArrayFromSequence(
 	sequence Sequential[V],
 ) ArrayLike[V] {
 	var size = sequence.GetSize()
-	var array = make([]V, int(size))
+	var goArray = make([]V, int(size))
 	var values = sequence.AsArray()
-	copy(array, values)
-	var instance = array_[V](array)
-	return instance
+	copy(goArray, values)
+	var array = array_[V](goArray)
+	return array
 }
 
 // Constant Methods
