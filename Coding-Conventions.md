@@ -920,9 +920,31 @@ functions) are declared as methods on the class itself—not on instances of the
 class.  Class methods are similar to the concept of _static_ methods in other,
 object-oriented, languages.
 
-Each constructor name begins with its class name since that is what it is
-constructing.  The class name may be followed by qualifiers that provide
-additional context about the arguments that are passed into the constructor.
+⚠️  A quick note on the naming of constructor methods.  Each constructor name
+begins with its class name since that is what it is constructing.  The class
+name may be followed by qualifiers that provide additional context about the
+arguments that are passed into the constructor.
+
+The name should follow one of the following patterns:
+ * `<Class>(<arguments>)` - The arguments are the required attributes.
+   * `Formatter()`
+   * `Association(key K, value V)`
+ * `<Class>WithCapability(<arguments>)` - The arguments include an optional
+   capability.
+   * `ArrayWithSize(size Size)`
+   * `SorterWithRanker(ranker RankingFunction[V])`
+ * `<Class>FromArguments(<arguments>)` - The arguments can be transformed into
+   the attributes.
+   * `AngleFromString(value string)`
+   * `CatalogFromSequence(associations Sequential[AssociationLike[Identifier, V]])`
+ * `<Class>FromArgumentsWithCapability(<arguments>)` - This combines the previous
+   two patterns.
+   * `QueueFromArrayWithCapacity(array []V, capacity Size)`
+   * `SetFromSequenceWithRanker(sequence Sequential[V], ranker RankingFunction[V])`
+
+Following these naming guidelines makes the constructors easy to understand and
+remember.  It should be fairly rare that a constructor does not fall into one of
+these patterns.
 
 And, since constants are "things" as well, they are named using the name of the
 constant which is a _noun_ phrases.  Each function may be either a noun phrase
@@ -1439,28 +1461,6 @@ structure is created and its private attributes are initialized using those
 arguments.  Notice that the attribute values are initialized using named
 arguments so that the order does not matter and any attributes that should
 default to their "zero" values can be skipped.
-
-⚠️  A quick note on the naming of constructor methods.  The name should follow
-one of the following patterns:
- * _<Class>(<arguments>)_ - The arguments are the required attributes.
-   * `Formatter()`
-   * `Association(key K, value V)`
- * _<Class>WithCapability(<arguments>)_ - The arguments include an optional
-    capability.
-   * `ArrayWithSize(size Size)`
-   * `SorterWithRanker(ranker RankingFunction[V])`
- * _<Class>FromArguments(<arguments>)_ - The arguments can be transformed into
-    the attributes.
-   * `AngleFromString(value string)`
-   * `CatalogFromSequence(associations Sequential[AssociationLike[Identifier, V]])`
- * _<Class>FromArgumentsWithCapability(<arguments>)_ - This combines the previous
-    two patterns.
-   * `QueueFromArrayWithCapacity(array []V, capacity Size)`
-   * `SetFromSequenceWithRanker(sequence Sequential[V], ranker RankingFunction[V])`
-
-Following these naming guidelines makes the constructors easy to understand and
-remember.  It should be fairly rare that a constructor does not fall into one of
-these patterns.
 
 #### Constant Methods
 Since the class constants declared in the class structure are private, we need a
