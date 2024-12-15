@@ -923,9 +923,8 @@ object-oriented, languages.
 ⚠️  A quick note on the naming of constructor methods.  Each constructor name
 begins with its class name since that is what it is constructing.  The class
 name may be followed by qualifiers that provide additional context about the
-arguments that are passed into the constructor.
-
-The name should follow one of the following patterns:
+arguments that are passed into the constructor.  The name of each constructor
+should match one of the following patterns:
  * `<Class>(<arguments>)` - The arguments are the required attributes.
    * `Formatter()`
    * `Association(key K, value V)`
