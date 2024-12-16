@@ -509,7 +509,7 @@ module-level.  Here is an example of some type aliases promoted in our example
 ```go
 // TYPE ALIASES
 
-// ast
+// Ast
 
 type (
 	AbstractionLike          = ast.AbstractionLike
@@ -518,7 +518,7 @@ type (
 	...
 )
 
-// grammar
+// Grammar
 
 type (
 	TokenType = gra.TokenType
@@ -573,7 +573,7 @@ declared above:
 ```go
 // CLASS CONSTRUCTORS
 
-// grammar/Token
+// Grammar/Token
 
 func Token(
 	line uint,
