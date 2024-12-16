@@ -20,6 +20,40 @@ import (
 	tes "testing"
 )
 
+
+func TestQuickExample(t *tes.T) {
+	// Retrieve an abstract reference to a concrete class.
+	var arrayClass = exa.ArrayClass[string]()
+
+	// Construct an instance of the class.
+	var array = arrayClass.Array(
+		[]string{
+			"alpha",
+			"beta",
+			"gamma",
+			"delta",
+		},
+	)
+
+	// Call a method on the instance.
+	array.SortValuesWithRanker(
+		func(
+			first string,
+			second string,
+		) exa.Rank {
+			switch {
+			case first < second:
+				return exa.LesserRank
+			case first > second:
+				return exa.GreaterRank
+			default:
+				return exa.EqualRank
+			}
+		},
+	)
+	fmt.Printf("array: %q\n", array)
+}
+
 func TestTypeExamples(t *tes.T) {
 	// Try out identifiers.
 	var identifier exa.Identifier = "Gopher"

@@ -13,6 +13,46 @@ This document:
 
 ![Go Module](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/GoModule.jpg)
 
+For example:
+```go
+import (
+	exa "example"
+)
+
+	// Retrieve an abstract reference to a concrete class.
+	var arrayClass = exa.ArrayClass[string]()
+
+	// Construct an instance of the class.
+	var array = arrayClass.Array(
+		[]string{
+			"alpha",
+			"beta",
+			"gamma",
+			"delta",
+		},
+	)
+
+	// Call a method on the instance.
+	array.SortValuesWithRanker(
+		func(
+			first string,
+			second string,
+		) exa.Rank {
+			switch {
+			case first < second:
+				return exa.LesserRank
+			case first > second:
+				return exa.GreaterRank
+			default:
+				return exa.EqualRank
+			}
+		},
+	)
+	fmt.Printf("array: %q\n", array)
+
+	// array: ["alpha" "beta" "delta" "gamma"]
+```
+
 ## Overview
 This document defines the coding conventions and idioms that are used in all
 _Crater Dog Technologies™_ (aka "craterdog") `github` projects.  It also
