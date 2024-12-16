@@ -48,9 +48,9 @@ import (
 			}
 		},
 	)
-	fmt.Printf("array: %q\n", array)
 
 	// array: ["alpha" "beta" "delta" "gamma"]
+	fmt.Printf("array: %q\n", array)
 ```
 
 ## Overview
