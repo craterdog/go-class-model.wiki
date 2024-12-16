@@ -925,6 +925,17 @@ what the class interface for our `Angle` class looks like:
 AngleClassLike is a class interface that declares the complete set of class
 constructors, constants and functions that must be supported by each concrete
 angle-like class.
+
+An angle-like class provides the functionality required by the concept of a
+mathematical angle.
+
+The following functions are supported:
+
+Sine() returns the mathematical ratio of y/r for the angle.
+
+Cosine() returns the mathematical ratio of x/r for the angle.
+
+Tangent() returns the mathematical ratio of y/x for the angle.
 */
 type AngleClassLike interface {
 	// Constructor Methods
