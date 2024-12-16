@@ -929,7 +929,7 @@ angle-like class.
 An angle-like class provides the functionality required by the concept of a
 mathematical angle.
 
-The following functions are supported:
+The following class functions are supported:
 
 Sine() returns the mathematical ratio of y/r for the angle.
 
