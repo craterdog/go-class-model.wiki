@@ -1063,7 +1063,7 @@
 											"top": 219,
 											"width": 167,
 											"height": 13,
-											"text": "+Make(): FormatterLike",
+											"text": "+Formatter(): FormatterLike",
 											"horizontalAlignment": 0
 										}
 									],
@@ -1273,7 +1273,7 @@
 											"top": 219,
 											"width": 151,
 											"height": 13,
-											"text": "+Make(): ParserLike",
+											"text": "+Parser(): ParserLike",
 											"horizontalAlignment": 0
 										}
 									],
@@ -1711,7 +1711,7 @@
 											"top": 219,
 											"width": 151,
 											"height": 13,
-											"text": "+Make(): ValidatorLike",
+											"text": "+Validator(): ValidatorLike",
 											"horizontalAlignment": 0
 										}
 									],
@@ -3120,7 +3120,7 @@
 											"font": "Arial;13;0",
 											"left": 85,
 											"top": 421,
-											"width": 223,
+											"width": 231,
 											"height": 13,
 											"text": "«interface»"
 										},
@@ -3134,7 +3134,7 @@
 											"font": "Arial;13;3",
 											"left": 85,
 											"top": 436,
-											"width": 223,
+											"width": 231,
 											"height": 13,
 											"text": "VisitorClassLike"
 										},
@@ -3172,7 +3172,7 @@
 									"font": "Arial;13;0",
 									"left": 80,
 									"top": 416,
-									"width": 233,
+									"width": 241,
 									"height": 38,
 									"stereotypeLabel": {
 										"$ref": "AAAAAAGTg5EitMJR19Q="
@@ -3227,9 +3227,9 @@
 											"font": "Arial;13;2",
 											"left": 85,
 											"top": 459,
-											"width": 247,
+											"width": 255,
 											"height": 13,
-											"text": "+Make(processor: Methodical): VisitorLike",
+											"text": "+Visitor(processor: Methodical): VisitorLike",
 											"horizontalAlignment": 0
 										}
 									],
@@ -3237,7 +3237,7 @@
 									"font": "Arial;13;0",
 									"left": 80,
 									"top": 454,
-									"width": 257,
+									"width": 265,
 									"height": 23
 								},
 								{
@@ -3280,7 +3280,7 @@
 							"containerChangeable": true,
 							"left": 80,
 							"top": 416,
-							"width": 257,
+							"width": 265,
 							"height": 61,
 							"stereotypeDisplay": "decoration-label",
 							"nameCompartment": {
@@ -6262,7 +6262,7 @@
 							"_parent": {
 								"$ref": "AAAAAAGTgwjVi353TEQ="
 							},
-							"name": "Make",
+							"name": "Formatter",
 							"parameters": [
 								{
 									"_type": "UMLParameter",
@@ -6359,7 +6359,7 @@
 							"_parent": {
 								"$ref": "AAAAAAGTgw1hYH7uY9o="
 							},
-							"name": "Make",
+							"name": "Parser",
 							"parameters": [
 								{
 									"_type": "UMLParameter",
@@ -6400,7 +6400,7 @@
 							"_parent": {
 								"$ref": "AAAAAAGTgzHhKIE3fUU="
 							},
-							"name": "Make",
+							"name": "Validator",
 							"parameters": [
 								{
 									"_type": "UMLParameter",
@@ -6594,7 +6594,7 @@
 							"_parent": {
 								"$ref": "AAAAAAGTg46ARb8iJlw="
 							},
-							"name": "Make",
+							"name": "Visitor",
 							"parameters": [
 								{
 									"_type": "UMLParameter",
@@ -6819,7 +6819,7 @@
 											"font": "Arial;13;1",
 											"left": 317,
 											"top": 23,
-											"width": 265.52880859375,
+											"width": 271,
 											"height": 13,
 											"text": "Module Package"
 										},
@@ -6857,7 +6857,7 @@
 									"font": "Arial;13;0",
 									"left": 312,
 									"top": 16,
-									"width": 275.52880859375,
+									"width": 281,
 									"height": 25,
 									"stereotypeLabel": {
 										"$ref": "AAAAAAGThBaiDMHDhkM="
@@ -6912,7 +6912,7 @@
 											"font": "Arial;13;0",
 											"left": 317,
 											"top": 46,
-											"width": 265.52880859375,
+											"width": 271,
 											"height": 13,
 											"text": "+Parser(): ParserLike",
 											"horizontalAlignment": 0
@@ -6930,7 +6930,7 @@
 											"font": "Arial;13;0",
 											"left": 317,
 											"top": 61,
-											"width": 265.52880859375,
+											"width": 271,
 											"height": 13,
 											"text": "+Validator(): ValidatorLike",
 											"horizontalAlignment": 0
@@ -6948,7 +6948,7 @@
 											"font": "Arial;13;0",
 											"left": 317,
 											"top": 76,
-											"width": 265.52880859375,
+											"width": 271,
 											"height": 13,
 											"text": "+Formatter(): FormatterLike",
 											"horizontalAlignment": 0
@@ -6966,9 +6966,9 @@
 											"font": "Arial;13;0",
 											"left": 317,
 											"top": 91,
-											"width": 265.52880859375,
+											"width": 271,
 											"height": 13,
-											"text": "+Visitor(): VisitorLike",
+											"text": "+Visitor(processor: Methodical): VisitorLike",
 											"horizontalAlignment": 0
 										},
 										{
@@ -6984,7 +6984,7 @@
 											"font": "Arial;13;0",
 											"left": 317,
 											"top": 106,
-											"width": 265.52880859375,
+											"width": 271,
 											"height": 13,
 											"text": "+ParserSource(source: string): ast.ModelLike",
 											"horizontalAlignment": 0
@@ -7002,7 +7002,7 @@
 											"font": "Arial;13;0",
 											"left": 317,
 											"top": 121,
-											"width": 265.52880859375,
+											"width": 271,
 											"height": 13,
 											"text": "+ValidateModel(model: ast.ModelLike)",
 											"horizontalAlignment": 0
@@ -7020,7 +7020,7 @@
 											"font": "Arial;13;0",
 											"left": 317,
 											"top": 136,
-											"width": 265.52880859375,
+											"width": 271,
 											"height": 13,
 											"text": "+FormatModel(model: ast.ModelLike): string",
 											"horizontalAlignment": 0
@@ -7030,7 +7030,7 @@
 									"font": "Arial;13;0",
 									"left": 312,
 									"top": 41,
-									"width": 275.52880859375,
+									"width": 281,
 									"height": 113
 								},
 								{
@@ -7073,7 +7073,7 @@
 							"containerChangeable": true,
 							"left": 312,
 							"top": 16,
-							"width": 275.52880859375,
+							"width": 281,
 							"height": 138,
 							"nameCompartment": {
 								"$ref": "AAAAAAGThBaiDMHCRRk="
@@ -9433,6 +9433,17 @@
 										"$ref": "AAAAAAGTg49WwL/xwrc="
 									},
 									"direction": "return"
+								},
+								{
+									"_type": "UMLParameter",
+									"_id": "AAAAAAGT0X50HF1FHro=",
+									"_parent": {
+										"$ref": "AAAAAAGThHLOLQ/elnw="
+									},
+									"name": "processor",
+									"type": {
+										"$ref": "AAAAAAGTgzXIEoG54+Y="
+									}
 								}
 							]
 						},
