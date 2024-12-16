@@ -8,12 +8,12 @@ This document:
    the Go programming language;
  * Provides [code examples](#code-examples) that demonstrate this class-based
    approach;
- * And recommends a template-driven [code generator](#code-generation) that
-   generates concrete class files which follow these coding conventions.
+ * And recommends a template-driven [code generator](#code-generation) which
+   generates concrete class files that follow these coding conventions.
 
 ![Go Module](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/GoModule.jpg)
 
-For example:
+A quick example:
 ```go
 import (
 	exa "example"
