@@ -1380,11 +1380,12 @@ concrete class.  As such, they operate on the class _itself_, rather than on
 instances of the class.
 
 #### Access Function
-⚠️  A public access function is used by other Go modules that depend on a class
-to gain access to the class.  The class itself is defined using a "protected"
-(_package private_) structure containing any class constants and is associated
-with each class method.  A reference to the protected structure is returned by
-the access function—using the public class interface.
+⚠️  A public _access function_ is used by other Go modules that depend on a
+concrete class implementation to gain access to that class.  The class itself is
+defined using a "protected" (_package private_) structure containing any class
+constants and is associated with each class method.  A reference to the
+protected structure is returned by the access function—using the public class
+interface.
 
 All "protected" class definitions are kept in a separate
 [protected interface](#protected-interface) section of the class file discussed
