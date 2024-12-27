@@ -1398,22 +1398,22 @@ Here is an example of the access function for our example `Angle` class:
 // Access Function
 
 func AngleClass() AngleClassLike {
-	return angleClassReference()
+	return angleClass()
 }
 ```
-⚠️  In this example `angleClassReference()` is a protected function that returns
-a reference of type `*angleClass_` to the protected class structure.  But since
+⚠️  In this example `angleClass()` is a protected function that returns a
+reference of type `*angleClass_` to the protected class structure.  But since
 the access function returns it as an `AngleClassLike` class interface, the
 protected structure—which implements the class interface—is protected while
 allowing access to the public constructors, constants and functions for the
 class.  And, since the interface to the protected structure is read-only, there
 are no issues with multi-threaded applications.
 
-The reason for using a protected `angleClassReference()` function to return a
-reference to the class is that the implementations for generic and non-generic
-classes differ significantly—as we will see [later](#protected-interface) in
-this document.  This moves those differences into the protected interface
-section of the document.
+The reason for using a protected `angleClass()` function to return a reference
+to the class is that the implementations for generic and non-generic classes
+differ significantly—as we will see [later](#protected-interface) in this
+document.  This moves those differences into the protected interface section of
+the document.
 
 Even though the underlying implementations are different, the access function
 for a generics based class like our `Catalog[V]` class looks similar:
@@ -1423,7 +1423,7 @@ for a generics based class like our `Catalog[V]` class looks similar:
 // Access Function
 
 func CatalogClass[V any]() CatalogClassLike[V] {
-	return catalogClassReference[V]()
+	return catalogClass[V]()
 }
 ```
 In this case the type of the returned reference is `*catalogClass_[V]`.
@@ -1637,7 +1637,7 @@ concrete class implementation:
 // Principal Methods
 
 func (v angle_) GetClass() AngleClassLike {
-	return angleClassReference()
+	return angleClass()
 }
 
 func (v angle_) GetIntrinsic() float64 {
@@ -1684,7 +1684,7 @@ implementation of the `Array[V]` class:
 // Principal Methods
 
 func (v array_[V]) GetClass() ArrayClassLike[V] {
-	return arrayClassReference[V]()
+	return arrayClass[V]()
 }
 
 func (v array_[V]) GetIntrinsic() []V {
@@ -1781,8 +1781,8 @@ aspect interface:
 // Angular Methods
 
 func (v angle_) AsNormalized() AngleLike {
-	var Angle = angleClassReference()
-	var angle = Angle.normalizeValue(v.GetIntrinsic())
+	var angleClass = angleClass()
+	var angle = angleClass.normalizeValue(v.GetIntrinsic())
 	return angle_(angle)
 }
 
@@ -1790,8 +1790,8 @@ func (v angle_) InUnits(
 	units Units,
 ) float64 {
 	var total float64
-	var Angle = AngleClass()
-	var base = Angle.Tau().GetIntrinsic()
+	var angleClass = AngleClass()
+	var base = angleClass.Tau().GetIntrinsic()
 	switch units {
 	case Degrees:
 		total = 360.0
@@ -1950,8 +1950,8 @@ This private _class_ method is used in the implementation of the `Angle`
 concrete class's `angle.AsNormalized()` aspect _instance_ method:
 ```go
 func (v angle_) AsNormalized() AngleLike {
-	var Angle = angleClassReference()
-	var angle = Angle.normalizeValue(v.GetIntrinsic())
+	var angleClass = angleClass()
+	var angle = angleClass.normalizeValue(v.GetIntrinsic())
 	return angle_(angle)
 }
 ```
@@ -2120,7 +2120,7 @@ The first example is from our `Angle` class:
 ```go
 // Class Reference
 
-func angleClassReference() *angleClass_ {
+func angleClass() *angleClass_ {
 	return angleClassReference_
 }
 
@@ -2130,7 +2130,7 @@ var angleClassReference_ = &angleClass_{
 	tau_: angle_(2.0 * mat.Pi),
 }
 ```
-The `angleClassReference()` function simply returns a reference to a protected,
+The `angleClass()` function simply returns a reference to a protected,
 shared class structure containing the initialized class constants.
 
 But what about a class that uses generics?  There needs to be a different shared
@@ -2143,7 +2143,7 @@ for the class.  The second example shows how we accomplish this for the
 var catalogMap_ = map[string]any{}
 var catalogMutex_ syn.Mutex
 
-func catalogClassReference[V any]() *catalogClass_[V] {
+func catalogClass[V any]() *catalogClass_[V] {
 	// Generate the name of the bound class type.
 	var class *catalogClass_[V]
 	var name = fmt.Sprintf("%T", class)

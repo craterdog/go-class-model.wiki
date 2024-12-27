@@ -20,7 +20,6 @@ import (
 	tes "testing"
 )
 
-
 func TestQuickExample(t *tes.T) {
 	// Retrieve an abstract reference to a concrete class.
 	var arrayClass = exa.ArrayClass[string]()
