@@ -683,7 +683,7 @@ Here is an example:
 ```go
 import (
 	fmt "fmt"
-	col "github.com/craterdog/go-collection-framework/v5"
+	fra "github.com/craterdog/go-collection-framework/v5"
 	mod "github.com/craterdog/go-class-model/v5"
 	osx "os"
 	str "strings"
