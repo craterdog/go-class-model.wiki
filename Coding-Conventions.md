@@ -437,7 +437,7 @@ Here is a simple example of the structure of a `Module.go` file:
 ```go
 /*
 ................................................................................
-.    Copyright (c) 2009-2024 Crater Dog Technologies.  All Rights Reserved.    .
+.    Copyright (c) 2009-2025 Crater Dog Technologies.  All Rights Reserved.    .
 ................................................................................
 .  DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.               .
 .                                                                              .
@@ -708,7 +708,7 @@ its _application programming interface_ (API).  For example:
 ```go
 /*
 ................................................................................
-.    Copyright (c) 2009-2024 Crater Dog Technologies.  All Rights Reserved.    .
+.    Copyright (c) 2009-2025 Crater Dog Technologies.  All Rights Reserved.    .
 ................................................................................
 .  DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.               .
 .                                                                              .
@@ -1306,7 +1306,7 @@ following shows the format for a typical concrete class file:
 ```go
 /*
 ................................................................................
-.    Copyright (c) 2009-2024 Crater Dog Technologies.  All Rights Reserved.    .
+.    Copyright (c) 2009-2025 Crater Dog Technologies.  All Rights Reserved.    .
 ................................................................................
 .  DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.               .
 .                                                                              .
