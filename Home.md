@@ -1,4 +1,4 @@
-<img src="https://craterdog.com/images/CraterDog.png" width="50%">
+<img src="https://craterdog.com/images/CraterDog.png" width="30%">
 
 ## Overview
 This `github` project defines—and helps enforce—[Coding Conventions](Coding-Conventions)
