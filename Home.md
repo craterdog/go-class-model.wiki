@@ -44,11 +44,14 @@ capabilities click
 [here](https://github.com/craterdog/go-development-tools/wiki).
 
 ### Getting Started
-Before you can take advantage of the code generation you will need to define the
-`Package.go` files containing the class model for your project.  Once you have
-defined these files, this `github` project can be used to parse, validate and
-format your `Package.go` files each located in their own package directory under
-the root directory.
+Before you can take advantage of the code generation you will need to define a
+`Package.go` file containing the class model for each package.
+
+![Model Formatting](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/GoModule.jpg)
+
+Once you have defined a class model in a `Package.go` file, this project can be
+used to parse, validate and format it.
+
 ```go
 import (
 	mod "github.com/craterdog/go-class-model/v5"
