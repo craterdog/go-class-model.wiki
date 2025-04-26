@@ -1,12 +1,17 @@
 <img src="https://craterdog.com/images/CraterDog.png" width="30%">
 
 ## Overview
-This `github` project defines—and helps enforce—[Coding Conventions](Coding-Conventions)
-that are used in all _Crater Dog Technologies™_ (aka "craterdog") Go modules.
-The Go programming language is fairly simple and runs efficiently on most
-platforms.  But it is a low-level language like C—so we define a higher-level,
-class-based model on top of the basic Go `type`, `struct`, `interface`, and
-`func` language constructs to make it easier to write and maintain good Go code.
+This `github` project defines—and helps enforce—a class-based programming model
+that sits on top of the base Go programming language constructs like `type`,
+`struct`, `interface`, and `func`.  The Go programming language itself is fairly
+simple and runs efficiently on most platforms.  But it is a low-level language
+like C—so defining a higher-level, class-based model makes it easier to write and
+maintain good Go code.
+
+This class-based model follows the same
+[Coding Conventions](https://github.com/craterdog/go-development-tools/wiki/Coding-Conventions)
+that are used in all _Crater Dog Technologies™_ (aka "craterdog") Go github
+projects.
 
 ### Class-Based Model
 In a class-based model, each _class_ represents a type of object, and
@@ -20,15 +25,15 @@ the package directory for the classes and are exported by that package.
 
 Each Go module consists of a set of packages each with its own directory.  We
 add a `Module.go` file to the root directory which "promotes" the package-level
-exports to the module-level.
+exports to the module-level.  The `Module.go` file, `Package.go` files, and each
+of the concrete class implementation files follow the _Crater Dog Technologies™_
+(aka "craterdog") coding conventions documented
+[here](https://github.com/craterdog/go-development-tools/wiki/Coding-Conventions).
 
-### Coding Conventions
-The `Module.go` file, `Package.go` files, and each of the concrete class
-implementation files follow the _Crater Dog Technologies™_ (aka "craterdog")
-coding conventions documented [here](Coding-Conventions).  The classes defined in this
-`github` [project](https://github.com/craterdog/go-class-model) can be used to
+The classes defined in this `github`
+[project](https://github.com/craterdog/go-class-model) can be used to
 _parse_, _validate_ and _format_ your `Package.go` files to ensure that they
-conform to the coding conventions.
+conform to the craterdog coding conventions.
 
 ### Code Generation
 Many of these files can be automatically generated during the development
