@@ -47,7 +47,7 @@ capabilities click
 Before you can take advantage of the code generation you will need to define a
 `Package.go` file containing the class model for each package.
 
-![Model Formatting](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/GoModule.jpg)
+![Model Formatting](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/Model%20Formatting.jpg)
 
 Once you have defined a class model in a `Package.go` file, this project can be
 used to parse, validate and format it.
