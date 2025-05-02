@@ -19,15 +19,21 @@ _instances_ of the class are all objects of that type.  A _method_ is a
 function that operates on _either_ a class, or on a single instance of a class.
 Both classes and instances of classes are accessed by reference through abstract
 interfaces.  These interfaces are declared in a `package_api.go` file located in
-the package directory for the classes and are exported by that package.
+the package directory for the classes and are exported by that package.  The
+concrete implementation of each class is stored in its own file within the
+package directory.
 
-![Go Module](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/GoModule.jpg)
+![Go Module](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/Go%20Module.jpg)
+
+⚠️  Note, the filename for each class begins with a capital letter which differs
+from the Go naming conventions.
 
 Each Go module consists of a set of packages each with its own directory.  We
-add a `module_api.go` file to the root directory which "promotes" the package-level
-exports to the module-level.  The `module_api.go` file, `package_api.go` files, and each
-of the concrete class implementation files follow the _Crater Dog Technologies™_
-(aka "craterdog") coding conventions documented
+add a `module_api.go` file to the root directory which "promotes" the
+package-level exports to the module-level.  The `module_api.go` file,
+`package_api.go` files, and each of the concrete class implementation files
+follow the _Crater Dog Technologies™_ (aka "craterdog") coding conventions
+documented
 [here](https://github.com/craterdog/go-development-tools/wiki/Coding-Conventions).
 
 The classes defined in this `github`
