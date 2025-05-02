@@ -35,10 +35,9 @@ package-level exports to the module-level.  The `module_api.go` file,
 `package_api.go` files, and each of the concrete class implementation files
 follow the [coding conventions](https://github.com/craterdog/go-development-tools/wiki/Coding-Conventions) referenced above.
 
-The classes defined in this `github`
-[project](https://github.com/craterdog/go-class-model) can be used to
-_parse_, _validate_ and _format_ your `package_api.go` files to ensure that they
-conform to the craterdog coding conventions.
+The classes defined in this project can be used to _parse_, _validate_ and
+_format_ your `package_api.go` files to ensure that they conform to the
+coding conventions.
 
 ### Code Generation
 Many of these files can be automatically generated during the development
