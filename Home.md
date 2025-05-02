@@ -18,21 +18,21 @@ In a class-based model, each _class_ represents a type of object, and
 _instances_ of the class are all objects of that type.  A _method_ is a
 function that operates on _either_ a class, or on a single instance of a class.
 Both classes and instances of classes are accessed by reference through abstract
-interfaces.  These interfaces are declared in a `package_spec.go` file located in
+interfaces.  These interfaces are declared in a `package_api.go` file located in
 the package directory for the classes and are exported by that package.
 
 ![Go Module](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/GoModule.jpg)
 
 Each Go module consists of a set of packages each with its own directory.  We
-add a `module_spec.go` file to the root directory which "promotes" the package-level
-exports to the module-level.  The `module_spec.go` file, `package_spec.go` files, and each
+add a `module_api.go` file to the root directory which "promotes" the package-level
+exports to the module-level.  The `module_api.go` file, `package_api.go` files, and each
 of the concrete class implementation files follow the _Crater Dog Technologies™_
 (aka "craterdog") coding conventions documented
 [here](https://github.com/craterdog/go-development-tools/wiki/Coding-Conventions).
 
 The classes defined in this `github`
 [project](https://github.com/craterdog/go-class-model) can be used to
-_parse_, _validate_ and _format_ your `package_spec.go` files to ensure that they
+_parse_, _validate_ and _format_ your `package_api.go` files to ensure that they
 conform to the craterdog coding conventions.
 
 ### Code Generation
@@ -45,11 +45,11 @@ capabilities click
 
 ### Getting Started
 Before you can take advantage of the code generation you will need to define a
-`package_spec.go` file containing the class model for each package.
+`package_api.go` file containing the class model for each package.
 
 ![Model Formatting](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/Model%20Formatting.jpg)
 
-Once you have defined a class model in a `package_spec.go` file, this project can be
+Once you have defined a class model in a `package_api.go` file, this project can be
 used to parse, validate and reformat it.
 
 ```go
@@ -61,7 +61,7 @@ import (
 
 // Read in the class model.
 var packageName = "example"
-var modelFile = "./" + packageName + "/package_spec.go"
+var modelFile = "./" + packageName + "/package_api.go"
 var source = uti.ReadFile(modelFile)
 
 // Parse the class model into its abstract syntax tree (AST).
@@ -78,7 +78,7 @@ uti.WriteFile(modelFile, source)
 ```
 
 The "sidebar" in the upper right corner [↗️](Home) of your screen provides quick
-access to these topics including an example `package_spec.go` file.
+access to these topics including an example `package_api.go` file.
 
 ### Under the Covers
 The package structure for this `github` project is as follows:
