@@ -25,16 +25,15 @@ package directory.
 
 ![Go Module](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/Go%20Module.jpg)
 
-⚠️  Note, the filename for each class begins with a capital letter which differs
-from the Go naming conventions.
+⚠️  Note, the filename for each class is _UpperCamelCase_ to match the class
+name which differs from the Go naming conventions.  This allows for consistent
+naming of classes.
 
 Each Go module consists of a set of packages each with its own directory.  We
 add a `module_api.go` file to the root directory which "promotes" the
 package-level exports to the module-level.  The `module_api.go` file,
 `package_api.go` files, and each of the concrete class implementation files
-follow the _Crater Dog Technologies™_ (aka "craterdog") coding conventions
-documented
-[here](https://github.com/craterdog/go-development-tools/wiki/Coding-Conventions).
+follow the [coding conventions](https://github.com/craterdog/go-development-tools/wiki/Coding-Conventions) referenced above.
 
 The classes defined in this `github`
 [project](https://github.com/craterdog/go-class-model) can be used to
