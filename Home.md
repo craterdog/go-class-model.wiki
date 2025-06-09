@@ -89,7 +89,7 @@ The package structure for this `github` project is as follows:
 ![Package Structure](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/PackageModel.jpg)
 
 The class model for the `grammar` package is:
-![Grammar Package](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/GrammarClassModeljpg)
+![Grammar Package](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/GrammarClassModel.jpg)
 
 And the default constructors and global functions for the `module` package are:
 ![Module Package](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/ModuleClassModel.jpg)
