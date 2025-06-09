@@ -60,7 +60,6 @@ used to parse, validate and reformat it.
 import (
 	mod "github.com/craterdog/go-class-model/v7"
 	uti "github.com/craterdog/go-missing-utilities/v7"
-	osx "os"
 )
 
 // Read in the class model.
