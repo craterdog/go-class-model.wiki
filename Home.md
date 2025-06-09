@@ -23,7 +23,7 @@ the package directory for the classes and are exported by that package.  The
 concrete implementation of each class is stored in its own file within the
 package directory.
 
-![Go Module](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/Go%20Module.jpg)
+![Go Module](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/GoModule.jpg)
 
 ⚠️  Note, the filename for each class is _UpperCamelCase_ to match the class
 name which differs from the Go naming conventions.  This allows for consistent
@@ -51,7 +51,7 @@ capabilities click
 Before you can take advantage of the code generation you will need to define a
 `package_api.go` file containing the class model for each package.
 
-![Model Reformatting](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/Model%20Reformatting.jpg)
+![Model Reformatting](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/ModelReformatting.jpg)
 
 Once you have defined a class model in a `package_api.go` file, this project can be
 used to parse, validate and reformat it.
@@ -86,11 +86,11 @@ access to these topics including an example `package_api.go` file.
 
 ### Under the Covers
 The package structure for this `github` project is as follows:
-![Package Structure](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/Packages.jpg)
+![Package Structure](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/PackageModel.jpg)
 
 The class model for the `grammar` package is:
-![Grammar Package](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/Grammar.jpg)
+![Grammar Package](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/GrammarClassModeljpg)
 
 And the default constructors and global functions for the `module` package are:
-![Module Package](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/Module.jpg)
+![Module Package](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/ModuleClassModel.jpg)
 
