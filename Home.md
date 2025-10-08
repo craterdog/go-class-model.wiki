@@ -50,7 +50,9 @@ capabilities click
 ### Getting Started
 Before you can take advantage of any automatic code generation you will need to
 define a `<package>/package_api.go` file containing the package API class
-definitions for your package.
+definitions for your package.  To view an example of a `package_api.go` file,
+click on the link listed in the side bar in the upper right corner [↗️](Home) of
+this page.
 
 ![Model Reformatting](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/ModelReformatting.jpg)
 
@@ -61,9 +63,6 @@ Once you have defined your package API definition in the `package_api.go` file,
 you can generate skeleton class implementations for each class using the
 `go-development-tools` command-line programs defined
 [here](https://github.com/craterdog/go-development-tools/wiki).
-
-To view an example of a `package_api.go` file, click on the link listed in the
-side bar in the upper right corner [↗️](Home) of this page.
 
 ### Under the Covers
 The package structure for this `github` project is as follows:
