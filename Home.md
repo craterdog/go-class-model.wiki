@@ -56,9 +56,6 @@ this page.
 
 ![Model Reformatting](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/ModelReformatting.jpg)
 
-This project can be used to parse, validate and reformat the `package_api.go`
-file.
-
 Once you have defined your package API definition in the `package_api.go` file,
 you can generate skeleton class implementations for each class using the
 `go-development-tools` command-line programs defined
