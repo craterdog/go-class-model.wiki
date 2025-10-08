@@ -48,40 +48,22 @@ capabilities click
 [here](https://github.com/craterdog/go-development-tools/wiki).
 
 ### Getting Started
-Before you can take advantage of the code generation you will need to define a
-`package_api.go` file containing the class model for each package.
+Before you can take advantage of any automatic code generation you will need to
+define a `<package>/package_api.go` file containing the package API class
+definitions for your package.
 
 ![Model Reformatting](https://raw.githubusercontent.com/wiki/craterdog/go-class-model/docs/images/ModelReformatting.jpg)
 
-Once you have defined a class model in a `package_api.go` file, this project can be
-used to parse, validate and reformat it.
+This project can be used to parse, validate and reformat the `package_api.go`
+file.
 
-```go
-import (
-	mod "github.com/craterdog/go-class-model/v7"
-	uti "github.com/craterdog/go-missing-utilities/v7"
-)
+Once you have defined your package API definition in the `package_api.go` file,
+you can generate skeleton class implementations for each class using the
+`go-development-tools` command-line programs defined
+[here](https://github.com/craterdog/go-development-tools/wiki).
 
-// Read in the class model.
-var packageName = "example"
-var modelFile = "./" + packageName + "/package_api.go"
-var source = uti.ReadFile(modelFile)
-
-// Parse the class model into its abstract syntax tree (AST).
-var model = mod.ParseSource(source)
-
-// Validate the class model.
-mod.ValidateModel(model)
-
-// Format the class model.
-source = mod.FormatModel(model)
-
-// Write back out the canonically class model.
-uti.WriteFile(modelFile, source)
-```
-
-The "sidebar" in the upper right corner [↗️](Home) of your screen provides quick
-access to these topics including an example `package_api.go` file.
+To view an example of a `package_api.go` file, click on the link listed in the
+side bar in the upper right corner [↗️](Home) of this page.
 
 ### Under the Covers
 The package structure for this `github` project is as follows:
