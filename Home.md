@@ -9,7 +9,7 @@ like C—so defining a higher-level, class-based model makes it easier to write 
 maintain good Go code.
 
 This class-based model follows the same
-[Coding Conventions](https://github.com/craterdog/go-development-tools/wiki/Coding-Conventions)
+[coding conventions](https://github.com/craterdog/go-development-tools/wiki/Coding-Conventions)
 that are used in all _Crater Dog Technologies™_ (aka "craterdog") Go github
 projects.
 
